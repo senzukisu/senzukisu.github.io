@@ -106,7 +106,7 @@ svg { width: 1em; height: 1em; }
 .nav.is-solid { background: rgba(26, 18, 11, .92); box-shadow: 0 var(--px) 0 var(--brass-lo); backdrop-filter: blur(4px); }
 :root[data-theme="night"] .nav.is-solid { background: rgba(12, 13, 20, .92); }
 .nav.is-hidden { transform: translateY(-110%); }
-.nav__brand { display: flex; align-items: center; gap: 10px; color: var(--brass-hi); text-decoration: none; font-weight: 700; letter-spacing: 3px; text-shadow: 2px 2px 0 var(--shadow); }
+.nav__brand { display: flex; align-items: center; gap: 10px; color: var(--brass-hi); text-decoration: none; font-family: "Press Start 2P", monospace; font-size: .8rem; letter-spacing: 1px; text-shadow: 2px 2px 0 var(--shadow); }
 .nav__brand .gear { width: 22px; height: 22px; animation: spin 8s steps(16) infinite; }
 .nav__links { display: flex; gap: 22px; }
 .nav__links a { color: var(--cream); text-decoration: none; position: relative; text-shadow: 2px 2px 0 var(--shadow); }
@@ -267,6 +267,13 @@ svg { width: 1em; height: 1em; }
 /* reveal */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s steps(6), transform .6s steps(6); }
 .reveal.is-visible { opacity: 1; transform: none; }
+
+/* Pixelify's digits (2 looks like Z) are hard to read: numbers use VT323 */
+.facts__v, .card__meta, .chip, .card__topics span, .skill__lv, .source-note {
+  font-family: "VT323", monospace; font-size: 1.25rem; letter-spacing: .5px;
+}
+.facts__v { font-size: 1.4rem; }
+.card__meta { font-size: 1.2rem; }
 
 /* ============ KEYFRAMES ============ */
 @keyframes spin { to { transform: rotate(360deg); } }
