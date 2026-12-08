@@ -288,30 +288,26 @@
     const dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
     cv.classList.add("is-on");
-    const drops = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: Math.random() * -cv.height, v: (7 + Math.random() * 6) * dpr, l: (10 + Math.random() * 14) * dpr }));
-    const rings = [];
-    const end = performance.now() + 6000;
+    // a light shower: few thin drops, no puddles, eases out on its own
+    const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * cv.width, y: Math.random() * -cv.height, v: (8 + Math.random() * 5) * dpr, l: (8 + Math.random() * 10) * dpr }));
+    const start = performance.now(), DUR = 4000;
     const col = getComputedStyle(document.documentElement).getPropertyValue("--cyan").trim() || "#6fd4ff";
     (function frame(now) {
+      const t = (now - start) / DUR;
+      const fade = t < 0.15 ? t / 0.15 : t > 0.7 ? Math.max(0, 1 - (t - 0.7) / 0.3) : 1;
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr;
+      ctx.strokeStyle = col; ctx.lineWidth = 1 * dpr; ctx.globalAlpha = 0.35 * fade;
+      ctx.beginPath();
       for (const d of drops) {
         d.y += d.v;
-        if (d.y > cv.height) {
-          if (Math.random() < 0.3) rings.push({ x: d.x, y: cv.height - Math.random() * 90 * dpr, r: 1, a: 0.4 });
-          if (now < end) { d.y = -d.l; d.x = Math.random() * cv.width; } else d.y = Infinity;
-        }
-        if (d.y !== Infinity) { ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1.5 * dpr, d.y + d.l); ctx.stroke(); }
+        if (d.y > cv.height) { d.y = -d.l; d.x = Math.random() * cv.width; }
+        ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1 * dpr, d.y + d.l);
       }
-      for (let i = rings.length - 1; i >= 0; i--) {
-        const r = rings[i]; r.r += 1.4 * dpr; r.a -= 0.018;
-        if (r.a <= 0) { rings.splice(i, 1); continue; }
-        ctx.globalAlpha = r.a; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, 6.28); ctx.stroke();
-      }
+      ctx.stroke();
       ctx.globalAlpha = 1;
-      if (now < end || rings.length || drops.some((d) => d.y !== Infinity)) requestAnimationFrame(frame);
-      else { cv.classList.remove("is-on"); raining = false; }
-    })(performance.now());
+      if (t < 1) requestAnimationFrame(frame);
+      else { ctx.clearRect(0, 0, cv.width, cv.height); cv.classList.remove("is-on"); raining = false; }
+    })(start);
   }
 
   // 2) type "mizu" anywhere: a koi swims by
