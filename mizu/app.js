@@ -1,0 +1,266 @@
+(() => {
+  "use strict";
+
+  const REPO = "senzukisu/mizu";
+  const FALLBACK = { tag: "v0.4.3", date: "2026-12-08T00:43:49Z", setup: "MizuSetup-0.4.3.exe", setupSize: 12553216, zip: "Mizu-0.4.3-portable-x64.zip" };
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mb = (b) => `${(b / 1048576).toFixed(1)} MB`;
+
+  /* ---------- theme ---------- */
+  const themeBtn = $("#themeBtn");
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    themeBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${t === "dark" ? "sun" : "moon"}"/></svg>`;
+    themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0d1420" : "#f4f8ff";
+    store.set("mizu-theme", t);
+  }
+  setTheme(store.get("mizu-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+  themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+  /* ---------- nav ---------- */
+  const nav = $("#nav");
+  const burger = $("#burger");
+  let lastY = 0;
+  addEventListener("scroll", () => {
+    const y = scrollY;
+    nav.classList.toggle("is-solid", y > 30);
+    if (!nav.classList.contains("is-open")) nav.classList.toggle("is-hidden", y > 400 && y > lastY + 4);
+    if (y < lastY) nav.classList.remove("is-hidden");
+    lastY = y;
+    $("#toTop").classList.toggle("is-on", y > innerHeight);
+  }, { passive: true });
+  const setMenu = (open) => { nav.classList.toggle("is-open", open); burger.setAttribute("aria-expanded", String(open)); };
+  burger.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+  $$(".nav__links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closeLightbox(); } });
+  $("#toTop").addEventListener("click", () => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
+
+  if ("IntersectionObserver" in window) {
+    const navIo = new IntersectionObserver((en) => en.forEach((e) => {
+      if (e.isIntersecting) $$(".nav__links a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    $$("main section[id]").forEach((s) => navIo.observe(s));
+  }
+
+  /* ---------- reveal ---------- */
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((en) => en.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+  }), { threshold: 0.12 }) : null;
+  $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io ? io.observe(el) : el.classList.add("is-visible"); });
+
+  /* ---------- water: layered waves + bubbles ---------- */
+  function water() {
+    const cv = $("#water");
+    const ctx = cv.getContext("2d");
+    let w, h, dpr, bubbles = [], t = 0, visible = true, mouseX = 0.5;
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = cv.width = cv.offsetWidth * dpr;
+      h = cv.height = cv.offsetHeight * dpr;
+      bubbles = Array.from({ length: Math.min(40, Math.floor(w / 40)) }, () => newBubble(true));
+    };
+    const newBubble = (anywhere) => ({
+      x: Math.random() * w, y: anywhere ? Math.random() * h : h + 20,
+      r: (1.5 + Math.random() * 4) * dpr, s: (0.2 + Math.random() * 0.6) * dpr, p: Math.random() * 6.28,
+    });
+    resize();
+    addEventListener("resize", resize);
+    addEventListener("pointermove", (e) => { mouseX = e.clientX / innerWidth; }, { passive: true });
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(cv);
+    const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+    const frame = () => {
+      if (visible) {
+        t += 0.012;
+        ctx.clearRect(0, 0, w, h);
+        const colors = [css("--water-b"), css("--water-a")];
+        for (let layer = 0; layer < 2; layer++) {
+          const base = h * (0.86 + layer * 0.05);
+          const amp = (12 + layer * 8) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 8 * dpr) {
+            const k = x / w;
+            const y = base + Math.sin(k * 6 + t * (1.4 - layer * 0.4) + layer) * amp + Math.sin(k * 13 - t * 1.1) * amp * 0.3 + (mouseX - 0.5) * 18 * dpr * Math.sin(k * 3.14);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = colors[layer];
+          ctx.fill();
+        }
+        ctx.fillStyle = css("--water-b");
+        ctx.strokeStyle = css("--water-a");
+        for (const b of bubbles) {
+          b.y -= b.s; b.p += 0.03; b.x += Math.sin(b.p) * 0.3 * dpr;
+          if (b.y < -10) Object.assign(b, newBubble(false));
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.28); ctx.fill(); ctx.stroke();
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+    frame();
+  }
+  if (!reduced) water();
+
+  /* ---------- click ripples ---------- */
+  if (!reduced) {
+    addEventListener("pointerdown", (e) => {
+      if (e.target.closest("a, button, input, summary, .frame")) return;
+      const r = document.createElement("span");
+      r.className = "ripple";
+      r.style.left = `${e.clientX}px`;
+      r.style.top = `${e.clientY}px`;
+      document.body.appendChild(r);
+      r.addEventListener("animationend", () => r.remove());
+    });
+  }
+  // the drop does a little splash
+  $("#drop img").addEventListener("click", () => {
+    const d = $("#drop");
+    d.animate([{ transform: "scale(1)" }, { transform: "scale(.86, 1.12)" }, { transform: "scale(1.08, .92)" }, { transform: "scale(1)" }], { duration: 600, easing: "ease-out" });
+  });
+
+  /* ---------- tour (screenshots) ---------- */
+  const tabs = $$(".tour__tabs button");
+  const shot = $("#shot");
+  const cap = $("#shotCap");
+  const bar = $("#shotProgress");
+  let cur = 0, timer = null, start = 0;
+  const DUR = 6000;
+  function show(i, user) {
+    cur = (i + tabs.length) % tabs.length;
+    tabs.forEach((b, k) => b.setAttribute("aria-selected", String(k === cur)));
+    const name = tabs[cur].dataset.shot;
+    shot.classList.add("is-fading");
+    setTimeout(() => {
+      shot.srcset = `assets/${name}-800.webp 800w, assets/${name}-1600.webp 1600w`;
+      shot.src = `assets/${name}-1600.webp`;
+      shot.alt = `Mizu: ${tabs[cur].textContent}`;
+      cap.textContent = tabs[cur].dataset.cap;
+      shot.onload = () => shot.classList.remove("is-fading");
+      if (shot.complete) shot.classList.remove("is-fading");
+    }, reduced ? 0 : 250);
+    start = performance.now();
+    if (user) clearInterval(timer), timer = null, bar.style.width = "0";
+  }
+  tabs.forEach((b, i) => b.addEventListener("click", () => show(i, true)));
+  // preload the other shots
+  tabs.forEach((b) => { const im = new Image(); im.src = `assets/${b.dataset.shot}-${innerWidth > 900 ? 1600 : 800}.webp`; });
+  if (!reduced) {
+    let tourVisible = false;
+    new IntersectionObserver((e) => { tourVisible = e[0].isIntersecting; start = performance.now(); }).observe($("#frame"));
+    timer = setInterval(() => {
+      if (!tourVisible) return;
+      const p = (performance.now() - start) / DUR;
+      bar.style.width = `${Math.min(p, 1) * 100}%`;
+      if (p >= 1) show(cur + 1);
+    }, 50);
+  }
+  // tilt
+  const frame = $("#frame");
+  if (!reduced && matchMedia("(hover: hover)").matches) {
+    frame.addEventListener("mousemove", (e) => {
+      const r = frame.getBoundingClientRect();
+      frame.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 4}deg`);
+      frame.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 4}deg`);
+    });
+    frame.addEventListener("mouseleave", () => { frame.style.setProperty("--rx", "0deg"); frame.style.setProperty("--ry", "0deg"); });
+  }
+  // lightbox
+  const lb = $("#lightbox");
+  function closeLightbox() { lb.hidden = true; }
+  frame.addEventListener("click", () => { $("#lightboxImg").src = shot.src.replace("-800", "-1600"); $("#lightboxImg").alt = shot.alt; lb.hidden = false; $("#lightboxClose").focus(); });
+  lb.addEventListener("click", (e) => { if (e.target !== $("#lightboxImg")) closeLightbox(); });
+
+  /* ---------- cards: light follows the cursor ---------- */
+  $$(".card").forEach((c) => c.addEventListener("mousemove", (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+    c.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100 + 60}%`);
+  }));
+
+  /* ---------- "trackers" counter (a playful estimate) ---------- */
+  let blocked = 0;
+  const blockedEl = $("#blocked");
+  const tick = () => {
+    blocked += 1 + Math.floor(Math.random() * 3);
+    blockedEl.textContent = blocked.toLocaleString("en-US");
+    setTimeout(tick, 900 + Math.random() * 1600);
+  };
+  if ("IntersectionObserver" in window) {
+    const sIo = new IntersectionObserver((e) => { if (e[0].isIntersecting) { sIo.disconnect(); blocked = Math.floor(performance.now() / 1500); tick(); } });
+    sIo.observe($(".shield"));
+  } else tick();
+
+  /* ---------- latest release ---------- */
+  function md(src) {
+    const inline = (s) => esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a class="link" href="$2" target="_blank" rel="noopener">$1</a>');
+    let out = "", inList = false;
+    for (const raw of src.split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      const li = line.match(/^\s*[-*]\s+(.*)/);
+      if (li) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inline(li[1])}</li>`; continue; }
+      if (inList) { out += "</ul>"; inList = false; }
+      const h = line.match(/^(#{1,4})\s+(.*)/);
+      if (h) { out += `<h${h[1].length > 2 ? 4 : 3}>${inline(h[2])}</h${h[1].length > 2 ? 4 : 3}>`; continue; }
+      if (line.trim()) out += `<p>${inline(line)}</p>`;
+    }
+    if (inList) out += "</ul>";
+    return out;
+  }
+
+  function applyDownloads(r) {
+    const base = `https://github.com/${REPO}/releases/download/${r.tag}/`;
+    if (r.setup) $("#dlMain").href = base + r.setup;
+    if (r.setup) $("#dlFinal").href = base + r.setup;
+    if (r.zip) $("#dlPortable").href = base + r.zip;
+    $("#setupName").textContent = r.setup || "MizuSetup.exe";
+    $("#dlMeta").textContent = `${r.tag}${r.setupSize ? ` · ${mb(r.setupSize)}` : ""} · Windows 10 & 11 · free · open source`;
+  }
+
+  function renderRelease(r, body) {
+    const date = new Date(r.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    $("#release").innerHTML = `
+      <div class="release__top"><span class="release__tag">${esc(r.tag)}</span><span class="release__date">${esc(date)}</span></div>
+      <div class="release__body" id="relBody">${body ? md(body) : "<p>No notes for this one.</p>"}</div>
+      <button class="release__more" id="relMore" type="button">Show everything</button>
+      <p><a class="link" href="https://github.com/${REPO}/releases" target="_blank" rel="noopener">All releases →</a></p>`;
+    const b = $("#relBody"), more = $("#relMore");
+    requestAnimationFrame(() => { if (b.scrollHeight <= b.clientHeight + 4) { b.classList.add("is-open"); more.remove(); } });
+    more.addEventListener("click", () => { const o = b.classList.toggle("is-open"); more.textContent = o ? "Show less" : "Show everything"; });
+  }
+
+  async function loadRelease() {
+    const cached = store.get("mizu-release");
+    let data = cached && Date.now() - cached.at < 30 * 60 * 1000 ? cached.data : null;
+    try {
+      if (!data) {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error(res.status);
+        const j = await res.json();
+        const setup = j.assets.find((a) => /setup.*\.exe$/i.test(a.name));
+        const zip = j.assets.find((a) => /portable.*\.zip$/i.test(a.name));
+        data = { tag: j.tag_name, date: j.published_at, body: j.body || "", setup: setup?.name, setupSize: setup?.size, zip: zip?.name };
+        store.set("mizu-release", { at: Date.now(), data });
+      }
+      applyDownloads(data);
+      renderRelease(data, data.body);
+    } catch {
+      applyDownloads(FALLBACK);
+      renderRelease(FALLBACK, "");
+      $("#relHead").textContent = "GitHub didn't answer, so here's the short version.";
+    }
+  }
+  loadRelease();
+})();

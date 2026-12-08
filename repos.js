@@ -28,8 +28,13 @@ window.SITE_CONFIG = {
   languages: ["Rust", "JavaScript"],
 
   autoPublic: true,
-  exclude: ["senzukisu", "senzukisu.github.io"],
+  exclude: ["senzukisu", "senzukisu.github.io", "mizu-site"],
   pinned: ["mizu", "kagero"],
+
+  // Project websites: adds a "Website" button to that repo's card
+  websites: {
+    mizu: "mizu/",
+  },
 
   extra: [
     // {

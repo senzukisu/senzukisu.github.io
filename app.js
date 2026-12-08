@@ -119,7 +119,8 @@
       r.updated ? `<span title="Last push">${ago(r.updated)}</span>` : "",
     ].join("");
     const dl = r.release ? `<a class="px-btn px-btn--brass" href="${esc(r.url)}/releases/latest" target="_blank" rel="noopener">Download</a>` : "";
-    const home = r.homepage && !r.homepage.includes("/releases") ? `<a class="px-btn" href="${esc(r.homepage)}" target="_blank" rel="noopener">Website</a>` : "";
+    const site = (CFG.websites || {})[r.name.toLowerCase()] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
+    const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
     return `
       <article class="card reveal" style="transition-delay:${Math.min(i, 6) * 60}ms">
         <div class="card__glare"></div>
