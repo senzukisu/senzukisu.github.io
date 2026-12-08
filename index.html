@@ -51,6 +51,7 @@
         <img src="assets/senzuki-1672.webp" srcset="assets/senzuki-960.webp 960w, assets/senzuki-1672.webp 1672w" sizes="100vw" alt="Pixel-art steampunk city with airships, a bench and a CRT monitor under ivy" fetchpriority="high">
       </div>
       <div class="hero__shade"></div>
+      <div class="stars" id="stars" aria-hidden="true"></div>
       <canvas class="hero__fx" id="fireflies" aria-hidden="true"></canvas>
       <div class="airships" id="airships" aria-hidden="true"></div>
 
@@ -152,13 +153,25 @@
     <!-- ===== TERMINAL ===== -->
     <section class="section" id="terminal">
       <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="term.h">Terminal</span></h2>
-      <div class="term reveal">
+      <div class="term reveal is-off" id="term">
         <div class="term__bar"><i></i><i></i><i></i><span>senzuki@brass-city: ~</span></div>
-        <div class="term__out" id="termOut" role="log" aria-live="polite"></div>
-        <form class="term__in" id="termForm" autocomplete="off">
-          <label for="termInput" class="term__ps">&gt;</label>
-          <input id="termInput" type="text" spellcheck="false" aria-label="Terminal command" placeholder="type help">
-        </form>
+        <div class="term__screen">
+          <span class="term__power" aria-hidden="true"></span>
+          <div class="term__out" id="termOut" role="log" aria-live="polite"></div>
+          <form class="term__in" id="termForm" autocomplete="off">
+            <label for="termInput" class="term__ps">&gt;</label>
+            <input id="termInput" type="text" spellcheck="false" aria-label="Terminal command" placeholder="type help, or tap a command below">
+          </form>
+          <div class="term__chips" id="termChips" aria-label="Quick commands">
+            <button type="button" data-cmd="neofetch">neofetch</button>
+            <button type="button" data-cmd="projects">projects</button>
+            <button type="button" data-cmd="fortune">fortune</button>
+            <button type="button" data-cmd="stats">stats</button>
+            <button type="button" data-cmd="game">game</button>
+            <button type="button" data-cmd="airship">airship</button>
+            <button type="button" data-cmd="help">help</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>

@@ -192,9 +192,7 @@
         const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         c.style.setProperty("--mx", `${x * 100}%`);
         c.style.setProperty("--my", `${y * 100}%`);
-        c.style.transform = `perspective(700px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 6}deg) translateY(-4px)`;
       };
-      c.onmouseleave = () => { c.style.transform = ""; };
     });
   }
 
@@ -245,7 +243,16 @@
     storage.set("szk-theme", t);
   }
   setTheme(storage.get("szk-theme") || "dusk");
-  themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "night" ? "dusk" : "night"));
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "night" ? "dusk" : "night";
+    if (reduced) return setTheme(next);
+    const w = document.createElement("div");
+    w.className = "wipe";
+    w.innerHTML = Array.from({ length: 12 }, (_, n) => `<i style="--n:${n}"></i>`).join("");
+    document.body.appendChild(w);
+    setTimeout(() => setTheme(next), 350);
+    setTimeout(() => w.remove(), 1100);
+  });
 
   /* ---------- CRT typewriter ---------- */
   const crtLines = [
@@ -343,45 +350,157 @@
   /* ---------- terminal ---------- */
   const out = $("#termOut");
   const input = $("#termInput");
+  const termEl = $("#term");
   const history = [];
   let hIdx = 0;
+  let game = null; // active mini-game, gets every line typed while it runs
+  const pageStart = Date.now();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
   const print = (html, cls = "") => {
     const div = document.createElement("div");
     if (cls) div.className = cls;
     div.innerHTML = html;
     out.appendChild(div);
     out.scrollTop = out.scrollHeight;
+    return div;
   };
+  // prints line by line, like an old machine
+  async function slowPrint(lines, cls = "", gap = 70) {
+    for (const l of lines) { print(l, cls); await sleep(gap); }
+  }
+
+  const FORTUNES = [
+    "the borrow checker is not angry with you. it is disappointed.",
+    "it works on my machine. ship the machine.",
+    "there are 2 hard things: cache invalidation, naming things and off-by-one errors.",
+    "a gear that doesn't turn is just jewelry.",
+    "unsafe {} is a promise you make to your future self. keep it.",
+    "every airship starts as a balloon someone refused to give up on.",
+    "the fastest code is the code you didn't write.",
+    "rewrite it in rust? it already is.",
+    "steam pressure nominal. coffee pressure: low.",
+    "git commit -m \"final\" && git commit -m \"final final\"",
+  ];
+
+  const GEAR = [
+    "   ▄█▄ ▄█▄   ",
+    " ▄███████▄█  ",
+    " ▀██▀   ▀██▀ ",
+    " ███     ███ ",
+    " ▄██▄   ▄██▄ ",
+    "  █▀███████▀ ",
+    "   ▀█▀ ▀█▀   ",
+  ];
+
+  function neofetch() {
+    const up = Math.floor((Date.now() - pageStart) / 1000);
+    const info = [
+      `<span class="warn">senzuki</span>@<span class="warn">brass-city</span>`,
+      "─────────────────────",
+      `<span class="warn">OS</span>      BrassOS 1.0 (steam edition)`,
+      `<span class="warn">Shell</span>   brass-sh`,
+      `<span class="warn">Langs</span>   Rust, JavaScript`,
+      `<span class="warn">Builds</span>  ${repos.filter((r) => !r.extra).map((r) => r.name).join(", ") || "loading…"}`,
+      `<span class="warn">Stars</span>   ${repos.reduce((s, r) => s + (r.stars || 0), 0)}`,
+      `<span class="warn">Theme</span>   ${document.documentElement.dataset.theme}`,
+      `<span class="warn">Uptime</span>  ${up}s on this page`,
+    ];
+    return { html: `<div class="neo"><div class="art">${esc(GEAR.join("\n"))}</div><div>${info.join("\n")}</div></div>` };
+  }
+
+  function airsay(text) {
+    const t = (text || "hello from the sky").slice(0, 40);
+    const line = "─".repeat(t.length + 2);
+    return [
+      ` ┌${line}┐`, ` │ ${t} │`, ` └${line}┘`, "      \\",
+      "        ___________________", "   ____/                   \\____",
+      "  <____  ~~~~~~~~~~~~~~~~~~  ____>", "       \\___________________/", "             |_|_|_|",
+    ].join("\n");
+  }
+
+  // a tiny game: keep the airship's steam pressure in the green
+  function startGame() {
+    let pressure = 50, turns = 0;
+    const bar = () => {
+      const n = Math.round(pressure / 5);
+      const zone = pressure < 30 ? "warn" : pressure > 80 ? "err" : "ok";
+      return `<span class="${zone}">[${"█".repeat(n)}${"░".repeat(20 - n)}] ${pressure}%</span>`;
+    };
+    print("STEAM PRESSURE — keep it between 30% and 80% for 8 turns.", "warn");
+    print("type <span class='cmd'>up</span> (add coal), <span class='cmd'>down</span> (open valve) or <span class='cmd'>quit</span>");
+    print(bar());
+    game = (cmd) => {
+      if (cmd === "quit") { game = null; return print("game over. the engine sighs.", "warn"); }
+      if (cmd !== "up" && cmd !== "down") return print("up, down or quit", "err");
+      pressure += cmd === "up" ? 12 + Math.floor(Math.random() * 10) : -(12 + Math.floor(Math.random() * 10));
+      pressure += Math.floor(Math.random() * 15) - 7; // the engine has a mind of its own
+      pressure = Math.max(0, Math.min(100, pressure));
+      turns++;
+      print(bar());
+      if (pressure > 80) { game = null; print("💥 BOOM. too much pressure. type game to try again.", "err"); $("#sign").classList.add("shake"); setTimeout(() => $("#sign").classList.remove("shake"), 900); return; }
+      if (pressure < 30) { game = null; print("the engine stalled. the airship drifts away. type game to try again.", "err"); return; }
+      if (turns >= 8) {
+        game = null;
+        print("✔ you kept her flying. honorary engineer of brass-city.", "ok");
+        if (!reduced) launchAirship({ top: 25, scale: 1.3, dur: 20 });
+      }
+    };
+  }
 
   const COMMANDS = {
     help: () => [
       "commands:",
-      "  about        who I am",
-      "  langs        what I write in",
-      "  projects     list my repos",
-      "  open <name>  open a repo on GitHub",
-      "  github       my GitHub profile",
-      "  theme        switch dusk / night",
-      "  airship      call an airship",
-      "  date         what time is it",
-      "  clear        clean the screen",
+      "  about           who I am",
+      "  neofetch        system info, brass edition",
+      "  projects        list my repos",
+      "  open <name>     open a repo on GitHub",
+      "  stats           live numbers from GitHub",
+      "  fortune         a bit of wisdom",
+      "  airsay <text>   an airship says something",
+      "  game            keep the steam engine alive",
+      "  theme           switch dusk / night",
+      "  airship         call an airship",
+      "  history         what you typed",
+      "  clear           clean the screen",
     ].join("\n"),
     about: () => "Senzuki. I write Rust and JavaScript, mostly Windows desktop apps.\nRight now: Mizu (browser) and Kagero (pixel-art editor).",
     whoami: () => "senzuki",
+    neofetch,
     langs: () => "rust        ████████████████████  main\njavascript  ████████████████░░░░  a lot",
     projects: () => repos.length
       ? repos.map((r) => `${r.name.padEnd(12)} ${r.language ? `[${r.language}]` : ""} ${r.stars != null ? `★${r.stars}` : ""}`).join("\n") + "\n\ntype: open <name>"
       : "still loading, try again in a sec",
-    ls: () => COMMANDS.projects(),
+    ls: () => "about.txt  langs.txt  projects/  secrets/",
+    cat: (f) => ({ "about.txt": COMMANDS.about(), "langs.txt": "rust, javascript", "secrets/": { err: "cat: secrets/: is a directory (and also no)" } }[f] || { err: `cat: ${esc(f || "")}: no such file` }),
+    cd: (d) => (d === "secrets" || d === "secrets/" ? { err: "permission denied. the gears are watching." } : d === "projects" || d === "projects/" ? COMMANDS.projects() : "you're already where you need to be"),
     open: (arg) => {
       const r = repos.find((x) => x.name.toLowerCase() === (arg || "").toLowerCase());
       if (!r) return { err: `no repo called "${esc(arg || "")}". try: projects` };
       window.open(r.url, "_blank", "noopener");
       return `opening ${esc(r.name)}…`;
     },
+    stats: async () => {
+      const line = print("fetching from github…", "warn");
+      try {
+        const u = await fetch(`https://api.github.com/users/${USER}`).then((r) => { if (!r.ok) throw 0; return r.json(); });
+        line.remove();
+        return [
+          `public repos  ${u.public_repos}`,
+          `followers     ${u.followers}`,
+          `stars         ${repos.reduce((s, r) => s + (r.stars || 0), 0)}`,
+          `on github     since ${new Date(u.created_at).getFullYear()}`,
+          ...repos.filter((r) => r.release).map((r) => `${(r.name + " latest").padEnd(14)}${r.release}`),
+        ].join("\n");
+      } catch { line.remove(); return { err: "github didn't answer. rate limit, probably. try later." }; }
+    },
+    fortune: () => FORTUNES[Math.floor(Math.random() * FORTUNES.length)],
+    airsay: (t) => airsay(t),
+    game: () => { startGame(); return null; },
     github: () => { window.open(`https://github.com/${USER}`, "_blank", "noopener"); return "opening github.com/" + USER; },
-    theme: () => { themeBtn.click(); return `theme: ${document.documentElement.dataset.theme}`; },
+    theme: () => { themeBtn.click(); return `theme: ${document.documentElement.dataset.theme === "night" ? "dusk" : "night"}`; },
     airship: () => { if (reduced) return "airships are grounded (reduced motion is on)"; launchAirship({ top: 20 + Math.random() * 30, scale: 1.2, dur: 22 }); scrollTo({ top: 0, behavior: "smooth" }); return "🎈 airship dispatched. look up!"; },
+    history: () => history.length ? history.map((h, i) => `${String(i + 1).padStart(3)}  ${h}`).join("\n") : "nothing yet",
+    uptime: () => `up ${Math.floor((Date.now() - pageStart) / 1000)}s. the gears never stop.`,
     date: () => new Date().toString(),
     sudo: () => ({ err: "nice try." }),
     rm: () => ({ err: "no." }),
@@ -391,25 +510,53 @@
     exit: () => "you can't leave, the airship already left",
   };
 
-  function run(line) {
-    const [cmd, ...rest] = line.trim().split(/\s+/);
-    if (!cmd) return;
+  async function run(line) {
+    const trimmed = line.trim();
+    if (!trimmed) return;
     print(`&gt; ${esc(line)}`, "cmd");
+    if (game) { game(trimmed.toLowerCase()); return; }
+    const [cmd, ...rest] = trimmed.split(/\s+/);
     const fn = COMMANDS[cmd.toLowerCase()];
     if (!fn) { print(`command not found: ${esc(cmd)}. type help`, "err"); return; }
-    const res = fn(rest.join(" "));
+    const res = await fn(rest.join(" "));
     if (res == null) return;
     if (typeof res === "object" && res.err) print(res.err, "err");
+    else if (typeof res === "object" && res.html) print(res.html);
     else print(esc(res).replace(/(github\.com\/\S+)/, '<a href="https://$1" target="_blank" rel="noopener">$1</a>'));
   }
 
-  print("brass-city shell v1.0 — type <span class='cmd'>help</span> to look around");
+  // boot sequence, the first time the terminal scrolls into view
+  async function boot() {
+    termEl.classList.add("is-booting");
+    await sleep(500);
+    termEl.classList.remove("is-off");
+    await slowPrint([
+      "BRASS-OS v1.0 · steam edition",
+      "checking gears ........... <span class='ok'>[ ok ]</span>",
+      "warming the boiler ....... <span class='ok'>[ ok ]</span>",
+      `loading projects ......... <span class='ok'>[ ${repos.length || "…"} found ]</span>`,
+      "inflating airships ....... <span class='ok'>[ ok ]</span>",
+      "",
+    ], "", 160);
+    print("welcome to brass-city. type <span class='cmd'>help</span> or tap a command below.");
+  }
+  if ("IntersectionObserver" in window && !reduced) {
+    const bootIo = new IntersectionObserver((e) => { if (e[0].isIntersecting) { bootIo.disconnect(); boot(); } }, { threshold: 0.35 });
+    bootIo.observe(termEl);
+  } else { termEl.classList.remove("is-off"); print("brass-city shell v1.0 — type <span class='cmd'>help</span> to look around"); }
+
   $("#termForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const v = input.value;
     if (v.trim()) { history.push(v); hIdx = history.length; }
     run(v);
     input.value = "";
+  });
+  $("#termChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cmd]");
+    if (!b) return;
+    history.push(b.dataset.cmd); hIdx = history.length;
+    run(b.dataset.cmd);
   });
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp" && history.length) { hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; e.preventDefault(); }
@@ -427,7 +574,43 @@
       }
     }
   });
-  $(".term").addEventListener("click", () => input.focus());
+  $(".term__out").addEventListener("click", () => input.focus());
+
+  /* ---------- night sky ---------- */
+  (function stars() {
+    const box = $("#stars");
+    let html = "";
+    for (let i = 0; i < 46; i++) {
+      html += `<i class="${Math.random() < 0.15 ? "big" : ""}" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--d:${(2 + Math.random() * 3).toFixed(1)}s;--dl:${(Math.random() * 3).toFixed(1)}s"></i>`;
+    }
+    box.innerHTML = html;
+  })();
+
+  /* ---------- brass sparks on click ---------- */
+  if (!reduced) {
+    addEventListener("pointerdown", (e) => {
+      if (e.target.closest("input, .term")) return;
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement("span");
+        s.className = "spark";
+        const a = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
+        const d = 18 + Math.random() * 22;
+        s.style.left = `${e.clientX}px`;
+        s.style.top = `${e.clientY}px`;
+        s.style.setProperty("--sx", `${Math.cos(a) * d}px`);
+        s.style.setProperty("--sy", `${Math.sin(a) * d}px`);
+        document.body.appendChild(s);
+        s.addEventListener("animationend", () => s.remove());
+      }
+    });
+  }
+
+  /* ---------- nav gear turns as you scroll ---------- */
+  const navGear = $(".nav__brand .gear");
+  if (navGear && !reduced) {
+    navGear.style.animation = "none";
+    addEventListener("scroll", () => { navGear.style.transform = `rotate(${Math.round(scrollY / 6 / 22.5) * 22.5}deg)`; }, { passive: true });
+  }
 
   /* ---------- konami code ---------- */
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];

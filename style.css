@@ -209,8 +209,8 @@ svg { width: 1em; height: 1em; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 34px; }
 .card { --b: var(--brass-lo); background: var(--panel); padding: 22px; display: flex; flex-direction: column; gap: 12px; position: relative; margin: var(--px);
-  transition: transform .2s steps(3), box-shadow .2s; transform-style: preserve-3d; }
-.card:hover { --b: var(--brass); }
+  transition: transform .2s steps(3), box-shadow .2s; }
+.card:hover { --b: var(--brass); transform: translateY(-4px); }
 .card__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card__name { margin: 0; font-size: 1.5rem; color: var(--brass-hi); text-transform: capitalize; }
 .card__name a { color: inherit; text-decoration: none; }
@@ -320,7 +320,74 @@ svg { width: 1em; height: 1em; }
   .card__name { font-size: 1.3rem; }
 }
 
+/* ============ NIGHT ============ */
+:root[data-theme="night"] .airship { filter: brightness(.32) saturate(.5) contrast(1.1); opacity: .45 !important; }
+:root[data-theme="night"] .airship::after { content: ""; position: absolute; left: 44%; top: 78%; width: 6%; height: 7%; background: #ffd27a; box-shadow: 8px 0 0 #ffd27a; opacity: .8; animation: blink 3s steps(2) infinite; }
+:root[data-theme="night"] .sign__board { filter: brightness(.9); }
+:root[data-theme="night"] .hero__shade { background:
+  radial-gradient(ellipse 60% 45% at 82% 8%, rgba(150, 170, 255, .16), transparent 70%),
+  radial-gradient(ellipse at 50% 45%, transparent 25%, rgba(6, 7, 14, .7) 85%),
+  linear-gradient(180deg, rgba(6, 7, 14, .5) 0%, transparent 30%, transparent 55%, var(--bg) 100%); }
+.stars { position: absolute; inset: 0 0 45% 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+:root[data-theme="night"] .stars { opacity: 1; }
+.stars i { position: absolute; width: 3px; height: 3px; background: #dfe6ff; box-shadow: 0 0 6px rgba(200, 215, 255, .8); animation: twinkle var(--d, 3s) steps(3) infinite; animation-delay: var(--dl, 0s); }
+.stars i.big { width: 4px; height: 4px; box-shadow: 0 0 0 1px rgba(223, 230, 255, .25), 0 0 10px rgba(200, 215, 255, .9); }
+@keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+
+/* ============ MORE MOTION ============ */
+/* sign drops in on load, then keeps swinging */
+.sign { animation: signDrop 1.1s cubic-bezier(.2, 1.5, .45, 1) both; }
+@keyframes signDrop { from { transform: translateY(-120vh); } to { transform: none; } }
+.hero__tag { animation: popUp .6s steps(6) 1s both; }
+.hero__cta { animation: popUp .6s steps(6) 1.25s both; }
+.hero__scroll { animation: fadeIn .6s steps(6) 1.6s both; }
+@keyframes popUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* section lines draw themselves */
+.h2::after { transform: scaleX(0); transform-origin: left; transition: transform 1s steps(12) .25s; }
+.h2.is-visible::after { transform: scaleX(1); }
+
+/* cards pop in a little */
+.card.reveal { transform: translateY(30px) scale(.96); }
+.card.reveal.is-visible { transform: none; }
+.card.reveal.is-visible:hover { transform: translateY(-4px); }
+
+/* buttons get a brass glint */
+.px-btn { overflow: hidden; }
+.px-btn::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 236, 190, .35), transparent); transform: skewX(-20deg); pointer-events: none; }
+.px-btn:hover::after { animation: glint .6s steps(8); }
+@keyframes glint { to { left: 130%; } }
+
+/* sparks on click */
+.spark { position: fixed; z-index: 120; width: 4px; height: 4px; pointer-events: none; background: var(--brass-hi); box-shadow: 0 0 6px rgba(242, 196, 107, .8); animation: spark .55s steps(6) forwards; }
+@keyframes spark { to { transform: translate(var(--sx), var(--sy)); opacity: 0; } }
+
+/* day <-> night pixel wipe */
+.wipe { position: fixed; inset: 0; z-index: 150; pointer-events: none; display: grid; grid-template-columns: repeat(12, 1fr); }
+.wipe i { background: var(--shadow); transform: scaleY(0); transform-origin: top; animation: wipe .7s steps(7) forwards; animation-delay: calc(var(--n) * 30ms); }
+@keyframes wipe { 45%, 55% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* ============ TERMINAL EXTRAS ============ */
+.term__screen { position: relative; }
+.term.is-off .term__out, .term.is-off .term__in, .term.is-off .term__chips { visibility: hidden; }
+.term__power { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--crt); box-shadow: 0 0 12px var(--crt); transform: scaleX(0); opacity: 0; pointer-events: none; z-index: 2; }
+.term.is-booting .term__power { animation: powerOn .7s steps(7) forwards; }
+@keyframes powerOn { 0% { transform: scaleX(0); opacity: 1; } 50% { transform: scaleX(1); opacity: 1; height: 2px; } 100% { transform: scaleX(1); height: 100%; top: 0; opacity: 0; } }
+.term__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; position: relative; z-index: 1; }
+.term__chips button { font: 1.1rem "VT323", monospace; color: var(--crt); background: rgba(155, 227, 107, .08); border: 2px solid rgba(155, 227, 107, .35); padding: 2px 10px; cursor: pointer; }
+.term__chips button:hover { background: rgba(155, 227, 107, .2); border-color: var(--crt); }
+.term__out .ok { color: var(--ivy-hi); }
+.term__out .warn { color: var(--brass-hi); }
+.term__out .art { color: var(--brass); line-height: 1.05; }
+.neo { display: flex; gap: 22px; align-items: flex-start; }
+.neo .art { white-space: pre; flex: none; padding-top: 6px; }
+.neo > div:last-child { white-space: pre; }
+@media (max-width: 520px) { .neo { flex-direction: column; gap: 8px; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .sign, .hero__tag, .hero__cta, .hero__scroll { animation: none !important; }
+  .h2::after { transform: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
   .bar span { width: var(--v); }
