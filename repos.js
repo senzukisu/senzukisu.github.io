@@ -1,0 +1,71 @@
+/*
+ * ============================================================
+ *  SITE CONFIG — edit this file to change what the site shows
+ * ============================================================
+ *
+ *  How projects get on the site:
+ *
+ *  1. autoPublic: true
+ *     Every PUBLIC, non-fork repo of `user` is pulled from GitHub
+ *     automatically. Make a repo public -> it appears here. Nothing to edit.
+ *
+ *  2. exclude: [...]
+ *     Repo names that should never be shown (e.g. the profile repo).
+ *
+ *  3. pinned: [...]
+ *     Repo names shown first, in this order, with a "featured" badge.
+ *
+ *  4. extra: [...]
+ *     Add ANY project by hand (another account, a site, a tool…).
+ *     Copy one block below, fill it in, save. Done.
+ *
+ *  `fallback` is only used when the GitHub API can't be reached
+ *  (rate limit / offline). Keep it roughly up to date or leave it.
+ */
+window.SITE_CONFIG = {
+  user: "senzukisu",
+  displayName: "Senzuki",
+  languages: ["Rust", "JavaScript"],
+
+  autoPublic: true,
+  exclude: ["senzukisu", "senzukisu.github.io"],
+  pinned: ["mizu", "kagero"],
+
+  extra: [
+    // {
+    //   name: "my-project",
+    //   url: "https://github.com/someone/my-project",
+    //   description: "What it does, in one line.",
+    //   language: "JavaScript",
+    //   topics: ["web", "tool"],
+    //   homepage: "https://example.com"   // optional
+    // },
+  ],
+
+  fallback: [
+    {
+      name: "mizu",
+      description:
+        "Mizu — a fast, privacy-focused Windows browser written in Rust. Built-in ad blocking (uBlock-compatible), password manager, userscripts, Chrome extensions, vertical tabs and signed auto-updates.",
+      language: "Rust",
+      stars: 4,
+      forks: 1,
+      release: "v0.4.2",
+      updated: "2026-12-07T08:14:18Z",
+      topics: ["browser", "privacy", "adblock", "rust", "windows", "vertical-tabs"],
+      homepage: "https://github.com/senzukisu/mizu/releases/latest",
+    },
+    {
+      name: "kagero",
+      description:
+        "Kagero 陽炎 — an independent pixel-art and sprite-animation editor by Kagi Studio (Rust, Windows)",
+      language: "Rust",
+      stars: 4,
+      forks: 0,
+      release: "v0.4.3",
+      updated: "2026-12-08T00:31:36Z",
+      topics: ["pixel-art", "sprite-animation", "egui", "gamedev", "rust", "lua"],
+      homepage: "",
+    },
+  ],
+};

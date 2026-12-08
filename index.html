@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Senzuki — Rust & JavaScript</title>
+  <meta name="description" content="Senzuki — developer writing Rust and JavaScript. Mizu browser, Kagero pixel-art editor and more.">
+  <meta name="theme-color" content="#1a120b">
+  <meta property="og:title" content="Senzuki — Rust & JavaScript">
+  <meta property="og:description" content="Desktop apps in Rust, tools in JavaScript. Mizu, Kagero and more.">
+  <meta property="og:image" content="https://senzukisu.github.io/assets/og.jpg">
+  <meta property="og:url" content="https://senzukisu.github.io/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/senzuki-1672.webp" imagesrcset="assets/senzuki-960.webp 960w, assets/senzuki-1672.webp 1672w" imagesizes="100vw">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
+
+  <!-- ===== NAV ===== -->
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="#top" aria-label="Senzuki, to top">
+      <svg class="gear gear--nav" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-gear"/></svg>
+      <span>SENZUKI</span>
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Sections">
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#stack" data-i18n="nav.stack">Stack</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#terminal" data-i18n="nav.terminal">Terminal</a>
+    </nav>
+    <div class="nav__tools">
+      <button class="px-btn px-btn--sm" id="themeBtn" type="button" aria-label="Toggle night mode">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="px-btn px-btn--sm" href="https://github.com/senzukisu" target="_blank" rel="noopener" aria-label="GitHub profile">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-github"/></svg>
+      </a>
+      <button class="px-btn px-btn--sm nav__burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="hero" aria-label="Intro">
+      <div class="hero__bg" id="heroBg">
+        <img src="assets/senzuki-1672.webp" srcset="assets/senzuki-960.webp 960w, assets/senzuki-1672.webp 1672w" sizes="100vw" alt="Pixel-art steampunk city with airships, a bench and a CRT monitor under ivy" fetchpriority="high">
+      </div>
+      <div class="hero__shade"></div>
+      <canvas class="hero__fx" id="fireflies" aria-hidden="true"></canvas>
+      <div class="airships" id="airships" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <div class="sign" id="sign">
+          <span class="sign__chain sign__chain--l"></span>
+          <span class="sign__chain sign__chain--r"></span>
+          <div class="sign__board">
+            <svg class="gear gear--a" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-gear"/></svg>
+            <h1 class="sign__title">Senzuki</h1>
+            <svg class="gear gear--b" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-gear"/></svg>
+          </div>
+        </div>
+        <p class="hero__tag">
+          I make Windows apps in <b class="tag-rust">Rust</b> and <b class="tag-js">JavaScript</b>
+        </p>
+        <div class="hero__cta">
+          <a class="px-btn px-btn--brass" href="#projects">My projects</a>
+          <a class="px-btn" href="#terminal">Poke the terminal</a>
+        </div>
+      </div>
+      <a class="hero__scroll" href="#about" aria-label="Scroll down"><span></span></a>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="section" id="about">
+      <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="about.h">About</span></h2>
+      <div class="about">
+        <div class="crt reveal">
+          <div class="crt__frame">
+            <div class="crt__screen">
+              <pre class="crt__text" id="crtText" aria-live="polite"></pre>
+              <span class="crt__cursor">█</span>
+            </div>
+            <div class="crt__knobs"><i></i><i></i><i class="led"></i></div>
+          </div>
+        </div>
+        <div class="about__card panel reveal">
+          <p>Hey, I'm Senzuki. I mostly write <b>Rust</b>, and <b>JavaScript</b> when the job calls for it. I like making Windows apps that open instantly and don't phone home.</p>
+          <p>Lately I've been working on <b>Mizu</b>, my own browser, and <b>Kagero</b>, an editor for pixel art and sprite animation.</p>
+          <ul class="facts">
+            <li><span class="facts__k">Main language</span><span class="facts__v">Rust</span></li>
+            <li><span class="facts__k">Also</span><span class="facts__v">JavaScript</span></li>
+            <li><span class="facts__k">Platform</span><span class="facts__v">Windows</span></li>
+            <li><span class="facts__k">Public projects</span><span class="facts__v" id="factRepos">—</span></li>
+            <li><span class="facts__k">Stars</span><span class="facts__v" id="factStars">—</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STACK ===== -->
+    <section class="section" id="stack">
+      <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="stack.h">Stack</span></h2>
+      <div class="stack">
+        <article class="skill panel reveal" style="--c: var(--rust)">
+          <div class="skill__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-rust"/></svg></div>
+          <div class="skill__body">
+            <h3>Rust</h3>
+            <p>My main thing. Browsers, editors, anything that should feel instant.</p>
+            <div class="bar" role="img" aria-label="Rust: main language"><span style="--v: 92%"></span></div>
+            <small class="skill__lv">main language</small>
+          </div>
+        </article>
+        <article class="skill panel reveal" style="--c: var(--js)">
+          <div class="skill__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-js"/></svg></div>
+          <div class="skill__body">
+            <h3>JavaScript</h3>
+            <p>Extensions, userscripts and small web stuff. This site, for example.</p>
+            <div class="bar" role="img" aria-label="JavaScript: second language"><span style="--v: 80%"></span></div>
+            <small class="skill__lv">use it a lot</small>
+          </div>
+        </article>
+      </div>
+      <div class="tools reveal" aria-label="Tools">
+        <span class="chip">egui</span><span class="chip">WebView2</span><span class="chip">Lua</span><span class="chip">Windows</span><span class="chip">Git</span><span class="chip">Pixel art</span>
+      </div>
+    </section>
+
+    <!-- ===== PROJECTS ===== -->
+    <section class="section" id="projects">
+      <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="projects.h">Projects</span></h2>
+      <div class="filters reveal">
+        <div class="filters__chips" id="langFilters" role="group" aria-label="Filter by language"></div>
+        <label class="search">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="search" type="search" placeholder="search…" data-i18n-ph="projects.search" aria-label="Search projects">
+        </label>
+      </div>
+      <div class="grid" id="grid" aria-live="polite">
+        <div class="loader"><span></span><span></span><span></span></div>
+      </div>
+      <p class="source-note" id="sourceNote"></p>
+    </section>
+
+    <!-- ===== TERMINAL ===== -->
+    <section class="section" id="terminal">
+      <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="term.h">Terminal</span></h2>
+      <div class="term reveal">
+        <div class="term__bar"><i></i><i></i><i></i><span>senzuki@brass-city: ~</span></div>
+        <div class="term__out" id="termOut" role="log" aria-live="polite"></div>
+        <form class="term__in" id="termForm" autocomplete="off">
+          <label for="termInput" class="term__ps">&gt;</label>
+          <input id="termInput" type="text" spellcheck="false" aria-label="Terminal command" placeholder="type help">
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__ivy" aria-hidden="true"></div>
+    <p>© <span id="year"></span> Senzuki</p>
+    <p class="foot__hint">↑↑↓↓←→←→BA, just saying</p>
+  </footer>
+
+  <button class="totop px-btn px-btn--brass" id="toTop" type="button" aria-label="Back to top">▲</button>
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- ===== PIXEL ICON SPRITES ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-gear" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M7 0h2v2h2V1h2v2h-1v1h2v2h-1v1h3v2h-3v1h1v2h-2v1h1v2h-2v-1h-2v2H7v-2H5v1H3v-2h1v-1H2v-2h1V9H0V7h3V6H2V4h2V3H3V1h2v1h2zM6 6v4h4V6z"/>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M6 1h4v1H8v1H7v2H6v6h1v2h1v1h2v1h3v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h3z"/>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M7 0h2v2H7zM7 14h2v2H7zM0 7h2v2H0zM14 7h2v2h-2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z"/>
+      </symbol>
+      <symbol id="i-github" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H9v-3H8v-1h2V9h1V6h-1V4H9v1H7V4H6v2H5v3h1v2h2v1H7v1H5v-1H3v1h2v2H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M7 1h2v4h5v2h-1v1h-1v1h-1v2h1v4h-1v-1H9v-1H7v1H5v1H4v-4h1V9H4V8H3V7H2V5h5z"/>
+      </symbol>
+      <symbol id="i-fork" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M2 1h4v4H5v2h6V5h-1V1h4v4h-1v3h-1v1H9v2h1v4H6v-4h1V9H4V8H3V5H2zm1 1v2h2V2zm8 0v2h2V2zM7 12v2h2v-2z"/>
+      </symbol>
+      <symbol id="i-tag" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M1 1h7v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1H9v-1H8v-1H7v-1H6v-1H5v-1H4V9H3V8H2V7H1zm3 2v2h2V3z"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M5 1h4v1h1v1h1v1h1v4h-1v1h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v-1h-1v1H5v-1H4v-1H3V8H2V4h1V3h1V2h1zm0 2v1H4v4h1v1h4V8h1V4H9V3z"/>
+      </symbol>
+      <symbol id="i-rust" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M6 0h4v1h2v1h1v1h1v1h1v2h1v4h-1v2h-1v1h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2v-1H1v-2H0V6h1V4h1V3h1V2h1V1h2zM4 5v6h2V9h2v1h1v1h3v-1h-1V9h-1V8h1V7h1V5zm2 1h3v1H6z"/>
+      </symbol>
+      <symbol id="i-js" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M0 0h16v16H0zm6 7v5H5v-1H4v2h1v1h2v-1h1V7zm4 0v1H9v2h1v1h2v1h-2v-1H9v2h1v1h3v-1h1v-2h-1V9h-2V8h2v1h1V7h-1V6h-2v1z"/>
+      </symbol>
+      <symbol id="i-airship" viewBox="0 0 48 24" shape-rendering="crispEdges">
+        <path fill="#d9a85a" d="M12 2h20v1h4v1h3v1h2v1h1v2h1v3h-1v2h-1v1h-2v1h-3v1h-4v1H12v-1H8v-1H5v-1H3v-1H2v-2H1V8h1V6h1V5h2V4h3V3h4z"/>
+        <path fill="#f2c46b" d="M12 3h20v1h4v1h3v1H8V5h4z"/>
+        <path fill="#8a5a24" d="M3 11h40v1h-1v1h-2v1h-3v1h-4v1H12v-1H8v-1H5v-1H3z"/>
+        <path fill="#6b3f16" d="M0 6h2v2h1v4H2v2H0v-2h1V8H0zM18 17h12v1h1v3h-1v1H18v-1h-1v-3h1z"/>
+        <path fill="#2b1b0e" d="M20 18h2v2h-2zM24 18h2v2h-2zM28 18h1v2h-1z"/>
+        <path fill="#c8913a" d="M16 9h16v1H16z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="repos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
