@@ -188,7 +188,7 @@
   $$(".card").forEach((c) => c.addEventListener("mousemove", (e) => {
     const r = c.getBoundingClientRect();
     c.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-    c.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100 + 60}%`);
+    c.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
   }));
 
   /* ---------- "trackers" counter (a playful estimate) ---------- */
@@ -272,42 +272,51 @@
   const toastEl = $("#toast");
   const toast = (m) => { toastEl.textContent = m; toastEl.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("is-on"), 2600); };
 
-  // 1) click the drop five times: it starts to rain
-  let clicks = 0, clickTimer = null, raining = false;
+  // 1) click the drop five times: it starts to rain, softly, until the page is reloaded
+  let clicks = 0, clickTimer = null, raining = false, rainStop = null;
   $("#drop img").addEventListener("click", () => {
     clicks++;
     clearTimeout(clickTimer);
     clickTimer = setTimeout(() => { clicks = 0; }, 1200);
-    if (clicks >= 5 && !raining) { clicks = 0; rain(); }
+    if (clicks >= 5) {
+      clicks = 0;
+      if (!raining) { rain(); toast("水 it's raining now. reload the page to stop it."); }
+    }
   });
   function rain() {
-    if (reduced) { toast("水 it's raining somewhere. stay hydrated."); return; }
+    if (reduced || raining) return;
     raining = true;
-    toast("水 you made it rain. stay hydrated.");
     const cv = $("#rain"), ctx = cv.getContext("2d");
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    let dpr, drops;
+    const setup = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+      const n = Math.round(Math.min(60, innerWidth / 28));
+      drops = Array.from({ length: n }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, v: (6 + Math.random() * 4) * dpr, l: (7 + Math.random() * 8) * dpr }));
+    };
+    setup();
+    addEventListener("resize", setup);
     cv.classList.add("is-on");
-    // a light shower: few thin drops, no puddles, eases out on its own
-    const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * cv.width, y: Math.random() * -cv.height, v: (8 + Math.random() * 5) * dpr, l: (8 + Math.random() * 10) * dpr }));
-    const start = performance.now(), DUR = 4000;
     const col = getComputedStyle(document.documentElement).getPropertyValue("--cyan").trim() || "#6fd4ff";
-    (function frame(now) {
-      const t = (now - start) / DUR;
-      const fade = t < 0.15 ? t / 0.15 : t > 0.7 ? Math.max(0, 1 - (t - 0.7) / 0.3) : 1;
+    let fade = 0, stopping = false, raf = 0;
+    rainStop = () => { stopping = true; };
+    (function frame() {
+      fade = stopping ? fade - 0.03 : Math.min(1, fade + 0.02);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.strokeStyle = col; ctx.lineWidth = 1 * dpr; ctx.globalAlpha = 0.35 * fade;
-      ctx.beginPath();
-      for (const d of drops) {
-        d.y += d.v;
-        if (d.y > cv.height) { d.y = -d.l; d.x = Math.random() * cv.width; }
-        ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1 * dpr, d.y + d.l);
+      if (fade <= 0) { cv.classList.remove("is-on"); removeEventListener("resize", setup); raining = false; return; }
+      if (!document.hidden) {
+        ctx.strokeStyle = col; ctx.lineWidth = dpr; ctx.globalAlpha = 0.18 * fade;
+        ctx.beginPath();
+        for (const d of drops) {
+          d.y += d.v;
+          if (d.y > cv.height) { d.y = -d.l; d.x = Math.random() * cv.width; }
+          ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - dpr, d.y + d.l);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      if (t < 1) requestAnimationFrame(frame);
-      else { ctx.clearRect(0, 0, cv.width, cv.height); cv.classList.remove("is-on"); raining = false; }
-    })(start);
+      raf = requestAnimationFrame(frame);
+    })();
   }
 
   // 2) type "mizu" anywhere: a koi swims by
@@ -326,6 +335,35 @@
       k.style.top = `${20 + Math.random() * 55}vh`;
       document.body.appendChild(k);
       k.addEventListener("animationend", () => k.remove());
+    } else if (typed.endsWith("ads")) {
+      typed = "";
+      adAttack();
     }
   });
+
+  // 3) type "ads": the web tries its best, Mizu Shield says no
+  let attacking = false;
+  function adAttack() {
+    if (attacking) return;
+    attacking = true;
+    const ADS = ["YOU WON A FREE IPHONE!!!", "DOWNLOAD MORE RAM", "1 WEIRD TRICK DEVS HATE", "CLICK HERE ➜➜➜", "🎰 SPIN TO WIN", "VPN 99% OFF TODAY ONLY", "YOUR PC HAS 37 VIRUSES", "HOT DEALS NEAR YOU 🔥"];
+    const picks = ADS.sort(() => Math.random() - 0.5).slice(0, 6);
+    const nodes = picks.map((txt, i) => {
+      const a = document.createElement("div");
+      a.className = "fake-ad";
+      a.innerHTML = `<span class="fake-ad__x">✕</span><b>${esc(txt)}</b><small>sponsored</small>`;
+      a.style.left = `${6 + Math.random() * 62}vw`;
+      a.style.top = `${12 + Math.random() * 62}vh`;
+      a.style.setProperty("--r", `${(Math.random() * 10 - 5).toFixed(1)}deg`);
+      a.style.animationDelay = `${i * 140}ms`;
+      document.body.appendChild(a);
+      return a;
+    });
+    nodes.forEach((a, i) => setTimeout(() => {
+      a.classList.add("is-zapped");
+      a.insertAdjacentHTML("beforeend", '<span class="fake-ad__shield"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>');
+      setTimeout(() => a.remove(), 650);
+    }, (reduced ? 300 : 1500) + i * 260));
+    setTimeout(() => { toast(`🛡 Mizu Shield blocked ${nodes.length} ads. you're welcome.`); attacking = false; }, (reduced ? 300 : 1500) + nodes.length * 260 + 400);
+  }
 })();
