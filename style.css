@@ -128,9 +128,20 @@ svg { width: 1em; height: 1em; }
 .airship svg { width: 100%; height: 100%; animation: bob 3s ease-in-out infinite; }
 
 .hero__content { text-align: center; padding: 120px 20px 80px; display: flex; flex-direction: column; align-items: center; }
-.sign { position: relative; transform-origin: 50% -60px; animation: swing 6s ease-in-out infinite; padding-top: 50px; }
-.sign__chain { position: absolute; top: 0; width: 8px; height: 56px; background: repeating-linear-gradient(180deg, var(--brass) 0 8px, var(--brass-lo) 8px 12px, transparent 12px 14px); }
+.sign { position: relative; padding-top: 14px; }
+/* fixed brass rod the sign hangs from, with a rivet ring at each chain */
+.sign__rod { position: absolute; top: 0; left: -6%; right: -6%; height: 14px; z-index: 2;
+  background: linear-gradient(180deg, var(--brass-hi) 0 4px, var(--brass) 4px 10px, var(--brass-lo) 10px 14px);
+  box-shadow: 0 0 0 4px #2a190a, 0 8px 12px rgba(0, 0, 0, .45); }
+.sign__rod::before, .sign__rod::after { content: ""; position: absolute; top: -6px; width: 14px; height: 26px; background: var(--brass-lo); box-shadow: 0 0 0 4px #2a190a; }
+.sign__rod::before { left: -14px; } .sign__rod::after { right: -14px; }
+/* rod is 112% of the sign wide, so a chain at 22% of the sign sits at 25% of the rod */
+.sign__rod i { position: absolute; top: 6px; width: 16px; height: 16px; border: 4px solid var(--brass-hi); background: #2a190a; box-shadow: 0 0 0 2px #2a190a; }
+.sign__rod i:first-child { left: calc(25% + 4px); margin-left: -8px; } .sign__rod i:last-child { right: calc(25% + 4px); margin-right: -8px; }
+.sign__swing { position: relative; padding-top: 40px; transform-origin: 50% 0; animation: swing 6s ease-in-out infinite; }
+.sign__chain { position: absolute; top: 4px; width: 8px; height: 46px; background: repeating-linear-gradient(180deg, var(--brass) 0 8px, var(--brass-lo) 8px 12px, #2a190a 12px 14px); box-shadow: 0 0 0 2px #2a190a; }
 .sign__chain--l { left: 22%; } .sign__chain--r { right: 22%; }
+.sign__chain::after { content: ""; position: absolute; left: -6px; bottom: -6px; width: 20px; height: 8px; background: var(--brass-lo); box-shadow: 0 0 0 2px #2a190a; }
 .sign__board { --b: #3b2610; display: flex; align-items: center; gap: 18px; padding: 18px 34px; background: linear-gradient(180deg, #5a3a1b, #3d2712); position: relative; box-shadow: 0 -6px 0 #2a190a, 0 6px 0 #2a190a, -6px 0 0 #2a190a, 6px 0 0 #2a190a, 0 0 0 10px var(--brass-lo), var(--glow), 0 18px 30px rgba(0, 0, 0, .5); }
 .sign__title { margin: 0; font-size: clamp(2.6rem, 9vw, 5.6rem); line-height: 1; font-weight: 700; color: var(--brass-hi); letter-spacing: 2px;
   text-shadow: 0 4px 0 var(--brass-lo), 0 8px 0 #2a190a, 0 0 18px rgba(242, 196, 107, .35); }
