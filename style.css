@@ -143,7 +143,7 @@ svg { width: 1em; height: 1em; }
 .sign__chain--l { left: 22%; } .sign__chain--r { right: 22%; }
 .sign__chain::after { content: ""; position: absolute; left: -6px; bottom: -6px; width: 20px; height: 8px; background: var(--brass-lo); box-shadow: 0 0 0 2px #2a190a; }
 .sign__board { --b: #3b2610; display: flex; align-items: center; gap: 18px; padding: 18px 34px; background: linear-gradient(180deg, #5a3a1b, #3d2712); position: relative; box-shadow: 0 -6px 0 #2a190a, 0 6px 0 #2a190a, -6px 0 0 #2a190a, 6px 0 0 #2a190a, 0 0 0 10px var(--brass-lo), var(--glow), 0 18px 30px rgba(0, 0, 0, .5); }
-.sign__title { margin: 0; font-size: clamp(2.6rem, 9vw, 5.6rem); line-height: 1; font-weight: 700; color: var(--brass-hi); letter-spacing: 2px;
+.sign__title { margin: 0; font-family: "Press Start 2P", "Pixelify Sans", monospace; font-size: clamp(1.6rem, 6vw, 3.8rem); line-height: 1.1; font-weight: 400; color: var(--brass-hi); letter-spacing: 0; padding-top: .12em;
   text-shadow: 0 4px 0 var(--brass-lo), 0 8px 0 #2a190a, 0 0 18px rgba(242, 196, 107, .35); }
 .gear { color: var(--brass); }
 .gear--a, .gear--b { width: clamp(32px, 6vw, 52px); height: clamp(32px, 6vw, 52px); flex: none; }
