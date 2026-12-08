@@ -88,9 +88,8 @@ code { font-family: "JetBrains Mono", monospace; font-size: .88em; background: v
 .hero__lead { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); margin: 0 auto 34px; max-width: 600px; }
 .hero__cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .hero__meta { color: var(--muted); font-size: .92rem; margin-top: 18px; }
-.hero__wave { position: absolute; left: 0; right: 0; bottom: -1px; height: 120px; pointer-events: none; }
-.hero__wave svg { width: 100%; height: 100%; }
-.hero__wave path { fill: var(--bg); }
+/* the water melts into the page instead of ending on a hard edge */
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg) 85%); }
 
 /* sections */
 .section { max-width: 1120px; margin: 0 auto; padding: 90px 24px 30px; }
@@ -206,6 +205,13 @@ code { font-family: "JetBrains Mono", monospace; font-size: .88em; background: v
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
 .reveal.is-visible { opacity: 1; transform: none; }
 
+/* easter eggs */
+.rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 85; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.rain.is-on { opacity: 1; }
+.koi { position: fixed; z-index: 86; pointer-events: none; font-size: 46px; left: -80px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.35)); animation: swim 7s ease-in-out forwards; }
+@keyframes swim { 0% { transform: translate(0, 0) scaleX(-1); } 25% { transform: translate(30vw, -40px) scaleX(-1) rotate(-6deg); } 50% { transform: translate(55vw, 20px) scaleX(-1) rotate(5deg); } 75% { transform: translate(80vw, -20px) scaleX(-1); } 100% { transform: translate(calc(100vw + 120px), 0) scaleX(-1); } }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 95; transform: translate(-50%, 160%); visibility: hidden; background: linear-gradient(135deg, var(--blue), var(--blue-3)); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600; box-shadow: 0 10px 30px var(--glow); transition: transform .35s, visibility 0s .35s; }
+.toast.is-on { transform: translate(-50%, 0); visibility: visible; transition: transform .35s; }
 @keyframes float { 50% { transform: translateY(-12px); } }
 @keyframes ring { 0% { transform: scale(.9); opacity: .7; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes shimmer { 50% { background-position: 100% 0; } }

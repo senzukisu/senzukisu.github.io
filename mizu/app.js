@@ -93,7 +93,11 @@
           }
           ctx.lineTo(w, h);
           ctx.closePath();
-          ctx.fillStyle = colors[layer];
+          // fade each wave into the page background towards the bottom
+          const g = ctx.createLinearGradient(0, base - amp, 0, h);
+          g.addColorStop(0, colors[layer]);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
           ctx.fill();
         }
         ctx.fillStyle = css("--water-b");
@@ -263,4 +267,69 @@
     }
   }
   loadRelease();
+
+  /* ---------- easter eggs ---------- */
+  const toastEl = $("#toast");
+  const toast = (m) => { toastEl.textContent = m; toastEl.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("is-on"), 2600); };
+
+  // 1) click the drop five times: it starts to rain
+  let clicks = 0, clickTimer = null, raining = false;
+  $("#drop img").addEventListener("click", () => {
+    clicks++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clicks = 0; }, 1200);
+    if (clicks >= 5 && !raining) { clicks = 0; rain(); }
+  });
+  function rain() {
+    if (reduced) { toast("水 it's raining somewhere. stay hydrated."); return; }
+    raining = true;
+    toast("水 you made it rain. stay hydrated.");
+    const cv = $("#rain"), ctx = cv.getContext("2d");
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    cv.classList.add("is-on");
+    const drops = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: Math.random() * -cv.height, v: (7 + Math.random() * 6) * dpr, l: (10 + Math.random() * 14) * dpr }));
+    const rings = [];
+    const end = performance.now() + 6000;
+    const col = getComputedStyle(document.documentElement).getPropertyValue("--cyan").trim() || "#6fd4ff";
+    (function frame(now) {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5 * dpr;
+      for (const d of drops) {
+        d.y += d.v;
+        if (d.y > cv.height) {
+          if (Math.random() < 0.3) rings.push({ x: d.x, y: cv.height - Math.random() * 90 * dpr, r: 1, a: 0.4 });
+          if (now < end) { d.y = -d.l; d.x = Math.random() * cv.width; } else d.y = Infinity;
+        }
+        if (d.y !== Infinity) { ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 1.5 * dpr, d.y + d.l); ctx.stroke(); }
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]; r.r += 1.4 * dpr; r.a -= 0.018;
+        if (r.a <= 0) { rings.splice(i, 1); continue; }
+        ctx.globalAlpha = r.a; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, 6.28); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (now < end || rings.length || drops.some((d) => d.y !== Infinity)) requestAnimationFrame(frame);
+      else { cv.classList.remove("is-on"); raining = false; }
+    })(performance.now());
+  }
+
+  // 2) type "mizu" anywhere: a koi swims by
+  let typed = "";
+  addEventListener("keydown", (e) => {
+    if (e.target instanceof Element && e.target.matches("input, textarea")) return;
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-4);
+    if (typed === "mizu") {
+      typed = "";
+      toast("🐟 a koi says hi");
+      if (reduced) return;
+      const k = document.createElement("div");
+      k.className = "koi";
+      k.textContent = "🐟";
+      k.style.top = `${20 + Math.random() * 55}vh`;
+      document.body.appendChild(k);
+      k.addEventListener("animationend", () => k.remove());
+    }
+  });
 })();
