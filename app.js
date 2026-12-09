@@ -615,19 +615,22 @@
     addEventListener("scroll", () => { navGear.style.transform = `rotate(${Math.round(scrollY / 6 / 22.5) * 22.5}deg)`; }, { passive: true });
   }
 
-  /* ---------- now playing: Spotify through Lanyard (Discord presence) ---------- */
+  /* ---------- now playing: Discord presence (Lanyard) first, Last.fm as the fallback ---------- */
   const np = { data: null };
   (function nowPlaying() {
     const id = (CFG.discordId || "").trim();
-    const demo = new URLSearchParams(location.search).has("np-demo");
-    if (!id && !demo) return;
+    const lfm = CFG.lastfm || {};
+    const hasLfm = !!(lfm.user && lfm.apiKey);
+    const demo = new URLSearchParams(location.search).get("np-demo");
+    if (!id && !hasLfm && demo === null) return;
     const box = $("#np");
     box.hidden = false;
-    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt") };
+    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt"), barBox: $(".np__bar"), time: $(".np__time") };
     const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     let lastArt = "";
+    let discordTrack = null, lfmTrack = null;
 
-    // the album cover, squashed down to 24x24 so it looks like pixel art
+    // the album cover, squashed to 24x24 so it reads as pixel art
     function drawArt(url) {
       if (url === lastArt) return;
       lastArt = url;
@@ -636,80 +639,112 @@
       if (!url) return;
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.onload = () => { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, 24, 24); };
+      img.onload = () => ctx.drawImage(img, 0, 0, 24, 24);
       img.src = url;
     }
 
-    function render(p) {
-      const s = p && p.listening_to_spotify && p.spotify;
-      np.data = s || null;
-      box.classList.toggle("is-playing", !!s);
-      box.classList.toggle("is-idle", !s);
-      if (!s) {
+    // t = { song, artist, album, art, url, start?, end?, live, lastPlayed? }
+    function render() {
+      const t = discordTrack || lfmTrack;
+      np.data = t && t.live ? t : null;
+      const live = !!(t && t.live);
+      box.classList.toggle("is-playing", live);
+      box.classList.toggle("is-idle", !live);
+      const hasTime = !!(t && t.start && t.end);
+      el.barBox.style.visibility = el.time.style.visibility = hasTime || live ? "visible" : "hidden";
+      el.barBox.classList.toggle("is-endless", live && !hasTime);
+      if (!t) {
         el.status.textContent = "the gramophone is quiet";
         el.title.textContent = "nothing playing right now";
         el.title.removeAttribute("href");
         el.artist.textContent = "check back later";
-        el.bar.style.width = "0";
-        el.pos.textContent = el.dur.textContent = "0:00";
         drawArt("");
         return;
       }
-      el.status.textContent = "now playing on spotify";
-      el.title.textContent = s.song;
-      el.title.title = s.song;
-      el.title.href = s.track_id ? `https://open.spotify.com/track/${s.track_id}` : "#";
-      el.artist.textContent = `${s.artist.replace(/;/g, ",")}${s.album ? ` · ${s.album}` : ""}`;
-      drawArt(s.album_art_url || "");
+      el.status.textContent = live ? "now playing on spotify" : `last played ${agoShort(t.lastPlayed)}`;
+      el.title.textContent = t.song;
+      el.title.title = t.song;
+      if (t.url) el.title.href = t.url; else el.title.removeAttribute("href");
+      el.artist.textContent = `${t.artist}${t.album ? ` · ${t.album}` : ""}`;
+      drawArt(t.art || "");
+      if (!hasTime) { el.pos.textContent = "♪"; el.dur.textContent = live ? "live" : ""; el.bar.style.width = live ? "100%" : "0"; }
     }
+    const agoShort = (uts) => {
+      if (!uts) return "a while ago";
+      const m = Math.floor((Date.now() / 1000 - uts) / 60);
+      if (m < 1) return "just now";
+      if (m < 60) return `${m} min ago`;
+      if (m < 1440) return `${Math.floor(m / 60)} h ago`;
+      return `${Math.floor(m / 1440)} d ago`;
+    };
 
-    // progress ticks locally between updates
+    // progress ticks locally between updates (Discord gives exact start/end)
     setInterval(() => {
-      const s = np.data;
-      if (!s || !s.timestamps) return;
-      const total = s.timestamps.end - s.timestamps.start;
-      const done = Math.min(total, Date.now() - s.timestamps.start);
+      const t = discordTrack;
+      if (!t || !t.start || !t.end) return;
+      const total = t.end - t.start;
+      const done = Math.min(total, Date.now() - t.start);
       el.bar.style.width = `${(done / total) * 100}%`;
       el.pos.textContent = fmt(done);
       el.dur.textContent = fmt(total);
     }, 500);
 
-    if (demo) {
+    if (demo !== null) {
       const now = Date.now();
-      render({ listening_to_spotify: true, spotify: { song: "Clair de Lune", artist: "Claude Debussy", album: "Suite bergamasque", track_id: "", album_art_url: "", timestamps: { start: now - 61000, end: now + 240000 } } });
+      if (demo === "lastfm") lfmTrack = { song: "To Ashes and Blood", artist: "Arcane, Woodkid", album: "Arcane League of Legends", live: true };
+      else if (demo === "idle") lfmTrack = { song: "Last Resort", artist: "Papa Roach", album: "Infest", live: false, lastPlayed: now / 1000 - 1800 };
+      else discordTrack = { song: "Clair de Lune", artist: "Claude Debussy", album: "Suite bergamasque", live: true, start: now - 61000, end: now + 240000 };
+      render();
       return;
     }
 
-    // live updates over a websocket, with a plain poll as the fallback
-    let ws, hb, poll, retry = 1000;
-    const startPoll = () => {
-      if (poll) return;
-      const get = () => fetch(`https://api.lanyard.rest/v1/users/${id}`).then((r) => r.json()).then((j) => j.success && render(j.data)).catch(() => {});
-      get();
-      poll = setInterval(get, 30000);
-    };
-    function connect() {
-      try { ws = new WebSocket("wss://api.lanyard.rest/socket"); } catch { startPoll(); return; }
-      ws.onmessage = (e) => {
-        const m = JSON.parse(e.data);
-        if (m.op === 1) {
-          clearInterval(hb);
-          hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ op: 3 })), m.d.heartbeat_interval);
-          ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: id } }));
-        } else if (m.op === 0 && (m.t === "INIT_STATE" || m.t === "PRESENCE_UPDATE")) {
-          retry = 1000;
-          clearInterval(poll); poll = null;
-          render(m.d);
-        }
+    /* --- Discord presence via Lanyard: instant, with exact progress --- */
+    if (id) {
+      const fromLanyard = (p) => {
+        const s = p && p.listening_to_spotify && p.spotify;
+        discordTrack = s ? {
+          song: s.song, artist: s.artist.replace(/;/g, ","), album: s.album, art: s.album_art_url, live: true,
+          url: s.track_id ? `https://open.spotify.com/track/${s.track_id}` : "", start: s.timestamps && s.timestamps.start, end: s.timestamps && s.timestamps.end,
+        } : null;
+        render();
       };
-      ws.onclose = () => {
-        clearInterval(hb);
-        startPoll();
-        setTimeout(connect, retry);
-        retry = Math.min(retry * 2, 60000);
+      let ws, hb, retry = 1000;
+      const connect = () => {
+        try { ws = new WebSocket("wss://api.lanyard.rest/socket"); } catch { return; }
+        ws.onmessage = (e) => {
+          const m = JSON.parse(e.data);
+          if (m.op === 1) {
+            clearInterval(hb);
+            hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ op: 3 })), m.d.heartbeat_interval);
+            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: id } }));
+          } else if (m.op === 0 && (m.t === "INIT_STATE" || m.t === "PRESENCE_UPDATE")) { retry = 1000; fromLanyard(m.d); }
+        };
+        ws.onclose = () => { clearInterval(hb); setTimeout(connect, retry); retry = Math.min(retry * 2, 60000); };
       };
+      connect();
     }
-    connect();
+
+    /* --- Last.fm: works for anything that scrobbles, checked every 15 s --- */
+    if (hasLfm) {
+      const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(lfm.user)}&api_key=${encodeURIComponent(lfm.apiKey)}&format=json&limit=1`;
+      const get = () => {
+        if (document.hidden) return;
+        fetch(url).then((r) => r.json()).then((j) => {
+          const tr = j.recenttracks && [].concat(j.recenttracks.track || [])[0];
+          if (!tr) { lfmTrack = null; return render(); }
+          const img = (tr.image || []).find((i) => i.size === "extralarge") || (tr.image || []).slice(-1)[0];
+          lfmTrack = {
+            song: tr.name, artist: tr.artist && (tr.artist["#text"] || tr.artist.name), album: tr.album && tr.album["#text"],
+            art: img && img["#text"] && !/2a96cbd8b46e442fc41c2b86b821562f/.test(img["#text"]) ? img["#text"] : "",
+            url: tr.url, live: !!(tr["@attr"] && tr["@attr"].nowplaying === "true"), lastPlayed: tr.date && Number(tr.date.uts),
+          };
+          render();
+        }).catch(() => {});
+      };
+      get();
+      setInterval(get, 15000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) get(); });
+    }
   })();
 
   /* ---------- konami code ---------- */
