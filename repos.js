@@ -40,14 +40,9 @@ window.SITE_CONFIG = {
   // Empty = not used.
   discordId: "509712218879819776",
 
-  // Fallback (and "last played" when nothing is on): ListenBrainz. Free, no keys.
-  //   1. sign up at https://listenbrainz.org
-  //   2. install the Web Scrobbler browser extension and connect ListenBrainz
-  //      in its settings (paste your token from listenbrainz.org/settings)
-  //   3. put your ListenBrainz username here
-  listenbrainz: {
-    user: "Takamary",
-  },
+  // Now playing straight from the Spotify API, through the spotify-now worker
+  // (see the spotify-now folder). Paste the worker's address here.
+  spotifyApi: "",
 
   // Project websites: adds a "Website" button to that repo's card
   websites: {

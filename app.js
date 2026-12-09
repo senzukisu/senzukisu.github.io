@@ -234,17 +234,27 @@
 
   $("#toTop").addEventListener("click", () => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
 
-  /* ---------- theme (dusk / night) ---------- */
+  /* ---------- theme (dusk / night, and a secret one) ---------- */
   const themeBtn = $("#themeBtn");
+  const heroImg = $(".hero__bg img");
+  const HERO = {
+    normal: { src: "assets/island-2016.webp", srcset: "assets/island-1344.webp 1344w, assets/island-2016.webp 2016w", alt: heroImg.alt },
+    vice: { src: "assets/vice-2016.webp", srcset: "assets/vice-1344.webp 1344w, assets/vice-2016.webp 2016w", alt: "Pixel-art neon beach city at sunset with palm trees, art-deco hotels, a pier with a ferris wheel and a striped sun" },
+  };
   function setTheme(t) {
     document.documentElement.dataset.theme = t;
-    themeBtn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-${t === "night" ? "sun" : "moon"}"/></svg>`;
-    themeBtn.setAttribute("aria-label", t === "night" ? "Switch to dusk" : "Switch to night");
+    const h = t === "vice" ? HERO.vice : HERO.normal;
+    if (heroImg.getAttribute("src") !== h.src) { heroImg.srcset = h.srcset; heroImg.src = h.src; heroImg.alt = h.alt; }
+    const icon = t === "night" ? "sun" : "moon";
+    themeBtn.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-${icon}"/></svg>`;
+    themeBtn.setAttribute("aria-label", t === "night" ? "Switch to dusk" : t === "vice" ? "Leave vice mode" : "Switch to night");
     storage.set("szk-theme", t);
   }
   setTheme(storage.get("szk-theme") || "dusk");
-  themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "night" ? "dusk" : "night";
+  // the warm-up image for the secret theme, so the swap is instant
+  const preloadVice = () => { const i = new Image(); i.src = innerWidth > 1400 ? HERO.vice.src : "assets/vice-1344.webp"; };
+
+  function wipeTo(next) {
     if (reduced) return setTheme(next);
     const w = document.createElement("div");
     w.className = "wipe";
@@ -252,6 +262,21 @@
     document.body.appendChild(w);
     setTimeout(() => setTheme(next), 350);
     setTimeout(() => w.remove(), 1100);
+  }
+  // 5 quick clicks on the theme button: vice mode
+  let themeClicks = 0, themeTimer = 0;
+  themeBtn.addEventListener("click", () => {
+    themeClicks++;
+    clearTimeout(themeTimer);
+    themeTimer = setTimeout(() => { themeClicks = 0; }, 900);
+    if (themeClicks === 3) preloadVice();
+    const cur = document.documentElement.dataset.theme;
+    if (themeClicks >= 5 && cur !== "vice") {
+      themeClicks = 0;
+      toast("🌴 welcome to vice mode");
+      return wipeTo("vice");
+    }
+    wipeTo(cur === "vice" ? "dusk" : cur === "night" ? "dusk" : "night");
   });
 
   /* ---------- CRT typewriter ---------- */
@@ -308,13 +333,13 @@
     const tick = () => {
       if (visible) {
         ctx.clearRect(0, 0, w, h);
-        const night = document.documentElement.dataset.theme === "night";
+        const theme = document.documentElement.dataset.theme;
         for (const d of dots) {
           d.x += d.vx + Math.sin(d.p) * 0.05; d.y += d.vy; d.p += 0.03;
           if (d.y < -2) { d.y = h + 2; d.x = Math.random() * w; }
           if (d.x < -2) d.x = w; if (d.x > w + 2) d.x = 0;
           const a = 0.35 + Math.sin(d.p * 1.7) * 0.35;
-          ctx.fillStyle = night ? `rgba(190,240,120,${a})` : `rgba(255,214,130,${a})`;
+          ctx.fillStyle = theme === "night" ? `rgba(190,240,120,${a})` : theme === "vice" ? (d.s > 1 ? `rgba(46,230,214,${a})` : `rgba(255,79,163,${a})`) : `rgba(255,214,130,${a})`;
           ctx.fillRect(Math.round(d.x), Math.round(d.y), d.s, d.s);
         }
       }
@@ -615,14 +640,14 @@
     addEventListener("scroll", () => { navGear.style.transform = `rotate(${Math.round(scrollY / 6 / 22.5) * 22.5}deg)`; }, { passive: true });
   }
 
-  /* ---------- now playing: Discord presence (Lanyard) first, ListenBrainz as the fallback ---------- */
+  /* ---------- now playing: Discord presence (Lanyard) or the Spotify API worker ---------- */
   const np = { data: null };
   (function nowPlaying() {
     const id = (CFG.discordId || "").trim();
-    const lbz = CFG.listenbrainz || {};
-    const hasLbz = !!(lbz.user || "").trim();
+    const spotifyApi = (CFG.spotifyApi || "").trim();
+    const hasSpotify = !!spotifyApi;
     const demo = new URLSearchParams(location.search).get("np-demo");
-    if (!id && !hasLbz && demo === null) return;
+    if (!id && !hasSpotify && demo === null) return;
     const box = $("#np");
     box.hidden = false;
     const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), cover: $("#npCover"), barBox: $(".np__bar"), time: $(".np__time") };
@@ -727,13 +752,19 @@
         drawArt("");
         return;
       }
-      el.status.textContent = live ? `now playing${t.source ? ` on ${t.source}` : ""}` : `last played ${agoShort(t.lastPlayed)}`;
+      el.status.textContent = live ? `now playing${t.source ? ` on ${t.source}` : ""}` : t.paused ? "paused" : `last played ${agoShort(t.lastPlayed)}`;
       el.title.innerHTML = `<span>${esc(t.song)}</span>`;
       el.title.title = t.song;
       requestAnimationFrame(fitTitle);
       if (t.url) el.title.href = t.url; else el.title.removeAttribute("href");
       el.artist.textContent = `${t.artist}${t.album ? ` · ${t.album}` : ""}`;
       drawArt(t.art || "");
+      if (hasTime && t.paused) {
+        const total = t.end - t.start, done = Math.min(total, Date.now() - t.start);
+        el.bar.style.width = `${(done / total) * 100}%`;
+        el.pos.textContent = fmt(done);
+        el.dur.textContent = fmt(total);
+      }
       if (!hasTime) { el.pos.textContent = "♪"; el.dur.innerHTML = live ? '<span class="np__live">LIVE</span>' : ""; el.bar.style.width = live ? "100%" : "0"; }
     }
     const agoShort = (uts) => {
@@ -748,7 +779,8 @@
     // progress ticks locally between updates (Discord gives exact start/end)
     setInterval(() => {
       const t = discordTrack || feedTrack;
-      if (!t || !t.live || !t.start || !t.end) return;
+      if (!t || !(t.live || t.paused) || !t.start || !t.end) return;
+      if (t.paused) return; // frozen where it stopped (set once in render)
       const total = t.end - t.start;
       const done = Math.min(total, Date.now() - t.start);
       el.bar.style.width = `${(done / total) * 100}%`;
@@ -851,70 +883,33 @@
       connect();
     }
 
-    /* --- ListenBrainz: free, no keys. Web Scrobbler sends "playing now" from the Spotify tab --- */
-    if (hasLbz) {
-      const base = `https://api.listenbrainz.org/1/user/${encodeURIComponent(lbz.user)}`;
-      const cover = (m) => {
-        const mm = m.mbid_mapping || {};
-        const rel = mm.caa_release_mbid || mm.release_mbid || (m.additional_info || {}).release_mbid;
-        return rel ? `https://coverartarchive.org/release/${rel}/front-250` : "";
-      };
-      const link = (m) => {
-        const a = m.additional_info || {};
-        return a.origin_url || (a.spotify_id ? a.spotify_id : "");
-      };
-      const SOURCES = { "spotify.com": "spotify", "youtube.com": "youtube", "soundcloud.com": "soundcloud", "music.apple.com": "apple music", "deezer.com": "deezer" };
-      const sourceOf = (a, url) => {
-        if (/youtube\.com|youtu\.be/.test(url || "")) return "youtube";
-        if (/open\.spotify\.com/.test(url || "")) return "spotify";
-        return a.music_service_name || SOURCES[a.music_service] || "";
-      };
-      const youtubeId = (url) => { const m = /(?:v=|youtu\.be\/)([\w-]{11})/.exec(url || ""); return m ? m[1] : ""; };
-      const toTrack = (l, live) => {
-        const m = l.track_metadata || {};
-        const a = m.additional_info || {};
-        const url = link(m);
-        const yt = youtubeId(url);
-        return {
-          song: m.track_name, artist: m.artist_name, album: m.release_name, url, live, lastPlayed: l.listened_at,
-          art: cover(m) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : ""),
-          source: sourceOf(a, url), duration: a.duration_ms || a.duration * 1000 || 0,
-        };
-      };
-      // ListenBrainz doesn't say how far into the song we are, so the clock starts when we first see it
-      let seenKey = "", seenAt = 0;
-      const withClock = (t) => {
-        const key = `${t.song}|${t.artist}`;
-        if (key !== seenKey) { seenKey = key; seenAt = Date.now(); }
-        if (t.duration) { t.start = seenAt; t.end = seenAt + t.duration; }
-        return t;
-      };
-      // no cover from ListenBrainz (usual for "playing now")? ask Spotify for it by the track link
-      const spotifyArt = new Map();
-      const fillArt = async (t) => {
-        if (!t || t.art || !/open\.spotify\.com\/track\//.test(t.url || "")) return;
-        if (!spotifyArt.has(t.url)) {
-          spotifyArt.set(t.url, fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(t.url)}`).then((r) => r.json()).then((j) => j.thumbnail_url || "").catch(() => ""));
-        }
-        const art = await spotifyArt.get(t.url);
-        if (art && feedTrack === t) { t.art = art; render(); }
-      };
+    /* --- Spotify API through our own little worker: works from any device, checked every 5 s --- */
+    if (hasSpotify) {
+      let seenKey = "";
       const get = async () => {
         if (document.hidden) return;
         try {
-          const now = await fetch(`${base}/playing-now`).then((r) => r.json());
-          const pn = now.payload && now.payload.listens && now.payload.listens[0];
-          if (pn) { feedTrack = withClock(toTrack(pn, true)); render(); return fillArt(feedTrack); }
-          seenKey = "";
-          const last = await fetch(`${base}/listens?count=1`).then((r) => r.json());
-          const l = last.payload && last.payload.listens && last.payload.listens[0];
-          feedTrack = l ? toTrack(l, false) : null;
+          const j = await fetch(spotifyApi, { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); });
+          if (!j || !j.song) { feedTrack = null; return render(); }
+          const paused = !j.playing && j.progress_ms != null && !j.played_at;
+          const t = {
+            song: j.song, artist: j.artist, album: j.album, art: j.art, url: j.url, source: "spotify",
+            live: !!j.playing, paused, lastPlayed: j.played_at ? Date.parse(j.played_at) / 1000 : 0,
+          };
+          if (j.duration_ms && j.progress_ms != null) {
+            // where the song is right now, corrected for how old the answer is
+            const elapsed = j.playing ? Date.now() - (j.at || Date.now()) : 0;
+            t.start = Date.now() - j.progress_ms - elapsed;
+            t.end = t.start + j.duration_ms;
+          }
+          const key = `${t.song}|${t.artist}`;
+          if (key !== seenKey) seenKey = key;
+          feedTrack = t;
           render();
-          fillArt(feedTrack);
-        } catch { /* offline or rate limited: keep what we have */ }
+        } catch { /* offline: keep what we have */ }
       };
       get();
-      setInterval(get, 12000);
+      setInterval(get, 5000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) get(); });
     }
   })();

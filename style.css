@@ -357,7 +357,7 @@ svg { width: 1em; height: 1em; }
 .np__artist { margin: 4px 0 12px; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np__bar { height: 12px; background: var(--bg-2); box-shadow: 0 0 0 3px var(--brass-lo); position: relative; overflow: hidden; }
 .np__bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #1ed760 0 10px, #17a94b 10px 14px); }
-/* no duration known: the bar just flows */
+/* no position known: the bar just flows */
 .np__bar.is-endless span { width: 100% !important; background: repeating-linear-gradient(90deg, #1ed760 0 10px, #17a94b 10px 14px) 0 0 / 28px 100%; animation: flow 1s steps(7) infinite; }
 @keyframes flow { to { background-position: 28px 0; } }
 /* a bright pixel head rides the end of the progress */
@@ -384,6 +384,26 @@ svg { width: 1em; height: 1em; }
   .np__eq { display: none; }
   .np__title { font-size: .75rem; }
 }
+
+/* ============ SECRET THEME: vice (5 quick clicks on the theme button) ============ */
+:root[data-theme="vice"] {
+  --bg: #170a22; --bg-2: #1f0d2c; --panel: #26112f; --panel-2: #351846; --wood: #4a1d5c;
+  --brass: #ff4fa3; --brass-hi: #ffd166; --brass-lo: #8a2e78; --copper: #ff7a59;
+  --ivy: #2ee6d6; --ivy-hi: #7ff7ee; --cream: #ffeaf6; --muted: #c9a6d9;
+  --crt: #2ee6d6; --crt-bg: #0e0a1c; --shadow: #0b0412;
+  --sky-filter: saturate(1.08); --glow: 0 0 28px rgba(255, 79, 163, .55);
+}
+:root[data-theme="vice"] .nav.is-solid { background: rgba(23, 10, 34, .92); }
+:root[data-theme="vice"] .sign__board { background: linear-gradient(180deg, #3a1450, #22082f); }
+:root[data-theme="vice"] .sign__title { color: #ffd166; text-shadow: 0 4px 0 #ff2e88, 0 8px 0 #22082f, 0 0 22px rgba(255, 46, 136, .8); animation: neonFlicker 4s steps(2) infinite; }
+@keyframes neonFlicker { 0%, 92%, 100% { opacity: 1; } 93%, 96% { opacity: .55; } }
+:root[data-theme="vice"] .airship { filter: hue-rotate(260deg) saturate(1.4); }
+:root[data-theme="vice"] .hero__tag, :root[data-theme="vice"] .hero__tag b { text-shadow: 2px 2px 0 #0b0412, 0 0 12px rgba(46, 230, 214, .5); }
+:root[data-theme="vice"] .tag-rust { color: #ff7a59; } :root[data-theme="vice"] .tag-js { color: #2ee6d6; }
+:root[data-theme="vice"] .bar span { --c: #ff4fa3; }
+:root[data-theme="vice"] .np__bar span { background: repeating-linear-gradient(90deg, #ff4fa3 0 10px, #c23584 10px 14px); }
+:root[data-theme="vice"] .np__bar span::after { background: #ffd166; box-shadow: 0 0 10px #ff4fa3; }
+:root[data-theme="vice"] .np.is-playing .np__dot { background: #2ee6d6; box-shadow: 0 0 0 2px #0b0412, 0 0 10px #2ee6d6; }
 
 /* ============ EASTER EGG: gta6 ============ */
 .gta { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; overflow: hidden;
