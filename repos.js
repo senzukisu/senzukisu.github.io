@@ -38,7 +38,7 @@ window.SITE_CONFIG = {
   //   3. put your Discord user ID here (Discord → Settings → Advanced →
   //      Developer Mode, then right-click yourself → Copy User ID)
   // Empty = the widget stays hidden.
-  discordId: "",
+  discordId: "509712218879819776",
 
   // Project websites: adds a "Website" button to that repo's card
   websites: {
