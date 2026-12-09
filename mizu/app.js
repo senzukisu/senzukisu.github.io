@@ -272,6 +272,33 @@
   const toastEl = $("#toast");
   const toast = (m) => { toastEl.textContent = m; toastEl.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("is-on"), 2600); };
 
+  // hints: the footer line tells you how many secrets you found and nudges you to the next one
+  const EGGS = [
+    ["rain", "the drop at the top likes attention. click it, five times, quickly"],
+    ["koi", "type the browser's name anywhere on the page"],
+    ["ads", "type the one thing Mizu hates the most. three letters"],
+  ];
+  const foundEggs = new Set(store.get("mizu-eggs") || []);
+  const hintEl = $("#hintBtn");
+  let hintIdx = -1;
+  function showHint(next) {
+    if (!hintEl) return;
+    const left = EGGS.filter(([id]) => !foundEggs.has(id));
+    const count = `${foundEggs.size}/${EGGS.length}`;
+    if (!left.length) { hintEl.textContent = `all ${EGGS.length} secrets found. respect 💧`; return; }
+    if (next) hintIdx = (hintIdx + 1) % left.length;
+    hintEl.textContent = hintIdx < 0 ? `secrets found: ${count}. click for a hint` : `hint (${count}): ${left[hintIdx][1]}`;
+  }
+  function found(id) {
+    if (foundEggs.has(id)) return;
+    foundEggs.add(id);
+    store.set("mizu-eggs", [...foundEggs]);
+    hintIdx = -1;
+    showHint(false);
+    setTimeout(() => toast(`secret ${foundEggs.size}/${EGGS.length} found`), 2700);
+  }
+  if (hintEl) { hintEl.addEventListener("click", () => showHint(true)); showHint(false); }
+
   // 1) click the drop five times: it starts to rain, softly, until the page is reloaded
   let clicks = 0, clickTimer = null, raining = false, rainStop = null;
   $("#drop img").addEventListener("click", () => {
@@ -280,7 +307,7 @@
     clickTimer = setTimeout(() => { clicks = 0; }, 1200);
     if (clicks >= 5) {
       clicks = 0;
-      if (!raining) { rain(); toast("水 it's raining now. reload the page to stop it."); }
+      if (!raining) { rain(); found("rain"); toast("水 it's raining now. reload the page to stop it."); }
     }
   });
   function rain() {
@@ -327,6 +354,7 @@
     typed = (typed + e.key.toLowerCase()).slice(-4);
     if (typed === "mizu") {
       typed = "";
+      found("koi");
       toast("🐟 a koi says hi");
       if (reduced) return;
       const k = document.createElement("div");
@@ -337,6 +365,7 @@
       k.addEventListener("animationend", () => k.remove());
     } else if (typed.endsWith("ads")) {
       typed = "";
+      found("ads");
       adAttack();
     }
   });

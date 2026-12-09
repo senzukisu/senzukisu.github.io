@@ -39,6 +39,36 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
   };
 
+  /* ---------- easter egg hints ---------- */
+  const EGGS = [
+    ["konami", "old cheat codes still work here. up, up…"],
+    ["gta6", "type the name of a game everyone is still waiting for"],
+    ["vice", "the moon button gets ideas if you poke it fast. like, 5 times fast"],
+    ["cover", "the album cover has more than one look"],
+    ["eq", "those little music bars don't like being clicked. do it anyway, a lot"],
+    ["secrets", "the terminal has a folder it won't open for you"],
+  ];
+  const foundEggs = new Set(storage.get("szk-eggs") || []);
+  const hintEl = document.getElementById("hintBtn");
+  let hintIdx = -1;
+  function showHint(next) {
+    if (!hintEl) return;
+    const left = EGGS.filter(([id]) => !foundEggs.has(id));
+    const count = `${foundEggs.size}/${EGGS.length}`;
+    if (!left.length) { hintEl.textContent = `all ${EGGS.length} secrets found. you're scary.`; return; }
+    if (next) hintIdx = (hintIdx + 1) % left.length;
+    hintEl.textContent = hintIdx < 0 ? `secrets found: ${count}. click for a hint` : `hint (${count}): ${left[hintIdx][1]}`;
+  }
+  function found(id) {
+    if (foundEggs.has(id)) return;
+    foundEggs.add(id);
+    storage.set("szk-eggs", [...foundEggs]);
+    hintIdx = -1;
+    showHint(false);
+    setTimeout(() => toast(`secret ${foundEggs.size}/${EGGS.length} found`), 2300);
+  }
+  if (hintEl) { hintEl.addEventListener("click", () => showHint(true)); showHint(false); }
+
   /* ---------- data: GitHub API + config ---------- */
   const normalizeApi = (r) => ({
     name: r.name,
@@ -273,6 +303,7 @@
     const cur = document.documentElement.dataset.theme;
     if (themeClicks >= 5 && cur !== "vice") {
       themeClicks = 0;
+      found("vice");
       toast("🌴 welcome to vice mode");
       return wipeTo("vice");
     }
@@ -487,10 +518,12 @@
       "  theme           switch dusk / night",
       "  airship         call an airship",
       "  history         what you typed",
+      "  hints           how many secrets you've found",
       "  clear           clean the screen",
     ].join("\n"),
     about: () => "Senzuki. I write Rust and JavaScript, mostly Windows desktop apps.\nRight now: Mizu (browser) and Kagero (pixel-art editor).",
     whoami: () => "senzuki",
+    hints: () => [`secrets found: ${foundEggs.size}/${EGGS.length}`, ...EGGS.map(([id, h]) => (foundEggs.has(id) ? `  [x] ${id}` : `  [ ] ${h}`))].join("\n"),
     neofetch,
     langs: () => "rust        ████████████████████  main\njavascript  ████████████████░░░░  a lot",
     projects: () => repos.length
@@ -498,7 +531,7 @@
       : "still loading, try again in a sec",
     ls: () => "about.txt  langs.txt  projects/  secrets/",
     cat: (f) => ({ "about.txt": COMMANDS.about(), "langs.txt": "rust, javascript", "secrets/": { err: "cat: secrets/: is a directory (and also no)" } }[f] || { err: `cat: ${esc(f || "")}: no such file` }),
-    cd: (d) => (d === "secrets" || d === "secrets/" ? { err: "permission denied. the gears are watching." } : d === "projects" || d === "projects/" ? COMMANDS.projects() : "you're already where you need to be"),
+    cd: (d) => (d === "secrets" || d === "secrets/" ? (found("secrets"), { err: "permission denied. the gears are watching." }) : d === "projects" || d === "projects/" ? COMMANDS.projects() : "you're already where you need to be"),
     open: (arg) => {
       const r = repos.find((x) => x.name.toLowerCase() === (arg || "").toLowerCase());
       if (!r) return { err: `no repo called "${esc(arg || "")}". try: projects` };
@@ -817,6 +850,7 @@
       pal = (pal + 1) % PALETTES.length;
       if (PALETTES[pal][0]) cb.classList.add(PALETTES[pal][0]);
       toast(`🎨 ${PALETTES[pal][1]}`);
+      found("cover");
       for (let i = 0; i < 3; i++) setTimeout(() => note(true), i * 120);
     });
 
@@ -828,6 +862,7 @@
       eqTimer = setTimeout(() => { eqClicks = 0; }, 1200);
       if (eqClicks < 5) return;
       eqClicks = 0;
+      found("eq");
       toast("🎶 drop the beat");
       if (reduced) return;
       const r = $("#npEq").getBoundingClientRect();
@@ -921,7 +956,7 @@
     if (e.target instanceof Element && e.target.matches("input, textarea")) return;
     if (e.key.length !== 1) return;
     gtaBuf = (gtaBuf + e.key.toLowerCase()).slice(-4);
-    if (gtaBuf === "gta6") { gtaBuf = ""; gtaSix(); }
+    if (gtaBuf === "gta6") { gtaBuf = ""; gtaSix(); found("gta6"); }
   });
   function gtaSix() {
     if ($("#gta")) return;
@@ -964,10 +999,11 @@
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   let kPos = 0;
   addEventListener("keydown", (e) => {
-    if (e.target === input || e.target.matches("input")) return;
+    if (e.target === input || (e.target instanceof Element && e.target.matches("input"))) return;
     kPos = e.key.toLowerCase() === KONAMI[kPos].toLowerCase() ? kPos + 1 : (e.key === KONAMI[0] ? 1 : 0);
     if (kPos === KONAMI.length) {
       kPos = 0;
+      found("konami");
       toast("airship parade! 🎈");
       $("#sign").classList.add("shake");
       setTimeout(() => $("#sign").classList.remove("shake"), 900);

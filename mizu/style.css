@@ -263,3 +263,7 @@ code { font-family: "JetBrains Mono", monospace; font-size: .88em; background: v
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* footer hint button */
+.hint-btn { font: inherit; color: var(--muted); background: none; border: 0; padding: 4px 0; margin-bottom: 6px; cursor: help; border-bottom: 1px dashed currentColor; transition: color .2s; }
+.hint-btn:hover, .hint-btn:focus-visible { color: var(--cyan); outline: none; }

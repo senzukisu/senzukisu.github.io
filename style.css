@@ -257,6 +257,9 @@ svg { width: 1em; height: 1em; }
   image-rendering: pixelated; opacity: .7; }
 .foot p { margin: 4px 0; }
 .foot__hint { font-size: .8rem; opacity: .6; }
+.hint-btn { font: inherit; color: inherit; background: none; border: 0; padding: 4px 2px; cursor: help; border-bottom: 2px dotted currentColor; transition: color .2s, opacity .2s; }
+.foot__hint:hover { opacity: 1; }
+.hint-btn:hover, .hint-btn:focus-visible { color: var(--brass-hi); outline: none; }
 
 .totop { position: fixed; top: auto; right: 18px; bottom: 18px; width: 48px; height: 48px; z-index: 40; opacity: 0; pointer-events: none; transform: translateY(20px); transition: opacity .3s, transform .3s steps(4); }
 .totop.is-on { opacity: 1; pointer-events: auto; transform: none; }
