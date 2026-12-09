@@ -615,20 +615,20 @@
     addEventListener("scroll", () => { navGear.style.transform = `rotate(${Math.round(scrollY / 6 / 22.5) * 22.5}deg)`; }, { passive: true });
   }
 
-  /* ---------- now playing: Discord presence (Lanyard) first, Last.fm as the fallback ---------- */
+  /* ---------- now playing: Discord presence (Lanyard) first, ListenBrainz as the fallback ---------- */
   const np = { data: null };
   (function nowPlaying() {
     const id = (CFG.discordId || "").trim();
-    const lfm = CFG.lastfm || {};
-    const hasLfm = !!(lfm.user && lfm.apiKey);
+    const lbz = CFG.listenbrainz || {};
+    const hasLbz = !!(lbz.user || "").trim();
     const demo = new URLSearchParams(location.search).get("np-demo");
-    if (!id && !hasLfm && demo === null) return;
+    if (!id && !hasLbz && demo === null) return;
     const box = $("#np");
     box.hidden = false;
     const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt"), barBox: $(".np__bar"), time: $(".np__time") };
     const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     let lastArt = "";
-    let discordTrack = null, lfmTrack = null;
+    let discordTrack = null, feedTrack = null;
 
     // the album cover, squashed to 24x24 so it reads as pixel art
     function drawArt(url) {
@@ -645,7 +645,7 @@
 
     // t = { song, artist, album, art, url, start?, end?, live, lastPlayed? }
     function render() {
-      const t = discordTrack || lfmTrack;
+      const t = discordTrack || feedTrack;
       np.data = t && t.live ? t : null;
       const live = !!(t && t.live);
       box.classList.toggle("is-playing", live);
@@ -691,8 +691,8 @@
 
     if (demo !== null) {
       const now = Date.now();
-      if (demo === "lastfm") lfmTrack = { song: "To Ashes and Blood", artist: "Arcane, Woodkid", album: "Arcane League of Legends", live: true };
-      else if (demo === "idle") lfmTrack = { song: "Last Resort", artist: "Papa Roach", album: "Infest", live: false, lastPlayed: now / 1000 - 1800 };
+      if (demo === "listening") feedTrack = { song: "To Ashes and Blood", artist: "Arcane, Woodkid", album: "Arcane League of Legends", live: true };
+      else if (demo === "idle") feedTrack = { song: "Last Resort", artist: "Papa Roach", album: "Infest", live: false, lastPlayed: now / 1000 - 1800 };
       else discordTrack = { song: "Clair de Lune", artist: "Claude Debussy", album: "Suite bergamasque", live: true, start: now - 61000, end: now + 240000 };
       render();
       return;
@@ -724,25 +724,36 @@
       connect();
     }
 
-    /* --- Last.fm: works for anything that scrobbles, checked every 15 s --- */
-    if (hasLfm) {
-      const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(lfm.user)}&api_key=${encodeURIComponent(lfm.apiKey)}&format=json&limit=1`;
-      const get = () => {
+    /* --- ListenBrainz: free, no keys. Web Scrobbler sends "playing now" from the Spotify tab --- */
+    if (hasLbz) {
+      const base = `https://api.listenbrainz.org/1/user/${encodeURIComponent(lbz.user)}`;
+      const cover = (m) => {
+        const mm = m.mbid_mapping || {};
+        const rel = mm.caa_release_mbid || mm.release_mbid || (m.additional_info || {}).release_mbid;
+        return rel ? `https://coverartarchive.org/release/${rel}/front-250` : "";
+      };
+      const link = (m) => {
+        const a = m.additional_info || {};
+        return a.origin_url || (a.spotify_id ? a.spotify_id : "");
+      };
+      const toTrack = (l, live) => {
+        const m = l.track_metadata || {};
+        return { song: m.track_name, artist: m.artist_name, album: m.release_name, art: cover(m), url: link(m), live, lastPlayed: l.listened_at };
+      };
+      const get = async () => {
         if (document.hidden) return;
-        fetch(url).then((r) => r.json()).then((j) => {
-          const tr = j.recenttracks && [].concat(j.recenttracks.track || [])[0];
-          if (!tr) { lfmTrack = null; return render(); }
-          const img = (tr.image || []).find((i) => i.size === "extralarge") || (tr.image || []).slice(-1)[0];
-          lfmTrack = {
-            song: tr.name, artist: tr.artist && (tr.artist["#text"] || tr.artist.name), album: tr.album && tr.album["#text"],
-            art: img && img["#text"] && !/2a96cbd8b46e442fc41c2b86b821562f/.test(img["#text"]) ? img["#text"] : "",
-            url: tr.url, live: !!(tr["@attr"] && tr["@attr"].nowplaying === "true"), lastPlayed: tr.date && Number(tr.date.uts),
-          };
+        try {
+          const now = await fetch(`${base}/playing-now`).then((r) => r.json());
+          const pn = now.payload && now.payload.listens && now.payload.listens[0];
+          if (pn) { feedTrack = toTrack(pn, true); return render(); }
+          const last = await fetch(`${base}/listens?count=1`).then((r) => r.json());
+          const l = last.payload && last.payload.listens && last.payload.listens[0];
+          feedTrack = l ? toTrack(l, false) : null;
           render();
-        }).catch(() => {});
+        } catch { /* offline or rate limited: keep what we have */ }
       };
       get();
-      setInterval(get, 15000);
+      setInterval(get, 12000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) get(); });
     }
   })();

@@ -40,13 +40,13 @@ window.SITE_CONFIG = {
   // Empty = not used.
   discordId: "509712218879819776",
 
-  // Fallback (and "last played" when nothing is on): Last.fm.
-  //   connect Spotify in Last.fm (Settings → Applications → Spotify Scrobbling),
-  //   then make a free API key at https://www.last.fm/api/account/create
-  // This key is a read-only public key, it's fine for it to be in a website.
-  lastfm: {
+  // Fallback (and "last played" when nothing is on): ListenBrainz. Free, no keys.
+  //   1. sign up at https://listenbrainz.org
+  //   2. install the Web Scrobbler browser extension and connect ListenBrainz
+  //      in its settings (paste your token from listenbrainz.org/settings)
+  //   3. put your ListenBrainz username here
+  listenbrainz: {
     user: "",
-    apiKey: "",
   },
 
   // Project websites: adds a "Website" button to that repo's card
