@@ -42,7 +42,7 @@ window.SITE_CONFIG = {
 
   // Now playing straight from the Spotify API, through the spotify-now worker
   // (see the spotify-now folder). Paste the worker's address here.
-  spotifyApi: "",
+  spotifyApi: "https://spotify-now.takamaryyui.workers.dev",
 
   // Project websites: adds a "Website" button to that repo's card
   websites: {
