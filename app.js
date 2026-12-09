@@ -651,12 +651,63 @@
         const mid = document.createElement("canvas");
         mid.width = mid.height = 128;
         const m = mid.getContext("2d"); m.imageSmoothingQuality = "high"; m.drawImage(img, 0, 0, 128, 128);
-        const c = el.cover.getContext("2d"); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(mid, 0, 0, 32, 32);
+        reveal(mid);
       };
-      img.onerror = placeholder;
+      // some hosts (YouTube) don't allow reading pixels: then just draw it, still on the 32x32 grid
+      img.onerror = () => {
+        if (url !== lastArt) return;
+        const plain = new Image();
+        plain.onload = () => {
+          if (url !== lastArt) return;
+          revealRun++;
+          const c = el.cover.getContext("2d");
+          c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+          // YouTube thumbnails are 4:3 with black bars: crop to the middle square
+          const side = Math.min(plain.width, plain.height * 0.75);
+          c.drawImage(plain, (plain.width - side) / 2, (plain.height - side) / 2, side, side, 0, 0, 32, 32);
+        };
+        plain.onerror = placeholder;
+        plain.src = url;
+      };
       img.src = url;
     }
+    // new covers assemble themselves out of random pixels
+    let revealRun = 0;
+    function reveal(src) {
+      const tgt = document.createElement("canvas");
+      tgt.width = tgt.height = 32;
+      const tc = tgt.getContext("2d"); tc.imageSmoothingQuality = "high"; tc.drawImage(src, 0, 0, 32, 32);
+      const px = tc.getImageData(0, 0, 32, 32).data;
+      const c = el.cover.getContext("2d");
+      if (reduced) { c.drawImage(tgt, 0, 0); return; }
+      const order = [...Array(1024).keys()].sort(() => Math.random() - 0.5);
+      const run = ++revealRun;
+      let i = 0;
+      (function step() {
+        if (run !== revealRun) return;
+        for (const end = Math.min(1024, i + 48); i < end; i++) {
+          const p = order[i], o = p * 4;
+          c.fillStyle = `rgb(${px[o]},${px[o + 1]},${px[o + 2]})`;
+          c.fillRect(p % 32, (p / 32) | 0, 1, 1);
+        }
+        if (i < 1024) requestAnimationFrame(step);
+      })();
+    }
     placeholder();
+
+    // long titles scroll back and forth
+    function fitTitle() {
+      el.title.classList.remove("is-long");
+      const span = el.title.firstElementChild;
+      if (!span) return;
+      const over = span.scrollWidth - el.title.clientWidth;
+      if (over > 4) {
+        el.title.style.setProperty("--shift", `-${over + 8}px`);
+        el.title.style.setProperty("--mdur", `${Math.max(5, over / 25)}s`);
+        el.title.classList.add("is-long");
+      }
+    }
+    addEventListener("resize", fitTitle);
 
     // t = { song, artist, album, art, url, start?, end?, live, lastPlayed? }
     function render() {
@@ -670,19 +721,20 @@
       el.barBox.classList.toggle("is-endless", live && !hasTime);
       if (!t) {
         el.status.textContent = "the gramophone is quiet";
-        el.title.textContent = "nothing playing right now";
+        el.title.innerHTML = "<span>nothing playing right now</span>";
         el.title.removeAttribute("href");
         el.artist.textContent = "check back later";
         drawArt("");
         return;
       }
-      el.status.textContent = live ? "now playing on spotify" : `last played ${agoShort(t.lastPlayed)}`;
-      el.title.textContent = t.song;
+      el.status.textContent = live ? `now playing${t.source ? ` on ${t.source}` : ""}` : `last played ${agoShort(t.lastPlayed)}`;
+      el.title.innerHTML = `<span>${esc(t.song)}</span>`;
       el.title.title = t.song;
+      requestAnimationFrame(fitTitle);
       if (t.url) el.title.href = t.url; else el.title.removeAttribute("href");
       el.artist.textContent = `${t.artist}${t.album ? ` · ${t.album}` : ""}`;
       drawArt(t.art || "");
-      if (!hasTime) { el.pos.textContent = "♪"; el.dur.textContent = live ? "live" : ""; el.bar.style.width = live ? "100%" : "0"; }
+      if (!hasTime) { el.pos.textContent = "♪"; el.dur.innerHTML = live ? '<span class="np__live">LIVE</span>' : ""; el.bar.style.width = live ? "100%" : "0"; }
     }
     const agoShort = (uts) => {
       if (!uts) return "a while ago";
@@ -695,14 +747,74 @@
 
     // progress ticks locally between updates (Discord gives exact start/end)
     setInterval(() => {
-      const t = discordTrack;
-      if (!t || !t.start || !t.end) return;
+      const t = discordTrack || feedTrack;
+      if (!t || !t.live || !t.start || !t.end) return;
       const total = t.end - t.start;
       const done = Math.min(total, Date.now() - t.start);
       el.bar.style.width = `${(done / total) * 100}%`;
       el.pos.textContent = fmt(done);
       el.dur.textContent = fmt(total);
     }, 500);
+
+    let boxVisible = false;
+    if ("IntersectionObserver" in window) new IntersectionObserver((e) => { boxVisible = e[0].isIntersecting; }).observe(box);
+
+    /* --- music notes float up from the cover while something plays --- */
+    const NOTES = ["♪", "♫", "♩", "♬"];
+    function note(burst) {
+      const cb = $("#npCoverBox");
+      const n = document.createElement("span");
+      n.className = "np__note";
+      n.textContent = NOTES[(Math.random() * NOTES.length) | 0];
+      n.style.left = `${cb.offsetLeft + 20 + Math.random() * 56}px`;
+      n.style.top = `${cb.offsetTop + 10}px`;
+      n.style.setProperty("--dx", `${(Math.random() - 0.5) * 60}px`);
+      n.style.setProperty("--rot", `${(Math.random() - 0.5) * 50}deg`);
+      if (burst) n.style.color = ["#1ed760", "#f2c46b", "#e2733a", "#a8cf5a"][(Math.random() * 4) | 0];
+      box.appendChild(n);
+      n.addEventListener("animationend", () => n.remove());
+    }
+    setInterval(() => { if (!reduced && boxVisible && !document.hidden && box.classList.contains("is-playing")) note(); }, 1700);
+
+    /* --- easter egg: click the cover to change its palette --- */
+    const PALETTES = [["", "original colours"], ["pal-gb", "game boy mode"], ["pal-neon", "neon mode"], ["pal-noir", "noir mode"]];
+    let pal = 0;
+    $("#npCoverBox").addEventListener("click", () => {
+      const cb = $("#npCoverBox");
+      cb.classList.remove(...PALETTES.map((p) => p[0]).filter(Boolean));
+      pal = (pal + 1) % PALETTES.length;
+      if (PALETTES[pal][0]) cb.classList.add(PALETTES[pal][0]);
+      toast(`🎨 ${PALETTES[pal][1]}`);
+      for (let i = 0; i < 3; i++) setTimeout(() => note(true), i * 120);
+    });
+
+    /* --- easter egg: five clicks on the equalizer and the notes go everywhere --- */
+    let eqClicks = 0, eqTimer = 0;
+    $("#npEq").addEventListener("click", () => {
+      eqClicks++;
+      clearTimeout(eqTimer);
+      eqTimer = setTimeout(() => { eqClicks = 0; }, 1200);
+      if (eqClicks < 5) return;
+      eqClicks = 0;
+      toast("🎶 drop the beat");
+      if (reduced) return;
+      const r = $("#npEq").getBoundingClientRect();
+      for (let i = 0; i < 28; i++) {
+        const n = document.createElement("span");
+        n.className = "np__burst";
+        n.textContent = NOTES[(Math.random() * NOTES.length) | 0];
+        n.style.left = `${r.left + r.width / 2}px`;
+        n.style.top = `${r.top + r.height / 2}px`;
+        n.style.color = ["#1ed760", "#f2c46b", "#e2733a", "#a8cf5a", "#ffffff"][(Math.random() * 5) | 0];
+        const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260;
+        n.style.setProperty("--bx", `${Math.cos(a) * d}px`);
+        n.style.setProperty("--by", `${Math.sin(a) * d - 80}px`);
+        n.style.setProperty("--rot", `${(Math.random() - 0.5) * 120}deg`);
+        n.style.animationDelay = `${i * 18}ms`;
+        document.body.appendChild(n);
+        n.addEventListener("animationend", () => n.remove());
+      }
+    });
 
     if (demo !== null) {
       const now = Date.now();
@@ -718,7 +830,7 @@
       const fromLanyard = (p) => {
         const s = p && p.listening_to_spotify && p.spotify;
         discordTrack = s ? {
-          song: s.song, artist: s.artist.replace(/;/g, ","), album: s.album, art: s.album_art_url, live: true,
+          song: s.song, artist: s.artist.replace(/;/g, ","), album: s.album, art: s.album_art_url, live: true, source: "spotify",
           url: s.track_id ? `https://open.spotify.com/track/${s.track_id}` : "", start: s.timestamps && s.timestamps.start, end: s.timestamps && s.timestamps.end,
         } : null;
         render();
@@ -751,9 +863,31 @@
         const a = m.additional_info || {};
         return a.origin_url || (a.spotify_id ? a.spotify_id : "");
       };
+      const SOURCES = { "spotify.com": "spotify", "youtube.com": "youtube", "soundcloud.com": "soundcloud", "music.apple.com": "apple music", "deezer.com": "deezer" };
+      const sourceOf = (a, url) => {
+        if (/youtube\.com|youtu\.be/.test(url || "")) return "youtube";
+        if (/open\.spotify\.com/.test(url || "")) return "spotify";
+        return a.music_service_name || SOURCES[a.music_service] || "";
+      };
+      const youtubeId = (url) => { const m = /(?:v=|youtu\.be\/)([\w-]{11})/.exec(url || ""); return m ? m[1] : ""; };
       const toTrack = (l, live) => {
         const m = l.track_metadata || {};
-        return { song: m.track_name, artist: m.artist_name, album: m.release_name, art: cover(m), url: link(m), live, lastPlayed: l.listened_at };
+        const a = m.additional_info || {};
+        const url = link(m);
+        const yt = youtubeId(url);
+        return {
+          song: m.track_name, artist: m.artist_name, album: m.release_name, url, live, lastPlayed: l.listened_at,
+          art: cover(m) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : ""),
+          source: sourceOf(a, url), duration: a.duration_ms || a.duration * 1000 || 0,
+        };
+      };
+      // ListenBrainz doesn't say how far into the song we are, so the clock starts when we first see it
+      let seenKey = "", seenAt = 0;
+      const withClock = (t) => {
+        const key = `${t.song}|${t.artist}`;
+        if (key !== seenKey) { seenKey = key; seenAt = Date.now(); }
+        if (t.duration) { t.start = seenAt; t.end = seenAt + t.duration; }
+        return t;
       };
       // no cover from ListenBrainz (usual for "playing now")? ask Spotify for it by the track link
       const spotifyArt = new Map();
@@ -770,7 +904,8 @@
         try {
           const now = await fetch(`${base}/playing-now`).then((r) => r.json());
           const pn = now.payload && now.payload.listens && now.payload.listens[0];
-          if (pn) { feedTrack = toTrack(pn, true); render(); return fillArt(feedTrack); }
+          if (pn) { feedTrack = withClock(toTrack(pn, true)); render(); return fillArt(feedTrack); }
+          seenKey = "";
           const last = await fetch(`${base}/listens?count=1`).then((r) => r.json());
           const l = last.payload && last.payload.listens && last.payload.listens[0];
           feedTrack = l ? toTrack(l, false) : null;
@@ -785,6 +920,52 @@
   })();
 
   /* ---------- konami code ---------- */
+  /* ---------- easter egg: type "gta6" ---------- */
+  let gtaBuf = "";
+  addEventListener("keydown", (e) => {
+    if (e.target instanceof Element && e.target.matches("input, textarea")) return;
+    if (e.key.length !== 1) return;
+    gtaBuf = (gtaBuf + e.key.toLowerCase()).slice(-4);
+    if (gtaBuf === "gta6") { gtaBuf = ""; gtaSix(); }
+  });
+  function gtaSix() {
+    if ($("#gta")) return;
+    const LINES = [
+      "loading the map…", "polishing palm trees…", "teaching NPCs to drive (badly)…",
+      "waiting for a trailer…", "release date: soon™", "still soon™", "any day now…",
+      "rendering one more sunset…", "they said 2025. they said 2026…", "almost there. trust.",
+    ];
+    const o = document.createElement("div");
+    o.id = "gta";
+    o.className = "gta";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-label", "A loading screen that never finishes");
+    o.innerHTML = `
+      <div class="gta__sun"></div>
+      <div class="gta__palms"><i></i><i></i><i></i><i></i></div>
+      <div class="gta__box">
+        <p class="gta__big">VI</p>
+        <p class="gta__line" id="gtaLine">${LINES[0]}</p>
+        <div class="gta__bar"><span id="gtaBar"></span></div>
+        <p class="gta__pct" id="gtaPct">0%</p>
+        <p class="gta__hint">click anywhere or press Esc to give up waiting</p>
+      </div>`;
+    document.body.appendChild(o);
+    let p = 0, li = 0;
+    const tick = setInterval(() => {
+      // fast to 90, slow to 99, then stuck forever
+      p = p < 90 ? p + 3 + Math.random() * 6 : p < 99 ? p + Math.random() * 0.6 : 99;
+      p = Math.min(p, 99);
+      $("#gtaBar").style.width = `${p}%`;
+      $("#gtaPct").textContent = `${Math.floor(p)}%`;
+    }, reduced ? 50 : 140);
+    const lines = setInterval(() => { li = (li + 1) % LINES.length; $("#gtaLine").textContent = LINES[li]; }, 1600);
+    const close = () => { clearInterval(tick); clearInterval(lines); o.classList.add("is-out"); setTimeout(() => o.remove(), 400); removeEventListener("keydown", esc); };
+    const esc = (e) => { if (e.key === "Escape") close(); };
+    o.addEventListener("click", close);
+    addEventListener("keydown", esc);
+  }
+
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
   let kPos = 0;
   addEventListener("keydown", (e) => {

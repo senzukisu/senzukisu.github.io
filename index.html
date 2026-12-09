@@ -107,7 +107,9 @@
 
       <!-- now playing (Spotify via Lanyard / Discord presence) -->
       <div class="np panel reveal is-idle" id="np" hidden>
-        <canvas class="np__cover" id="npCover" width="32" height="32" aria-hidden="true"></canvas>
+        <button class="np__coverbox" id="npCoverBox" type="button" aria-label="Album cover. Click to change the palette">
+          <canvas class="np__cover" id="npCover" width="32" height="32"></canvas>
+        </button>
         <div class="np__body">
           <p class="np__status"><span class="np__dot"></span><span id="npStatus">the gramophone is quiet</span></p>
           <a class="np__title" id="npTitle" href="#" target="_blank" rel="noopener">nothing playing right now</a>
@@ -115,7 +117,7 @@
           <div class="np__bar"><span id="npBar"></span></div>
           <p class="np__time"><span id="npPos">0:00</span><span id="npDur">0:00</span></p>
         </div>
-        <div class="np__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="np__eq" id="npEq" title="click me a few times"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </section>
 
