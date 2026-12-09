@@ -31,6 +31,15 @@ window.SITE_CONFIG = {
   exclude: ["senzukisu", "senzukisu.github.io", "mizu-site"],
   pinned: ["mizu", "kagero"],
 
+  // Now playing on Spotify, live. Works through Lanyard (Discord presence):
+  //   1. join https://discord.gg/lanyard with your Discord account
+  //   2. connect Spotify in Discord (Settings → Connections) and keep
+  //      "Display Spotify as your status" on
+  //   3. put your Discord user ID here (Discord → Settings → Advanced →
+  //      Developer Mode, then right-click yourself → Copy User ID)
+  // Empty = the widget stays hidden.
+  discordId: "",
+
   // Project websites: adds a "Website" button to that repo's card
   websites: {
     mizu: "mizu/",

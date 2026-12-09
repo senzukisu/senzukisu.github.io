@@ -456,6 +456,7 @@
       "  open <name>     open a repo on GitHub",
       "  stats           live numbers from GitHub",
       "  fortune         a bit of wisdom",
+      "  np              what I'm listening to",
       "  airsay <text>   an airship says something",
       "  game            keep the steam engine alive",
       "  theme           switch dusk / night",
@@ -494,6 +495,8 @@
       } catch { line.remove(); return { err: "github didn't answer. rate limit, probably. try later." }; }
     },
     fortune: () => FORTUNES[Math.floor(Math.random() * FORTUNES.length)],
+    np: () => np.data ? `♪ ${np.data.song}
+  ${np.data.artist.replace(/;/g, ",")}` : "nothing playing right now. the gramophone is quiet.",
     airsay: (t) => airsay(t),
     game: () => { startGame(); return null; },
     github: () => { window.open(`https://github.com/${USER}`, "_blank", "noopener"); return "opening github.com/" + USER; },
@@ -611,6 +614,103 @@
     navGear.style.animation = "none";
     addEventListener("scroll", () => { navGear.style.transform = `rotate(${Math.round(scrollY / 6 / 22.5) * 22.5}deg)`; }, { passive: true });
   }
+
+  /* ---------- now playing: Spotify through Lanyard (Discord presence) ---------- */
+  const np = { data: null };
+  (function nowPlaying() {
+    const id = (CFG.discordId || "").trim();
+    const demo = new URLSearchParams(location.search).has("np-demo");
+    if (!id && !demo) return;
+    const box = $("#np");
+    box.hidden = false;
+    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt") };
+    const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+    let lastArt = "";
+
+    // the album cover, squashed down to 24x24 so it looks like pixel art
+    function drawArt(url) {
+      if (url === lastArt) return;
+      lastArt = url;
+      const ctx = el.art.getContext("2d");
+      ctx.clearRect(0, 0, 24, 24);
+      if (!url) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => { ctx.imageSmoothingEnabled = true; ctx.drawImage(img, 0, 0, 24, 24); };
+      img.src = url;
+    }
+
+    function render(p) {
+      const s = p && p.listening_to_spotify && p.spotify;
+      np.data = s || null;
+      box.classList.toggle("is-playing", !!s);
+      box.classList.toggle("is-idle", !s);
+      if (!s) {
+        el.status.textContent = "the gramophone is quiet";
+        el.title.textContent = "nothing playing right now";
+        el.title.removeAttribute("href");
+        el.artist.textContent = "check back later";
+        el.bar.style.width = "0";
+        el.pos.textContent = el.dur.textContent = "0:00";
+        drawArt("");
+        return;
+      }
+      el.status.textContent = "now playing on spotify";
+      el.title.textContent = s.song;
+      el.title.title = s.song;
+      el.title.href = s.track_id ? `https://open.spotify.com/track/${s.track_id}` : "#";
+      el.artist.textContent = `${s.artist.replace(/;/g, ",")}${s.album ? ` · ${s.album}` : ""}`;
+      drawArt(s.album_art_url || "");
+    }
+
+    // progress ticks locally between updates
+    setInterval(() => {
+      const s = np.data;
+      if (!s || !s.timestamps) return;
+      const total = s.timestamps.end - s.timestamps.start;
+      const done = Math.min(total, Date.now() - s.timestamps.start);
+      el.bar.style.width = `${(done / total) * 100}%`;
+      el.pos.textContent = fmt(done);
+      el.dur.textContent = fmt(total);
+    }, 500);
+
+    if (demo) {
+      const now = Date.now();
+      render({ listening_to_spotify: true, spotify: { song: "Clair de Lune", artist: "Claude Debussy", album: "Suite bergamasque", track_id: "", album_art_url: "", timestamps: { start: now - 61000, end: now + 240000 } } });
+      return;
+    }
+
+    // live updates over a websocket, with a plain poll as the fallback
+    let ws, hb, poll, retry = 1000;
+    const startPoll = () => {
+      if (poll) return;
+      const get = () => fetch(`https://api.lanyard.rest/v1/users/${id}`).then((r) => r.json()).then((j) => j.success && render(j.data)).catch(() => {});
+      get();
+      poll = setInterval(get, 30000);
+    };
+    function connect() {
+      try { ws = new WebSocket("wss://api.lanyard.rest/socket"); } catch { startPoll(); return; }
+      ws.onmessage = (e) => {
+        const m = JSON.parse(e.data);
+        if (m.op === 1) {
+          clearInterval(hb);
+          hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ op: 3 })), m.d.heartbeat_interval);
+          ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: id } }));
+        } else if (m.op === 0 && (m.t === "INIT_STATE" || m.t === "PRESENCE_UPDATE")) {
+          retry = 1000;
+          clearInterval(poll); poll = null;
+          render(m.d);
+        }
+      };
+      ws.onclose = () => {
+        clearInterval(hb);
+        startPoll();
+        setTimeout(connect, retry);
+        retry = Math.min(retry * 2, 60000);
+      };
+    }
+    connect();
+  })();
 
   /* ---------- konami code ---------- */
   const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
