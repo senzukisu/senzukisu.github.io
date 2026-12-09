@@ -625,12 +625,12 @@
     if (!id && !hasLbz && demo === null) return;
     const box = $("#np");
     box.hidden = false;
-    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt"), cover: $("#npCover"), barBox: $(".np__bar"), time: $(".np__time") };
+    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), cover: $("#npCover"), barBox: $(".np__bar"), time: $(".np__time") };
     const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     let lastArt = "";
     let discordTrack = null, feedTrack = null;
 
-    // the album cover as pixel art: 32x32 on the cover tile, 24x24 on the record label.
+    // the album cover as pixel art: 32x32, scaled up crisp by CSS.
     // no cover? a little brass note drawn pixel by pixel
     const NOTE = ["........", "....###.", "....#.##", "....#...", "..###...", ".####...", ".###....", "........"];
     function placeholder() {
@@ -638,7 +638,6 @@
       c.fillStyle = "#221710"; c.fillRect(0, 0, 32, 32);
       c.fillStyle = "#c8913a";
       NOTE.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") c.fillRect(x * 4, y * 4, 4, 4); }));
-      el.art.getContext("2d").clearRect(0, 0, 24, 24);
     }
     function drawArt(url) {
       if (url === lastArt) return;
@@ -653,7 +652,6 @@
         mid.width = mid.height = 128;
         const m = mid.getContext("2d"); m.imageSmoothingQuality = "high"; m.drawImage(img, 0, 0, 128, 128);
         const c = el.cover.getContext("2d"); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(mid, 0, 0, 32, 32);
-        el.art.getContext("2d").drawImage(mid, 0, 0, 24, 24);
       };
       img.onerror = placeholder;
       img.src = url;
