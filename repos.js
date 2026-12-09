@@ -46,7 +46,7 @@ window.SITE_CONFIG = {
   //      in its settings (paste your token from listenbrainz.org/settings)
   //   3. put your ListenBrainz username here
   listenbrainz: {
-    user: "",
+    user: "Takamary",
   },
 
   // Project websites: adds a "Website" button to that repo's card
