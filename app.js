@@ -625,23 +625,40 @@
     if (!id && !hasLbz && demo === null) return;
     const box = $("#np");
     box.hidden = false;
-    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt"), barBox: $(".np__bar"), time: $(".np__time") };
+    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), art: $("#npArt"), cover: $("#npCover"), barBox: $(".np__bar"), time: $(".np__time") };
     const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     let lastArt = "";
     let discordTrack = null, feedTrack = null;
 
-    // the album cover, squashed to 24x24 so it reads as pixel art
+    // the album cover as pixel art: 32x32 on the cover tile, 24x24 on the record label.
+    // no cover? a little brass note drawn pixel by pixel
+    const NOTE = ["........", "....###.", "....#.##", "....#...", "..###...", ".####...", ".###....", "........"];
+    function placeholder() {
+      const c = el.cover.getContext("2d");
+      c.fillStyle = "#221710"; c.fillRect(0, 0, 32, 32);
+      c.fillStyle = "#c8913a";
+      NOTE.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") c.fillRect(x * 4, y * 4, 4, 4); }));
+      el.art.getContext("2d").clearRect(0, 0, 24, 24);
+    }
     function drawArt(url) {
       if (url === lastArt) return;
       lastArt = url;
-      const ctx = el.art.getContext("2d");
-      ctx.clearRect(0, 0, 24, 24);
-      if (!url) return;
+      if (!url) return placeholder();
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.onload = () => ctx.drawImage(img, 0, 0, 24, 24);
+      img.onload = () => {
+        if (url !== lastArt) return;
+        // step down first so the 32x32 average looks clean, then let the canvas be scaled up crisp
+        const mid = document.createElement("canvas");
+        mid.width = mid.height = 128;
+        const m = mid.getContext("2d"); m.imageSmoothingQuality = "high"; m.drawImage(img, 0, 0, 128, 128);
+        const c = el.cover.getContext("2d"); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(mid, 0, 0, 32, 32);
+        el.art.getContext("2d").drawImage(mid, 0, 0, 24, 24);
+      };
+      img.onerror = placeholder;
       img.src = url;
     }
+    placeholder();
 
     // t = { song, artist, album, art, url, start?, end?, live, lastPlayed? }
     function render() {
@@ -740,16 +757,27 @@
         const m = l.track_metadata || {};
         return { song: m.track_name, artist: m.artist_name, album: m.release_name, art: cover(m), url: link(m), live, lastPlayed: l.listened_at };
       };
+      // no cover from ListenBrainz (usual for "playing now")? ask Spotify for it by the track link
+      const spotifyArt = new Map();
+      const fillArt = async (t) => {
+        if (!t || t.art || !/open\.spotify\.com\/track\//.test(t.url || "")) return;
+        if (!spotifyArt.has(t.url)) {
+          spotifyArt.set(t.url, fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(t.url)}`).then((r) => r.json()).then((j) => j.thumbnail_url || "").catch(() => ""));
+        }
+        const art = await spotifyArt.get(t.url);
+        if (art && feedTrack === t) { t.art = art; render(); }
+      };
       const get = async () => {
         if (document.hidden) return;
         try {
           const now = await fetch(`${base}/playing-now`).then((r) => r.json());
           const pn = now.payload && now.payload.listens && now.payload.listens[0];
-          if (pn) { feedTrack = toTrack(pn, true); return render(); }
+          if (pn) { feedTrack = toTrack(pn, true); render(); return fillArt(feedTrack); }
           const last = await fetch(`${base}/listens?count=1`).then((r) => r.json());
           const l = last.payload && last.payload.listens && last.payload.listens[0];
           feedTrack = l ? toTrack(l, false) : null;
           render();
+          fillArt(feedTrack);
         } catch { /* offline or rate limited: keep what we have */ }
       };
       get();

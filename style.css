@@ -321,7 +321,7 @@ svg { width: 1em; height: 1em; }
 }
 
 /* ============ NOW PLAYING ============ */
-.np { margin-top: 36px; display: grid; grid-template-columns: auto 1fr auto; gap: 26px; align-items: center; padding: 22px 26px; }
+.np { margin-top: 36px; display: grid; grid-template-columns: auto auto 1fr auto; gap: 26px; align-items: center; padding: 22px 26px; }
 .np[hidden] { display: none; }
 .np__deck { position: relative; width: 120px; height: 120px; flex: none; }
 .np__record { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center;
@@ -332,6 +332,9 @@ svg { width: 1em; height: 1em; }
 .np__arm { position: absolute; top: -6px; right: -14px; width: 10px; height: 76px; background: linear-gradient(180deg, var(--brass-hi), var(--brass-lo)); transform-origin: 50% 6px; transform: rotate(18deg); transition: transform .6s steps(6); box-shadow: 0 0 0 2px #2a190a; }
 .np__arm::after { content: ""; position: absolute; bottom: -6px; left: -4px; width: 18px; height: 12px; background: var(--brass-lo); box-shadow: 0 0 0 2px #2a190a; }
 .np.is-playing .np__arm { transform: rotate(32deg); }
+.np__cover { width: 96px; height: 96px; image-rendering: pixelated; background: var(--bg-2); box-shadow: 0 0 0 4px var(--brass-lo), 0 6px 0 4px rgba(0, 0, 0, .35); transition: transform .3s steps(3); }
+.np.is-playing .np__cover { animation: coverBob 2.4s steps(4) infinite; }
+@keyframes coverBob { 50% { transform: translateY(-4px); } }
 .np__body { min-width: 0; }
 .np__status { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-family: "Press Start 2P", monospace; font-size: .6rem; color: var(--muted); }
 .np__dot { width: 10px; height: 10px; background: var(--muted); box-shadow: 0 0 0 2px #0d0905; }
@@ -357,6 +360,8 @@ svg { width: 1em; height: 1em; }
 .np.is-idle .np__eq i { background: var(--muted); }
 @media (max-width: 640px) {
   .np { grid-template-columns: auto 1fr; gap: 18px; padding: 18px; }
+  .np__deck { display: none; }
+  .np__cover { width: 80px; height: 80px; }
   .np__deck, .np__record { width: 84px; height: 84px; }
   .np__label { width: 38px; height: 38px; }
   .np__arm { height: 54px; }
