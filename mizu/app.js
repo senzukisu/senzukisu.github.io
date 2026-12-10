@@ -272,32 +272,60 @@
   const toastEl = $("#toast");
   const toast = (m) => { toastEl.textContent = m; toastEl.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("is-on"), 2600); };
 
-  // hints: the footer line tells you how many secrets you found and nudges you to the next one
+  // secrets: a tiny panel in the footer, hints get clearer each time you ask
   const EGGS = [
-    ["rain", "the drop at the top likes attention. click it, five times, quickly"],
-    ["koi", "type the browser's name anywhere on the page"],
-    ["ads", "type the one thing Mizu hates the most. three letters"],
+    { id: "rain", icon: "🌧️", name: "rain", hints: ["mizu means water. so where's the water here?", "the drop at the top likes attention", "click the drop 5 times quickly"] },
+    { id: "koi", icon: "🐟", name: "a koi", hints: ["something lives in this water", "type the browser's name anywhere on the page", "type mizu"] },
+    { id: "ads", icon: "🛡️", name: "ad attack", hints: ["Mizu is really good at blocking one thing. let's see it fight", "type what it blocks. three letters", "type ads"] },
   ];
   const foundEggs = new Set(store.get("mizu-eggs") || []);
+  const hintLv = store.get("mizu-hintlv") || {};
   const hintEl = $("#hintBtn");
-  let hintIdx = -1;
-  function showHint(next) {
-    if (!hintEl) return;
-    const left = EGGS.filter(([id]) => !foundEggs.has(id));
-    const count = `${foundEggs.size}/${EGGS.length}`;
-    if (!left.length) { hintEl.textContent = `all ${EGGS.length} secrets found. respect 💧`; return; }
-    if (next) hintIdx = (hintIdx + 1) % left.length;
-    hintEl.textContent = hintIdx < 0 ? `secrets found: ${count}. click for a hint` : `hint (${count}): ${left[hintIdx][1]}`;
+  const eggBox = document.createElement("div");
+  eggBox.className = "eggs";
+  eggBox.id = "eggs";
+  eggBox.hidden = true;
+  eggBox.innerHTML = `<div class="eggs__tiles" role="listbox" aria-label="Secrets"></div><p class="eggs__line" aria-live="polite"></p>`;
+  if (hintEl) hintEl.closest("p").after(eggBox);
+  let pick = null;
+  function renderEggs() {
+    const all = foundEggs.size === EGGS.length;
+    if (hintEl) {
+      hintEl.textContent = all ? `🏆 you found all ${EGGS.length}. nice` : `🎁 found ${foundEggs.size} of ${EGGS.length} secrets`;
+      hintEl.setAttribute("aria-expanded", String(!eggBox.hidden));
+    }
+    if (!pick || foundEggs.has(pick)) pick = (EGGS.find((e) => !foundEggs.has(e.id)) || EGGS[0]).id;
+    eggBox.querySelector(".eggs__tiles").innerHTML = EGGS.map((e) => {
+      const got = foundEggs.has(e.id);
+      return `<button type="button" role="option" class="egg${got ? " is-found" : ""}${e.id === pick ? " is-pick" : ""}" data-pick="${e.id}" aria-selected="${e.id === pick}" title="${got ? e.name : "not found yet"}">${got ? e.icon : "?"}</button>`;
+    }).join("");
+    const e = EGGS.find((x) => x.id === pick);
+    const line = eggBox.querySelector(".eggs__line");
+    if (foundEggs.has(e.id)) { line.innerHTML = `${e.icon} <b>${e.name}</b> — got it`; return; }
+    const lv = Math.min(hintLv[e.id] || 0, 3);
+    const dots = `<span class="egg__lv" aria-label="hint ${lv} of 3">${"●".repeat(lv)}${"○".repeat(3 - lv)}</span>`;
+    line.innerHTML = `<span class="egg__hint">${lv ? e.hints[lv - 1] : "not found yet"}</span>${dots}${lv < 3 ? `<button class="egg__more" type="button" data-more="${e.id}">${lv ? "more" : "hint"}</button>` : ""}`;
   }
+  eggBox.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-pick]");
+    if (t) { pick = t.dataset.pick; return renderEggs(); }
+    const m = ev.target.closest("[data-more]");
+    if (!m) return;
+    hintLv[m.dataset.more] = Math.min((hintLv[m.dataset.more] || 0) + 1, 3);
+    store.set("mizu-hintlv", hintLv);
+    renderEggs();
+    eggBox.querySelector(".egg__hint")?.classList.add("is-new");
+  });
   function found(id) {
     if (foundEggs.has(id)) return;
     foundEggs.add(id);
     store.set("mizu-eggs", [...foundEggs]);
-    hintIdx = -1;
-    showHint(false);
-    setTimeout(() => toast(`secret ${foundEggs.size}/${EGGS.length} found`), 2700);
+    renderEggs();
+    const e = EGGS.find((x) => x.id === id);
+    setTimeout(() => toast(`${e.icon} nice, you found "${e.name}" (${foundEggs.size}/${EGGS.length})`), 2700);
   }
-  if (hintEl) { hintEl.addEventListener("click", () => showHint(true)); showHint(false); }
+  if (hintEl) hintEl.addEventListener("click", () => { eggBox.hidden = !eggBox.hidden; renderEggs(); if (!eggBox.hidden) eggBox.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  renderEggs();
 
   // 1) click the drop five times: it starts to rain, softly, until the page is reloaded
   let clicks = 0, clickTimer = null, raining = false, rainStop = null;

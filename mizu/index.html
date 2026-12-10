@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>/* holiday look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
 </head>
 <body>
   <a class="skip" href="#download">Skip to download</a>
@@ -208,7 +209,7 @@
         <a href="https://senzukisu.github.io/" rel="noopener">Made by Senzuki</a>
       </nav>
     </div>
-    <p class="small"><button class="hint-btn" id="hintBtn" type="button">secrets found: 0/3. click for a hint</button></p>
+    <p class="small"><button class="hint-btn" id="hintBtn" type="button" aria-controls="eggs" aria-expanded="false">🎁 secrets</button></p>
     <p class="muted small">Licensed under MPL-2.0. Not affiliated with uBlock Origin, Tampermonkey, Microsoft, Google or Brave.</p>
   </footer>
 
@@ -239,5 +240,6 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="app.js"></script>
+  <script src="winter.js"></script>
 </body>
 </html>

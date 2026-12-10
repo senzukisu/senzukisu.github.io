@@ -39,35 +39,69 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
   };
 
-  /* ---------- easter egg hints ---------- */
+  /* ---------- secrets: a tiny panel in the footer, hints get clearer each time ---------- */
   const EGGS = [
-    ["konami", "old cheat codes still work here. up, up…"],
-    ["gta6", "type the name of a game everyone is still waiting for"],
-    ["vice", "the moon button gets ideas if you poke it fast. like, 5 times fast"],
-    ["cover", "the album cover has more than one look"],
-    ["eq", "those little music bars don't like being clicked. do it anyway, a lot"],
-    ["secrets", "the terminal has a folder it won't open for you"],
+    { id: "konami", icon: "🎈", name: "airship parade", hints: ["if you played games in the 90s, you know this one", "it's a cheat code. the most famous one ever", "on the keyboard: ↑ ↑ ↓ ↓ ← → ← → B A"] },
+    { id: "gta6", icon: "🌴", name: "still loading…", hints: ["there's a game we've all been waiting for. for years", "just type its name anywhere on the page", "type gta6"] },
+    { id: "vice", icon: "🌆", name: "vice mode", hints: ["the moon button can do more than day and night", "it gets ideas if you click it fast", "click the moon/sun button 5 times quickly"] },
+    { id: "cover", icon: "🎨", name: "cover colors", hints: ["the song cover in the music block isn't just a picture", "try clicking it", "click the cover a few times"] },
+    { id: "eq", icon: "🎶", name: "drop the beat", hints: ["see the little bars dancing next to the song?", "they don't like being clicked. do it anyway", "click the bars 5 times quickly"] },
+    { id: "secrets", icon: "🔒", name: "the locked folder", hints: ["the terminal has a folder I'd rather you didn't open", "type ls in the terminal and you'll see it", "type cd secrets in the terminal"] },
   ];
   const foundEggs = new Set(storage.get("szk-eggs") || []);
+  const hintLv = storage.get("szk-hintlv") || {};
   const hintEl = document.getElementById("hintBtn");
-  let hintIdx = -1;
-  function showHint(next) {
-    if (!hintEl) return;
-    const left = EGGS.filter(([id]) => !foundEggs.has(id));
-    const count = `${foundEggs.size}/${EGGS.length}`;
-    if (!left.length) { hintEl.textContent = `all ${EGGS.length} secrets found. you're scary.`; return; }
-    if (next) hintIdx = (hintIdx + 1) % left.length;
-    hintEl.textContent = hintIdx < 0 ? `secrets found: ${count}. click for a hint` : `hint (${count}): ${left[hintIdx][1]}`;
+  const eggBox = document.createElement("div");
+  eggBox.className = "eggs";
+  eggBox.id = "eggs";
+  eggBox.hidden = true;
+  eggBox.innerHTML = `<div class="eggs__tiles" role="listbox" aria-label="Secrets"></div><p class="eggs__line" aria-live="polite"></p>`;
+  if (hintEl) hintEl.closest("p").after(eggBox);
+  let pick = null; // which secret the hint line is about
+  function renderEggs() {
+    const all = foundEggs.size === EGGS.length;
+    if (hintEl) {
+      hintEl.textContent = all ? `🏆 you found all ${EGGS.length}. ok, you're good` : `🎁 found ${foundEggs.size} of ${EGGS.length} secrets`;
+      hintEl.setAttribute("aria-expanded", String(!eggBox.hidden));
+    }
+    if (!pick || foundEggs.has(pick)) pick = (EGGS.find((e) => !foundEggs.has(e.id)) || EGGS[0]).id;
+    eggBox.querySelector(".eggs__tiles").innerHTML = EGGS.map((e) => {
+      const got = foundEggs.has(e.id);
+      return `<button type="button" role="option" class="egg${got ? " is-found" : ""}${e.id === pick ? " is-pick" : ""}" data-pick="${e.id}" aria-selected="${e.id === pick}" title="${got ? e.name : "not found yet"}">${got ? e.icon : "?"}</button>`;
+    }).join("");
+    const e = EGGS.find((x) => x.id === pick);
+    const line = eggBox.querySelector(".eggs__line");
+    if (foundEggs.has(e.id)) { line.innerHTML = `${e.icon} <b>${e.name}</b> — got it`; return; }
+    const lv = Math.min(hintLv[e.id] || 0, 3);
+    const dots = `<span class="egg__lv" aria-label="hint ${lv} of 3">${"■".repeat(lv)}${"□".repeat(3 - lv)}</span>`;
+    line.innerHTML = `<span class="egg__hint">${lv ? e.hints[lv - 1] : "not found yet"}</span>${dots}${lv < 3 ? `<button class="egg__more" type="button" data-more="${e.id}">${lv ? "more" : "hint"}</button>` : ""}`;
   }
+  function toggleEggs(open = eggBox.hidden) {
+    eggBox.hidden = !open;
+    renderEggs();
+    if (open) eggBox.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+  }
+  eggBox.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-pick]");
+    if (t) { pick = t.dataset.pick; return renderEggs(); }
+    const m = ev.target.closest("[data-more]");
+    if (!m) return;
+    hintLv[m.dataset.more] = Math.min((hintLv[m.dataset.more] || 0) + 1, 3);
+    storage.set("szk-hintlv", hintLv);
+    renderEggs();
+    eggBox.querySelector(".egg__hint")?.classList.add("is-new");
+  });
   function found(id) {
     if (foundEggs.has(id)) return;
     foundEggs.add(id);
     storage.set("szk-eggs", [...foundEggs]);
-    hintIdx = -1;
-    showHint(false);
-    setTimeout(() => toast(`secret ${foundEggs.size}/${EGGS.length} found`), 2300);
+    renderEggs();
+    hintEl?.classList.remove("is-pop"); void hintEl?.offsetWidth; hintEl?.classList.add("is-pop");
+    const e = EGGS.find((x) => x.id === id);
+    setTimeout(() => toast(`${e.icon} nice, you found "${e.name}" (${foundEggs.size}/${EGGS.length})`), 2300);
   }
-  if (hintEl) { hintEl.addEventListener("click", () => showHint(true)); showHint(false); }
+  if (hintEl) hintEl.addEventListener("click", () => toggleEggs());
+  renderEggs();
 
   /* ---------- data: GitHub API + config ---------- */
   const normalizeApi = (r) => ({
@@ -236,12 +270,13 @@
 
   /* ---------- nav: solid after hero, hide on scroll down, active link ---------- */
   const nav = $("#nav");
-  let lastY = 0;
+  let lastY = 0, travel = 0; // how far we've gone in one direction, so tiny scrolls don't flicker the nav
   addEventListener("scroll", () => {
-    const y = scrollY;
+    const y = scrollY, dy = y - lastY;
     nav.classList.toggle("is-solid", y > 40);
-    nav.classList.toggle("is-hidden", y > 300 && y > lastY + 4);
-    if (y < lastY) nav.classList.remove("is-hidden");
+    travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+    if (y < 300 || travel < -40) nav.classList.remove("is-hidden");
+    else if (travel > 60) nav.classList.add("is-hidden");
     lastY = y;
     $("#toTop").classList.toggle("is-on", y > innerHeight);
     // parallax on hero image
@@ -268,7 +303,9 @@
   const themeBtn = $("#themeBtn");
   const heroImg = $(".hero__bg img");
   const HERO = {
-    normal: { src: "assets/island-2016.webp", srcset: "assets/island-1344.webp 1344w, assets/island-2016.webp 2016w", alt: heroImg.alt },
+    normal: document.documentElement.classList.contains("is-winter")
+      ? { src: "assets/winter-2016.webp", srcset: "assets/winter-1344.webp 1344w, assets/winter-2016.webp 2016w", alt: heroImg.alt }
+      : { src: "assets/island-2016.webp", srcset: "assets/island-1344.webp 1344w, assets/island-2016.webp 2016w", alt: heroImg.alt },
     vice: { src: "assets/vice-2016.webp", srcset: "assets/vice-1344.webp 1344w, assets/vice-2016.webp 2016w", alt: "Pixel-art neon beach city at sunset with palm trees, art-deco hotels, a pier with a ferris wheel and a striped sun" },
   };
   function setTheme(t) {
@@ -340,20 +377,21 @@
     crtIo.observe(crt);
   } else typeCrt();
 
-  /* ---------- fireflies / dust in the hero ---------- */
+  /* ---------- fireflies / dust in the hero (snow and fireworks in winter) ---------- */
   function fireflies() {
     const cv = $("#fireflies");
     const ctx = cv.getContext("2d");
-    let w, h, dots = [];
+    const winter = document.documentElement.classList.contains("is-winter");
+    let w, h, dots = [], sparks = [], nextBurst = 0;
     const PX = 3;
     const resize = () => {
       w = cv.width = Math.floor(cv.offsetWidth / PX);
       h = cv.height = Math.floor(cv.offsetHeight / PX);
       cv.style.imageRendering = "pixelated";
-      const n = Math.min(70, Math.floor((w * h) / 900));
+      const n = Math.min(winter ? 110 : 70, Math.floor((w * h) / (winter ? 520 : 900)));
       dots = Array.from({ length: n }, () => ({
         x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.15, vy: -0.05 - Math.random() * 0.12,
+        vx: (Math.random() - 0.5) * 0.15, vy: winter ? 0.08 + Math.random() * 0.25 : -0.05 - Math.random() * 0.12,
         p: Math.random() * Math.PI * 2, s: Math.random() < 0.2 ? 2 : 1,
       }));
     };
@@ -361,22 +399,45 @@
     addEventListener("resize", resize);
     let visible = true;
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(cv);
-    const tick = () => {
+    const BURST = ["#ff6b6b", "#ffd166", "#7ff7ee", "#a8cf5a", "#ff9ff3", "#f4f8ff"];
+    const burst = () => {
+      const x = w * (0.12 + Math.random() * 0.76), y = h * (0.1 + Math.random() * 0.25);
+      const c = BURST[(Math.random() * BURST.length) | 0], c2 = BURST[(Math.random() * BURST.length) | 0];
+      const n = 26 + ((Math.random() * 14) | 0);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, sp = 0.6 + Math.random() * 0.5;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: i % 3 ? c : c2 });
+      }
+    };
+    const tick = (t) => {
       if (visible) {
         ctx.clearRect(0, 0, w, h);
         const theme = document.documentElement.dataset.theme;
+        const snow = winter && theme !== "vice";
         for (const d of dots) {
-          d.x += d.vx + Math.sin(d.p) * 0.05; d.y += d.vy; d.p += 0.03;
+          d.x += d.vx + Math.sin(d.p) * (snow ? 0.12 : 0.05); d.y += d.vy; d.p += 0.03;
           if (d.y < -2) { d.y = h + 2; d.x = Math.random() * w; }
+          if (d.y > h + 2) { d.y = -2; d.x = Math.random() * w; }
           if (d.x < -2) d.x = w; if (d.x > w + 2) d.x = 0;
           const a = 0.35 + Math.sin(d.p * 1.7) * 0.35;
-          ctx.fillStyle = theme === "night" ? `rgba(190,240,120,${a})` : theme === "vice" ? (d.s > 1 ? `rgba(46,230,214,${a})` : `rgba(255,79,163,${a})`) : `rgba(255,214,130,${a})`;
+          ctx.fillStyle = snow ? `rgba(240,246,255,${0.55 + a * 0.45})` : theme === "night" ? `rgba(190,240,120,${a})` : theme === "vice" ? (d.s > 1 ? `rgba(46,230,214,${a})` : `rgba(255,79,163,${a})`) : `rgba(255,214,130,${a})`;
           ctx.fillRect(Math.round(d.x), Math.round(d.y), d.s, d.s);
+        }
+        if (winter) {
+          if (t > nextBurst) { burst(); nextBurst = t + 3500 + Math.random() * 4500; }
+          for (const p of sparks) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.vx *= 0.985; p.life -= 0.012;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+          }
+          ctx.globalAlpha = 1;
+          sparks = sparks.filter((p) => p.life > 0);
         }
       }
       requestAnimationFrame(tick);
     };
-    tick();
+    requestAnimationFrame(tick);
   }
   if (!reduced) fireflies();
 
@@ -523,7 +584,7 @@
     ].join("\n"),
     about: () => "Senzuki. I write Rust and JavaScript, mostly Windows desktop apps.\nRight now: Mizu (browser) and Kagero (pixel-art editor).",
     whoami: () => "senzuki",
-    hints: () => [`secrets found: ${foundEggs.size}/${EGGS.length}`, ...EGGS.map(([id, h]) => (foundEggs.has(id) ? `  [x] ${id}` : `  [ ] ${h}`))].join("\n"),
+    hints: () => [`secrets found: ${foundEggs.size}/${EGGS.length}`, ...EGGS.map((e) => (foundEggs.has(e.id) ? `  [x] ${e.name}` : `  [ ] ${e.hints[Math.max(0, Math.min(hintLv[e.id] || 1, 3) - 1)]}`)), "", "want more hints? there's a 🎁 button at the very bottom"].join("\n"),
     neofetch,
     langs: () => "rust        ████████████████████  main\njavascript  ████████████████░░░░  a lot",
     projects: () => repos.length
