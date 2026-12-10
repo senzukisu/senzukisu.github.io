@@ -587,3 +587,36 @@ svg { width: 1em; height: 1em; }
   .garland i, .sign__hat, .countdown__flake, .snowman svg, .snowman__eyes, .snowman__arm, .egg__icon, .is-winter .sign__board::after { animation: none !important; }
 }
 .is-winter .nav.is-hidden { transform: translateY(calc(-100% - 34px)); }
+
+/* ============ adaptive polish ============ */
+.nav { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.totop { right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); }
+/* tall screens: keep the island and the workshop in frame instead of empty sky */
+@media (max-aspect-ratio: 1/1) { .hero__bg img { object-position: 64% 50%; } }
+@media (max-width: 520px) {
+  .hero__content { padding: 104px 16px 72px; }
+  .hero__tag { margin: 30px 0 22px; }
+  .hero__cta { width: 100%; max-width: 320px; }
+  .countdown { margin: -8px 0 18px; }
+  .card__actions, .card .card__links { flex-wrap: wrap; }
+  .term__out { height: 260px; font-size: 1.15rem; }
+  .foot { padding: 50px 16px 90px; }
+  .eggs { max-width: 100%; }
+  .egg { width: 34px; height: 34px; }
+}
+@media (max-width: 360px) {
+  .sign__board { padding: 14px 18px; gap: 10px; }
+  .gear--a, .gear--b { width: 26px; height: 26px; }
+}
+/* phones turned sideways: the hero is short, so everything gets tighter */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero__content { padding: 80px 16px 40px; }
+  .sign__swing { padding-top: 28px; }
+  .sign__title { font-size: 1.6rem; }
+  .hero__tag { margin: 22px 0 14px; font-size: 1.1rem; }
+  .countdown { margin: -4px 0 12px; }
+  .hero__scroll { display: none; }
+}
+@media (pointer: coarse) {
+  .egg__more { min-height: 34px; }
+}

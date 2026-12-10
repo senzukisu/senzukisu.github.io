@@ -32,7 +32,9 @@
   if (title) {
     const p = document.createElement("p");
     p.className = "holiday";
-    p.innerHTML = `<span aria-hidden="true">❄</span> happy holidays from Mizu`;
+    const say = () => { p.innerHTML = `<span aria-hidden="true">❄</span> ${document.documentElement.lang === "ru" ? "Mizu поздравляет с праздниками" : "happy holidays from Mizu"}`; };
+    say();
+    document.addEventListener("mizu:lang", say);
     title.before(p);
   }
 

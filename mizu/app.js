@@ -11,14 +11,17 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
   };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const mb = (b) => `${(b / 1048576).toFixed(1)} MB`;
+  // translation helper: T("english", "русский"); the Russian strings for the page itself live in i18n.js
+  const T = (en, ru) => (window.mizuLang ? window.mizuLang.t(en, ru) : en);
+  const ruOn = () => document.documentElement.lang === "ru";
+  const mb = (b) => (ruOn() ? `${(b / 1048576).toFixed(1).replace(".", ",")} МБ` : `${(b / 1048576).toFixed(1)} MB`);
 
   /* ---------- theme ---------- */
   const themeBtn = $("#themeBtn");
   function setTheme(t) {
     document.documentElement.dataset.theme = t;
     themeBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${t === "dark" ? "sun" : "moon"}"/></svg>`;
-    themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    themeBtn.setAttribute("aria-label", t === "dark" ? T("Switch to light theme", "Включить светлую тему") : T("Switch to dark theme", "Включить тёмную тему"));
     document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#0d1420" : "#f4f8ff";
     store.set("mizu-theme", t);
   }
@@ -28,12 +31,13 @@
   /* ---------- nav ---------- */
   const nav = $("#nav");
   const burger = $("#burger");
-  let lastY = 0;
+  let lastY = 0, travel = 0; // distance scrolled in one direction, so small scrolls don't make the nav flicker
   addEventListener("scroll", () => {
-    const y = scrollY;
+    const y = scrollY, dy = y - lastY;
     nav.classList.toggle("is-solid", y > 30);
-    if (!nav.classList.contains("is-open")) nav.classList.toggle("is-hidden", y > 400 && y > lastY + 4);
-    if (y < lastY) nav.classList.remove("is-hidden");
+    travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+    if (y < 400 || travel < -40 || nav.classList.contains("is-open")) nav.classList.remove("is-hidden");
+    else if (travel > 60) nav.classList.add("is-hidden");
     lastY = y;
     $("#toTop").classList.toggle("is-on", y > innerHeight);
   }, { passive: true });
@@ -196,7 +200,7 @@
   const blockedEl = $("#blocked");
   const tick = () => {
     blocked += 1 + Math.floor(Math.random() * 3);
-    blockedEl.textContent = blocked.toLocaleString("en-US");
+    blockedEl.textContent = blocked.toLocaleString(ruOn() ? "ru-RU" : "en-US");
     setTimeout(tick, 900 + Math.random() * 1600);
   };
   if ("IntersectionObserver" in window) {
@@ -224,25 +228,30 @@
     return out;
   }
 
+  let lastRel = null, relOk = true;
   function applyDownloads(r) {
+    lastRel = r;
     const base = `https://github.com/${REPO}/releases/download/${r.tag}/`;
     if (r.setup) $("#dlMain").href = base + r.setup;
     if (r.setup) $("#dlFinal").href = base + r.setup;
     if (r.zip) $("#dlPortable").href = base + r.zip;
     $("#setupName").textContent = r.setup || "MizuSetup.exe";
-    $("#dlMeta").textContent = `${r.tag}${r.setupSize ? ` · ${mb(r.setupSize)}` : ""} · Windows 10 & 11 · free · open source`;
+    $("#dlMeta").textContent = `${r.tag}${r.setupSize ? ` · ${mb(r.setupSize)}` : ""} · ${T("Windows 10 & 11 · free · open source", "Windows 10 и 11 · бесплатно · открытый код")}`;
   }
 
   function renderRelease(r, body) {
-    const date = new Date(r.date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const date = new Date(r.date).toLocaleDateString(ruOn() ? "ru-RU" : "en-US", { year: "numeric", month: "long", day: "numeric" });
+    $("#relHead").textContent = relOk
+      ? T("Latest release notes, straight from GitHub.", "Свежие заметки к релизу прямо с GitHub. Они на английском.")
+      : T("GitHub didn't answer, so here's the short version.", "GitHub не ответил, так что вот короткая версия.");
     $("#release").innerHTML = `
       <div class="release__top"><span class="release__tag">${esc(r.tag)}</span><span class="release__date">${esc(date)}</span></div>
-      <div class="release__body" id="relBody">${body ? md(body) : "<p>No notes for this one.</p>"}</div>
-      <button class="release__more" id="relMore" type="button">Show everything</button>
-      <p><a class="link" href="https://github.com/${REPO}/releases" target="_blank" rel="noopener">All releases →</a></p>`;
+      <div class="release__body" id="relBody">${body ? md(body) : `<p>${T("No notes for this one.", "Для этого релиза заметок нет.")}</p>`}</div>
+      <button class="release__more" id="relMore" type="button">${T("Show everything", "Показать всё")}</button>
+      <p><a class="link" href="https://github.com/${REPO}/releases" target="_blank" rel="noopener">${T("All releases →", "Все релизы →")}</a></p>`;
     const b = $("#relBody"), more = $("#relMore");
     requestAnimationFrame(() => { if (b.scrollHeight <= b.clientHeight + 4) { b.classList.add("is-open"); more.remove(); } });
-    more.addEventListener("click", () => { const o = b.classList.toggle("is-open"); more.textContent = o ? "Show less" : "Show everything"; });
+    more.addEventListener("click", () => { const o = b.classList.toggle("is-open"); more.textContent = o ? T("Show less", "Свернуть") : T("Show everything", "Показать всё"); });
   }
 
   async function loadRelease() {
@@ -261,9 +270,9 @@
       applyDownloads(data);
       renderRelease(data, data.body);
     } catch {
+      relOk = false;
       applyDownloads(FALLBACK);
       renderRelease(FALLBACK, "");
-      $("#relHead").textContent = "GitHub didn't answer, so here's the short version.";
     }
   }
   loadRelease();
@@ -273,10 +282,11 @@
   const toast = (m) => { toastEl.textContent = m; toastEl.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("is-on"), 2600); };
 
   // secrets: a tiny panel in the footer, hints get clearer each time you ask
+  const tx = (pair) => T(pair[0], pair[1]);
   const EGGS = [
-    { id: "rain", icon: "🌧️", name: "rain", hints: ["mizu means water. so where's the water here?", "the drop at the top likes attention", "click the drop 5 times quickly"] },
-    { id: "koi", icon: "🐟", name: "a koi", hints: ["something lives in this water", "type the browser's name anywhere on the page", "type mizu"] },
-    { id: "ads", icon: "🛡️", name: "ad attack", hints: ["Mizu is really good at blocking one thing. let's see it fight", "type what it blocks. three letters", "type ads"] },
+    { id: "rain", icon: "🌧️", name: ["rain", "дождь"], hints: [["mizu means water. so where's the water here?", "«мидзу» значит «вода». так где тут вода?"], ["the drop at the top likes attention", "капля наверху любит внимание"], ["click the drop 5 times quickly", "кликните по капле 5 раз подряд"]] },
+    { id: "koi", icon: "🐟", name: ["a koi", "карп кои"], hints: [["something lives in this water", "в этой воде кто-то живёт"], ["type the browser's name anywhere on the page", "наберите название браузера латиницей где угодно на странице"], ["type mizu", "наберите mizu"]] },
+    { id: "ads", icon: "🛡️", name: ["ad attack", "атака рекламы"], hints: [["Mizu is really good at blocking one thing. let's see it fight", "Mizu очень хорошо блокирует одну вещь. посмотрим, как он с ней дерётся"], ["type what it blocks. three letters", "наберите то, что он блокирует. три латинские буквы"], ["type ads", "наберите ads"]] },
   ];
   const foundEggs = new Set(store.get("mizu-eggs") || []);
   const hintLv = store.get("mizu-hintlv") || {};
@@ -291,20 +301,20 @@
   function renderEggs() {
     const all = foundEggs.size === EGGS.length;
     if (hintEl) {
-      hintEl.textContent = all ? `🏆 you found all ${EGGS.length}. nice` : `🎁 found ${foundEggs.size} of ${EGGS.length} secrets`;
+      hintEl.textContent = all ? T(`🏆 you found all ${EGGS.length}. nice`, `🏆 вы нашли все ${EGGS.length}. круто`) : T(`🎁 found ${foundEggs.size} of ${EGGS.length} secrets`, `🎁 найдено секретов: ${foundEggs.size} из ${EGGS.length}`);
       hintEl.setAttribute("aria-expanded", String(!eggBox.hidden));
     }
     if (!pick || foundEggs.has(pick)) pick = (EGGS.find((e) => !foundEggs.has(e.id)) || EGGS[0]).id;
     eggBox.querySelector(".eggs__tiles").innerHTML = EGGS.map((e) => {
       const got = foundEggs.has(e.id);
-      return `<button type="button" role="option" class="egg${got ? " is-found" : ""}${e.id === pick ? " is-pick" : ""}" data-pick="${e.id}" aria-selected="${e.id === pick}" title="${got ? e.name : "not found yet"}">${got ? e.icon : "?"}</button>`;
+      return `<button type="button" role="option" class="egg${got ? " is-found" : ""}${e.id === pick ? " is-pick" : ""}" data-pick="${e.id}" aria-selected="${e.id === pick}" title="${got ? tx(e.name) : T("not found yet", "ещё не найдено")}">${got ? e.icon : "?"}</button>`;
     }).join("");
     const e = EGGS.find((x) => x.id === pick);
     const line = eggBox.querySelector(".eggs__line");
-    if (foundEggs.has(e.id)) { line.innerHTML = `${e.icon} <b>${e.name}</b> — got it`; return; }
+    if (foundEggs.has(e.id)) { line.innerHTML = `${e.icon} <b>${tx(e.name)}</b> — ${T("got it", "найдено")}`; return; }
     const lv = Math.min(hintLv[e.id] || 0, 3);
-    const dots = `<span class="egg__lv" aria-label="hint ${lv} of 3">${"●".repeat(lv)}${"○".repeat(3 - lv)}</span>`;
-    line.innerHTML = `<span class="egg__hint">${lv ? e.hints[lv - 1] : "not found yet"}</span>${dots}${lv < 3 ? `<button class="egg__more" type="button" data-more="${e.id}">${lv ? "more" : "hint"}</button>` : ""}`;
+    const dots = `<span class="egg__lv" aria-label="${T(`hint ${lv} of 3`, `подсказка ${lv} из 3`)}">${"●".repeat(lv)}${"○".repeat(3 - lv)}</span>`;
+    line.innerHTML = `<span class="egg__hint">${lv ? tx(e.hints[lv - 1]) : T("not found yet", "ещё не найдено")}</span>${dots}${lv < 3 ? `<button class="egg__more" type="button" data-more="${e.id}">${lv ? T("more", "ещё") : T("hint", "подсказка")}</button>` : ""}`;
   }
   eggBox.addEventListener("click", (ev) => {
     const t = ev.target.closest("[data-pick]");
@@ -322,8 +332,15 @@
     store.set("mizu-eggs", [...foundEggs]);
     renderEggs();
     const e = EGGS.find((x) => x.id === id);
-    setTimeout(() => toast(`${e.icon} nice, you found "${e.name}" (${foundEggs.size}/${EGGS.length})`), 2700);
+    setTimeout(() => toast(T(`${e.icon} nice, you found "${tx(e.name)}" (${foundEggs.size}/${EGGS.length})`, `${e.icon} отлично, вы нашли «${tx(e.name)}» (${foundEggs.size}/${EGGS.length})`)), 2700);
   }
+  document.addEventListener("mizu:lang", () => {
+    setTheme(document.documentElement.dataset.theme);
+    if (lastRel) { applyDownloads(lastRel); renderRelease(lastRel, lastRel.body || ""); }
+    cap.textContent = tabs[cur].dataset.cap;
+    shot.alt = `Mizu: ${tabs[cur].textContent}`;
+    renderEggs();
+  });
   if (hintEl) hintEl.addEventListener("click", () => { eggBox.hidden = !eggBox.hidden; renderEggs(); if (!eggBox.hidden) eggBox.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
   renderEggs();
 
@@ -335,7 +352,7 @@
     clickTimer = setTimeout(() => { clicks = 0; }, 1200);
     if (clicks >= 5) {
       clicks = 0;
-      if (!raining) { rain(); found("rain"); toast("水 it's raining now. reload the page to stop it."); }
+      if (!raining) { rain(); found("rain"); toast(T("水 it's raining now. reload the page to stop it.", "水 пошёл дождь. перезагрузите страницу, чтобы он закончился.")); }
     }
   });
   function rain() {
@@ -383,7 +400,7 @@
     if (typed === "mizu") {
       typed = "";
       found("koi");
-      toast("🐟 a koi says hi");
+      toast(T("🐟 a koi says hi", "🐟 карп кои передаёт привет"));
       if (reduced) return;
       const k = document.createElement("div");
       k.className = "koi";
@@ -403,12 +420,14 @@
   function adAttack() {
     if (attacking) return;
     attacking = true;
-    const ADS = ["YOU WON A FREE IPHONE!!!", "DOWNLOAD MORE RAM", "1 WEIRD TRICK DEVS HATE", "CLICK HERE ➜➜➜", "🎰 SPIN TO WIN", "VPN 99% OFF TODAY ONLY", "YOUR PC HAS 37 VIRUSES", "HOT DEALS NEAR YOU 🔥"];
+    const ADS = ruOn()
+      ? ["ВЫ ВЫИГРАЛИ IPHONE!!!", "СКАЧАТЬ ЕЩЁ ОПЕРАТИВКИ", "1 ТРЮК, КОТОРЫЙ НЕНАВИДЯТ ПРОГРАММИСТЫ", "ЖМИ СЮДА ➜➜➜", "🎰 КРУТИ И ВЫИГРЫВАЙ", "VPN СО СКИДКОЙ 99% ТОЛЬКО СЕГОДНЯ", "НА ВАШЕМ ПК 37 ВИРУСОВ", "ГОРЯЧИЕ СКИДКИ РЯДОМ 🔥"]
+      : ["YOU WON A FREE IPHONE!!!", "DOWNLOAD MORE RAM", "1 WEIRD TRICK DEVS HATE", "CLICK HERE ➜➜➜", "🎰 SPIN TO WIN", "VPN 99% OFF TODAY ONLY", "YOUR PC HAS 37 VIRUSES", "HOT DEALS NEAR YOU 🔥"];
     const picks = ADS.sort(() => Math.random() - 0.5).slice(0, 6);
     const nodes = picks.map((txt, i) => {
       const a = document.createElement("div");
       a.className = "fake-ad";
-      a.innerHTML = `<span class="fake-ad__x">✕</span><b>${esc(txt)}</b><small>sponsored</small>`;
+      a.innerHTML = `<span class="fake-ad__x">✕</span><b>${esc(txt)}</b><small>${T("sponsored", "реклама")}</small>`;
       a.style.left = `${6 + Math.random() * 62}vw`;
       a.style.top = `${12 + Math.random() * 62}vh`;
       a.style.setProperty("--r", `${(Math.random() * 10 - 5).toFixed(1)}deg`);
@@ -421,6 +440,6 @@
       a.insertAdjacentHTML("beforeend", '<span class="fake-ad__shield"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>');
       setTimeout(() => a.remove(), 650);
     }, (reduced ? 300 : 1500) + i * 260));
-    setTimeout(() => { toast(`🛡 Mizu Shield blocked ${nodes.length} ads. you're welcome.`); attacking = false; }, (reduced ? 300 : 1500) + nodes.length * 260 + 400);
+    setTimeout(() => { toast(T(`🛡 Mizu Shield blocked ${nodes.length} ads. you're welcome.`, `🛡 Mizu Shield заблокировал рекламу: ${nodes.length} шт. обращайтесь.`)); attacking = false; }, (reduced ? 300 : 1500) + nodes.length * 260 + 400);
   }
 })();
