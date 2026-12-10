@@ -110,6 +110,7 @@
 };
   // strings added when the site was split into pages
   Object.assign(RU, {
+ "sc_hint": "Посмотреть всё, что он умеет",
  "t1": "Перейти к содержимому",
  "n_feat": "Возможности",
  "n_priv": "Приватность",
@@ -149,7 +150,7 @@
  "ph_q_t": "Полезно <span class=\"grad\">знать.</span>",
  "ph_q_l": "Вопросы, которые правда задают. Не нашли свой? Спросите на GitHub."
 });
-  Object.assign(ATTR_RU, {"a_sections": "Разделы", "a_home": "Mizu, на главную", "a_pages": "Страницы"});
+  Object.assign(ATTR_RU, {"a_show": "Все возможности", "a_showimg": "Новая вкладка Mizu", "a_sections": "Разделы", "a_home": "Mizu, на главную", "a_pages": "Страницы"});
   // every page can carry its own Russian title and description in <meta name="title-ru"> / "description-ru"
   const metaRu = (n) => document.querySelector(`meta[name="${n}"]`)?.content;
   const META = {

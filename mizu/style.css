@@ -403,3 +403,30 @@ code { font-family: "JetBrains Mono", monospace; font-size: .88em; background: v
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .page-hero__kanji, .page-hero__eyebrow, .page-hero__title, .page-hero__lead, .page-hero__cta, .page-hero .hero__meta { animation: none; }
 }
+
+/* home: screenshot showcase under the hero */
+.showcase { padding: 10px 24px 40px; perspective: 1600px; overflow-x: clip; }
+.showcase__stage { position: relative; display: block; max-width: 940px; margin: 0 auto; text-decoration: none; color: inherit; }
+.showcase__main { position: relative; display: block; border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, .45), 0 0 70px color-mix(in srgb, var(--blue) 22%, transparent);
+  transform: rotateX(14deg) scale(.94); transform-origin: 50% 100%; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1), box-shadow .5s; animation: floaty 7s ease-in-out 1.2s infinite; }
+.showcase__main img { display: block; width: 100%; height: auto; }
+.showcase__stage.is-visible .showcase__main { transform: rotateX(0) scale(1); }
+.showcase__back { position: absolute; top: 12%; width: 44%; height: auto; border-radius: 14px; border: 1px solid var(--line); opacity: 0; z-index: -1;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4); transition: transform 1.2s cubic-bezier(.16, 1, .3, 1) .15s, opacity .9s .15s; }
+.showcase__back--l { left: 0; transform: translateX(0) rotate(0); }
+.showcase__back--r { right: 0; transform: translateX(0) rotate(0); }
+.showcase__stage.is-visible .showcase__back { opacity: .75; }
+.showcase__stage.is-visible .showcase__back--l { transform: translateX(-40%) rotate(-7deg); }
+.showcase__stage.is-visible .showcase__back--r { transform: translateX(40%) rotate(7deg); }
+.showcase__shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .14) 50%, transparent 65%); transform: translateX(-100%); pointer-events: none; }
+.showcase__stage.is-visible .showcase__shine { animation: shine 1.6s cubic-bezier(.4, 0, .2, 1) .7s; }
+.showcase__stage:hover .showcase__shine { animation: shine 1.1s cubic-bezier(.4, 0, .2, 1); }
+.showcase__stage:hover .showcase__main { box-shadow: 0 46px 100px rgba(0, 0, 0, .5), 0 0 90px color-mix(in srgb, var(--cyan) 28%, transparent); }
+.showcase__hint { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 22px; font-weight: 600; color: var(--cyan); }
+.showcase__hint svg { width: 18px; height: 18px; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
+.showcase__stage:hover .showcase__hint svg { transform: translateX(6px); }
+@keyframes shine { to { transform: translateX(100%); } }
+@keyframes floaty { 50% { translate: 0 -8px; } }
+@media (max-width: 700px) { .showcase__back { display: none; } .showcase { padding: 0 16px 20px; } }
+@media (prefers-reduced-motion: reduce) { .showcase__main { animation: none; transform: none; } .showcase__shine { display: none; } }
