@@ -17,21 +17,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script>/* holiday look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
+  <script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a[data-page-link], .explore__card, .nav__brand"},"eagerness":"moderate"}]}</script>
 </head>
-<body>
-  <a class="skip" href="#download" data-i18n="t1">Skip to download</a>
+<body data-page="home">
+  <a class="skip" href="#main" data-i18n="t1">Skip to content</a>
 
   <header class="nav" id="nav">
-    <a class="nav__brand" href="#top" aria-label="Mizu, back to top" data-i18n-attr="aria-label:a2">
+    <a class="nav__brand" href="./" aria-label="Mizu, home" data-i18n-attr="aria-label:a_home">
       <img src="assets/mizu-192.png" alt="" width="28" height="28">
       <span>Mizu</span>
     </a>
-    <nav class="nav__links" id="navLinks" aria-label="Sections" data-i18n-attr="aria-label:a11">
-      <a href="#tour" data-i18n="t3">Tour</a>
-      <a href="#features" data-i18n="t4">Features</a>
-      <a href="#privacy" data-i18n="t5">Privacy</a>
-      <a href="#whats-new" data-i18n="t6">What's new</a>
-      <a href="#faq" data-i18n="t7">FAQ</a>
+    <nav class="nav__links" id="navLinks" aria-label="Sections" data-i18n-attr="aria-label:a_sections">
+      <a href="features.html" data-page-link="features" data-i18n="n_feat">Features</a>
+      <a href="privacy.html" data-page-link="privacy" data-i18n="n_priv">Privacy</a>
+      <a href="download.html#whats-new" data-page-link="download" data-i18n="n_new">What's new</a>
+      <a href="faq.html" data-page-link="faq" data-i18n="n_faq">FAQ</a>
     </nav>
     <div class="nav__tools">
       <button class="lang-btn" id="langBtn" type="button" aria-label="Language: English. Switch to Russian"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
@@ -41,16 +41,16 @@
       <a class="icon-btn" href="https://github.com/senzukisu/mizu" target="_blank" rel="noopener" aria-label="Mizu on GitHub" data-i18n-attr="aria-label:a8">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
       </a>
-      <a class="btn btn--sm btn--primary nav__dl" href="#download" data-i18n="t9">Download</a>
+      <a class="btn btn--sm btn--primary nav__dl" href="download.html" data-page-link="download" data-i18n="t9">Download</a>
       <button class="icon-btn nav__burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" data-i18n-attr="aria-label:a10">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
     </div>
   </header>
 
-  <main id="top">
+  <main id="main">
     <!-- ===== HERO ===== -->
-    <section class="hero" id="download">
+    <section class="hero" id="hero">
       <canvas class="hero__water" id="water" aria-hidden="true"></canvas>
       <div class="hero__inner">
         <div class="drop" id="drop" aria-hidden="true">
@@ -68,27 +68,6 @@
           <a class="btn btn--ghost btn--lg" id="dlPortable" href="https://github.com/senzukisu/mizu/releases/latest" data-i18n="t16">Portable .zip</a>
         </div>
         <p class="hero__meta" id="dlMeta">Windows 10 & 11 · free · open source</p>
-      </div>
-    </section>
-
-    <!-- ===== TOUR ===== -->
-    <section class="section" id="tour">
-      <div class="section__head reveal">
-        <h2 data-i18n="t17">Have a look around</h2>
-        <p data-i18n="t18">These are real screenshots, not mockups.</p>
-      </div>
-      <div class="tour reveal">
-        <div class="tour__tabs" role="tablist" aria-label="Screenshots" data-i18n-attr="aria-label:a19">
-          <button role="tab" aria-selected="true" data-shot="new-tab" data-cap="The new tab page: your tiles, a clock, and a count of what Mizu Shield blocked." data-i18n="t20" data-i18n-attr="data-cap:a21">New tab</button>
-          <button role="tab" aria-selected="false" data-shot="vertical-tabs" data-cap="Vertical tabs with a one-row toolbar. Tree tabs, groups and spaces live here too." data-i18n="t22" data-i18n-attr="data-cap:a23">Vertical tabs</button>
-          <button role="tab" aria-selected="false" data-shot="settings" data-cap="Settings that are actually readable. Palettes, accent colours, shortcuts, privacy." data-i18n="t24" data-i18n-attr="data-cap:a25">Settings</button>
-          <button role="tab" aria-selected="false" data-shot="about" data-cap="About Mizu, with the update button that asks before doing anything." data-i18n="t26" data-i18n-attr="data-cap:a27">About</button>
-        </div>
-        <div class="frame" id="frame">
-          <img id="shot" src="assets/new-tab-1600.webp" srcset="assets/new-tab-800.webp 800w, assets/new-tab-1600.webp 1600w" sizes="(max-width: 1100px) 100vw, 1060px" alt="Mizu new tab page" width="1600" height="850" loading="lazy">
-          <div class="frame__progress"><span id="shotProgress"></span></div>
-        </div>
-        <p class="tour__cap" id="shotCap" data-i18n="t28">The new tab page: your tiles, a clock, and a count of what Mizu Shield blocked.</p>
       </div>
     </section>
 
@@ -112,85 +91,41 @@
           <h3 data-i18n="t37">Bends to how you work</h3>
           <p data-i18n="t38">Tabs on top or on the side, tree tabs, groups, spaces, split view. Any accent colour, your own shortcuts, userscripts and Chrome extensions.</p></article>
       </div>
-
-      <div class="inside reveal">
-        <h3 class="inside__h" data-i18n="t39">Everything that's in the box</h3>
-        <dl class="inside__list" id="insideList">
-          <div><dt data-i18n="t40">Tabs</dt><dd data-i18n="t41">Top strip or sidebar with pinned sites, tree tabs, groups, spaces, split view, sleeping tabs, sessions restored after a crash</dd></div>
-          <div><dt data-i18n="t42">Address bar</dt><dd data-i18n="t43">Suggestions from history, bookmarks and open tabs, <code>@keyword</code> engines, a calculator, unit conversion, <code>&gt;</code> quick actions</dd></div>
-          <div><dt data-i18n="t44">Privacy</dt><dd data-i18n="t45">Mizu Shield, third-party cookies blocked, per-site settings, automatic cookie cleanup, Global Privacy Control</dd></div>
-          <div><dt data-i18n="t46">Passwords</dt><dd data-i18n="t47">Saves after you sign in, fills from the address bar, CSV import and export</dd></div>
-          <div><dt data-i18n="t48">Music & video</dt><dd data-i18n="t49">A media panel for every playing tab, per-site volume, media keys, picture in picture, open in VLC, mpv, PotPlayer or MPC</dd></div>
-          <div><dt data-i18n="t50">New tab</dt><dd data-i18n="t51">Your own tiles and folders, 13 backgrounds or your own picture, clock, now playing, notes</dd></div>
-          <div><dt data-i18n="t52">Moving in</dt><dd data-i18n="t53">Import from Chrome, Edge, Brave, Vivaldi, Opera or Firefox</dd></div>
-          <div><dt data-i18n="t54">Add-ons</dt><dd data-i18n="t55">Tampermonkey-style userscripts and Chrome Web Store extensions (Manifest V3)</dd></div>
-          <div><dt data-i18n="t56">Engine</dt><dd data-i18n="t57">Microsoft Edge WebView2 with current Chromium, H.264, AAC and AV1, hardware decoding. Signed updates that ask first</dd></div>
-        </dl>
-      </div>
     </section>
 
-    <!-- ===== PRIVACY ===== -->
-    <section class="section privacy" id="privacy">
-      <div class="privacy__grid">
-        <div class="reveal">
-          <h2 data-i18n="t58">What Mizu sends home</h2>
-          <p class="privacy__big" data-i18n="t59">Nothing<span class="dot">.</span></p>
-          <p data-i18n="t60">No analytics, no “anonymous usage stats”, no account, and crash reports never leave your PC. On its own, Mizu only goes online for filter lists, userscript updates and the update check, and updates still ask before installing. Search suggestions and SmartScreen are optional, and their settings say exactly where your text goes.</p>
-          <a class="link" href="https://github.com/senzukisu/mizu/blob/main/docs/SECURITY.md" target="_blank" rel="noopener" data-i18n="t61">Read exactly what it does and doesn't do →</a>
-        </div>
-        <div class="shield reveal" aria-label="A playful counter, not real data" data-i18n-attr="aria-label:a62">
-          <div class="shield__badge"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></div>
-          <p class="shield__num"><span id="blocked">0</span></p>
-          <p class="shield__txt" data-i18n="t63">trackers a typical news site would have loaded while you've been on this page</p>
-          <p class="shield__note" data-i18n="t64">a rough guess for fun, not a measurement</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== WHAT'S NEW ===== -->
-    <section class="section" id="whats-new">
+    <section class="section" id="explore">
       <div class="section__head reveal">
-        <h2 data-i18n="t65">What's new</h2>
-        <p id="relHead">Latest release notes, straight from GitHub.</p>
+        <h2 data-i18n="ex_h">Take a closer look</h2>
+        <p data-i18n="ex_p">Pick what you're curious about.</p>
       </div>
-      <article class="release reveal" id="release">
-        <div class="loader"><span></span><span></span><span></span></div>
-      </article>
-      <div class="roadmap reveal">
-        <div class="roadmap__item is-done"><b data-i18n="t66">Now</b><span data-i18n="t102">Windows 10 & 11</span></div>
-        <div class="roadmap__item"><b>0.4.4</b><span>Android</span></div>
-        <div class="roadmap__item"><b>0.6</b><span data-i18n="t67">Proper screen reader support</span></div>
-        <div class="roadmap__item"><b>0.7</b><span>Linux, macOS, iOS</span></div>
-      </div>
-      <p class="center"><a class="link" href="https://github.com/senzukisu/mizu/blob/main/ROADMAP.md" target="_blank" rel="noopener" data-i18n="t68">Full roadmap →</a></p>
-    </section>
-
-    <!-- ===== INSTALL ===== -->
-    <section class="section" id="install">
-      <div class="section__head reveal"><h2 data-i18n="t69">Up and running in a minute</h2></div>
-      <ol class="steps">
-        <li class="reveal"><span>1</span><h3 data-i18n="t70">Download</h3><p data-i18n="t71">Grab <b id="setupName">MizuSetup.exe</b> from the latest release.</p></li>
-        <li class="reveal"><span>2</span><h3 data-i18n="t72">Install</h3><p data-i18n="t73">Run it and press Install. No admin rights needed.</p></li>
-        <li class="reveal"><span>3</span><h3 data-i18n="t74">Move in</h3><p data-i18n="t75">The welcome tour imports your stuff from your old browser. Or skip it and do it later.</p></li>
-      </ol>
-      <p class="center small" data-i18n="t76">Needs Windows 10 1809+ or Windows 11 (x64) and the WebView2 Runtime, which most PCs already have.</p>
-    </section>
-
-    <!-- ===== FAQ ===== -->
-    <section class="section" id="faq">
-      <div class="section__head reveal"><h2 data-i18n="t77">Good to know</h2></div>
-      <div class="faq">
-        <details class="reveal"><summary data-i18n="t78">Is it really free?</summary><p data-i18n="t79">Yes. Mizu is open source under the Mozilla Public License 2.0. No paid tier, no account.</p></details>
-        <details class="reveal"><summary data-i18n="t80">Isn't it just Edge in a costume?</summary><p data-i18n="t81">Pages are rendered by Microsoft's WebView2, the same Chromium engine Edge uses, so sites just work. Everything around the page is Mizu's own Rust code: tabs, address bar, Shield, passwords, settings. None of Microsoft's services are wired in.</p></details>
-        <details class="reveal"><summary data-i18n="t82">Do my Chrome extensions work?</summary><p data-i18n="t83">Manifest V3 extensions from the Chrome Web Store do. They don't get toolbar buttons yet, so their pages open in a tab. Firefox add-ons aren't supported.</p></details>
-        <details class="reveal"><summary data-i18n="t84">Mac or Linux?</summary><p data-i18n="t85">Windows only for now. Android is planned for 0.4.4, then Linux, macOS and iOS for 0.7.</p></details>
-        <details class="reveal"><summary data-i18n="t86">Anything that doesn't work yet?</summary><p data-i18n="t87">Screen reader support is limited until 0.6. Restored tabs keep their address but not their back/forward history.</p></details>
-        <details class="reveal"><summary data-i18n="t88">How do I uninstall it?</summary><p data-i18n="t89">Windows Settings → Apps → Installed apps → Mizu. Your browsing data stays unless you tick the box to remove it.</p></details>
-        <details class="reveal"><summary data-i18n="t90">I found a bug.</summary><p data-i18n="t91"><a class="link" href="https://github.com/senzukisu/mizu/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>. For security problems, please report privately, see the security doc.</p></details>
+      <div class="explore">
+        <a class="explore__card reveal" href="features.html">
+          <span class="explore__ico"><svg viewBox="0 0 24 24"><use href="#i-sliders"/></svg></span>
+          <h3 data-i18n="ex_f_t">Everything it can do</h3>
+          <p data-i18n="ex_f_d">Real screenshots and the full list, from tabs to the engine.</p>
+          <span class="explore__go"><span data-i18n="ex_go">Open</span> <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="explore__card reveal" href="privacy.html">
+          <span class="explore__ico"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg></span>
+          <h3 data-i18n="ex_p_t">What it sends home</h3>
+          <p data-i18n="ex_p_d">Short answer: nothing. The long answer is inside.</p>
+          <span class="explore__go"><span data-i18n="ex_go">Open</span> <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="explore__card reveal" href="download.html">
+          <span class="explore__ico"><svg viewBox="0 0 24 24"><use href="#i-download"/></svg></span>
+          <h3 data-i18n="ex_d_t">Download and what's new</h3>
+          <p data-i18n="ex_d_d">The installer, the portable version, release notes and the roadmap.</p>
+          <span class="explore__go"><span data-i18n="ex_go">Open</span> <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="explore__card reveal" href="faq.html">
+          <span class="explore__ico"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg></span>
+          <h3 data-i18n="ex_q_t">Questions</h3>
+          <p data-i18n="ex_q_d">Is it free, is it just Edge, and will my extensions work.</p>
+          <span class="explore__go"><span data-i18n="ex_go">Open</span> <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
       </div>
     </section>
 
-    <!-- ===== FINAL CTA ===== -->
     <section class="final reveal">
       <h2 data-i18n="t92">Give it a try</h2>
       <p data-i18n="t93">It's free, it's small, and uninstalling takes ten seconds.</p>
@@ -201,6 +136,13 @@
   </main>
 
   <footer class="foot">
+    <nav class="foot__pages" aria-label="Pages" data-i18n-attr="aria-label:a_pages">
+      <a href="./" data-page-link="home" data-i18n="f_home">Home</a>
+      <a href="features.html" data-page-link="features" data-i18n="f_feat">Features</a>
+      <a href="privacy.html" data-page-link="privacy" data-i18n="f_priv">Privacy</a>
+      <a href="download.html" data-page-link="download" data-i18n="f_dl">Download</a>
+      <a href="faq.html" data-page-link="faq" data-i18n="f_faq">FAQ</a>
+    </nav>
     <div class="foot__row">
       <div class="foot__brand"><img src="assets/mizu-192.png" alt="" width="24" height="24"> Mizu <span class="muted" data-i18n="t95">by Kagi Studio</span></div>
       <nav class="foot__links" aria-label="Footer">
@@ -234,6 +176,8 @@
       <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
       <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0-6 6m6-6 6 6"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.1"/></g></symbol>
     </defs>
   </svg>
 

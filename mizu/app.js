@@ -47,12 +47,13 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closeLightbox(); } });
   $("#toTop").addEventListener("click", () => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
 
-  if ("IntersectionObserver" in window) {
-    const navIo = new IntersectionObserver((en) => en.forEach((e) => {
-      if (e.isIntersecting) $$(".nav__links a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
-    }), { rootMargin: "-45% 0px -50% 0px" });
-    $$("main section[id]").forEach((s) => navIo.observe(s));
-  }
+  // the site has several pages now: mark the one we're on (the nav pill slides between pages)
+  const page = document.body.dataset.page || "home";
+  $$("[data-page-link]").forEach((a) => {
+    const on = a.dataset.pageLink === page && !(page === "download" && a.closest(".nav__links") && !a.getAttribute("href").includes("#"));
+    a.classList.toggle("is-current", on);
+    if (on) a.setAttribute("aria-current", "page");
+  });
 
   /* ---------- reveal ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((en) => en.forEach((e) => {
@@ -116,7 +117,7 @@
     };
     frame();
   }
-  if (!reduced) water();
+  if (!reduced && $("#water")) water();
 
   /* ---------- click ripples ---------- */
   if (!reduced) {
@@ -131,7 +132,7 @@
     });
   }
   // the drop does a little splash
-  $("#drop img").addEventListener("click", () => {
+  $("#drop img")?.addEventListener("click", () => {
     const d = $("#drop");
     d.animate([{ transform: "scale(1)" }, { transform: "scale(.86, 1.12)" }, { transform: "scale(1.08, .92)" }, { transform: "scale(1)" }], { duration: 600, easing: "ease-out" });
   });
@@ -162,7 +163,7 @@
   tabs.forEach((b, i) => b.addEventListener("click", () => show(i, true)));
   // preload the other shots
   tabs.forEach((b) => { const im = new Image(); im.src = `assets/${b.dataset.shot}-${innerWidth > 900 ? 1600 : 800}.webp`; });
-  if (!reduced) {
+  if (!reduced && $("#frame")) {
     let tourVisible = false;
     new IntersectionObserver((e) => { tourVisible = e[0].isIntersecting; start = performance.now(); }).observe($("#frame"));
     timer = setInterval(() => {
@@ -174,7 +175,7 @@
   }
   // tilt
   const frame = $("#frame");
-  if (!reduced && matchMedia("(hover: hover)").matches) {
+  if (frame && !reduced && matchMedia("(hover: hover)").matches) {
     frame.addEventListener("mousemove", (e) => {
       const r = frame.getBoundingClientRect();
       frame.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 4}deg`);
@@ -185,11 +186,11 @@
   // lightbox
   const lb = $("#lightbox");
   function closeLightbox() { lb.hidden = true; }
-  frame.addEventListener("click", () => { $("#lightboxImg").src = shot.src.replace("-800", "-1600"); $("#lightboxImg").alt = shot.alt; lb.hidden = false; $("#lightboxClose").focus(); });
+  frame?.addEventListener("click", () => { $("#lightboxImg").src = shot.src.replace("-800", "-1600"); $("#lightboxImg").alt = shot.alt; lb.hidden = false; $("#lightboxClose").focus(); });
   lb.addEventListener("click", (e) => { if (e.target !== $("#lightboxImg")) closeLightbox(); });
 
   /* ---------- cards: light follows the cursor ---------- */
-  $$(".card").forEach((c) => c.addEventListener("mousemove", (e) => {
+  $$(".card, .explore__card").forEach((c) => c.addEventListener("mousemove", (e) => {
     const r = c.getBoundingClientRect();
     c.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
     c.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
@@ -199,13 +200,14 @@
   let blocked = 0;
   const blockedEl = $("#blocked");
   const tick = () => {
+    if (!blockedEl) return;
     blocked += 1 + Math.floor(Math.random() * 3);
     blockedEl.textContent = blocked.toLocaleString(ruOn() ? "ru-RU" : "en-US");
     setTimeout(tick, 900 + Math.random() * 1600);
   };
   if ("IntersectionObserver" in window) {
     const sIo = new IntersectionObserver((e) => { if (e[0].isIntersecting) { sIo.disconnect(); blocked = Math.floor(performance.now() / 1500); tick(); } });
-    sIo.observe($(".shield"));
+    if ($(".shield")) sIo.observe($(".shield"));
   } else tick();
 
   /* ---------- latest release ---------- */
@@ -232,14 +234,14 @@
   function applyDownloads(r) {
     lastRel = r;
     const base = `https://github.com/${REPO}/releases/download/${r.tag}/`;
-    if (r.setup) $("#dlMain").href = base + r.setup;
-    if (r.setup) $("#dlFinal").href = base + r.setup;
-    if (r.zip) $("#dlPortable").href = base + r.zip;
-    $("#setupName").textContent = r.setup || "MizuSetup.exe";
-    $("#dlMeta").textContent = `${r.tag}${r.setupSize ? ` · ${mb(r.setupSize)}` : ""} · ${T("Windows 10 & 11 · free · open source", "Windows 10 и 11 · бесплатно · открытый код")}`;
+    if (r.setup) ["#dlMain", "#dlFinal"].forEach((id) => { if ($(id)) $(id).href = base + r.setup; });
+    if (r.zip && $("#dlPortable")) $("#dlPortable").href = base + r.zip;
+    if ($("#setupName")) $("#setupName").textContent = r.setup || "MizuSetup.exe";
+    if ($("#dlMeta")) $("#dlMeta").textContent = `${r.tag}${r.setupSize ? ` · ${mb(r.setupSize)}` : ""} · ${T("Windows 10 & 11 · free · open source", "Windows 10 и 11 · бесплатно · открытый код")}`;
   }
 
   function renderRelease(r, body) {
+    if (!$("#release")) return;
     const date = new Date(r.date).toLocaleDateString(ruOn() ? "ru-RU" : "en-US", { year: "numeric", month: "long", day: "numeric" });
     $("#relHead").textContent = relOk
       ? T("Latest release notes, straight from GitHub.", "Свежие заметки к релизу прямо с GitHub. Они на английском.")
@@ -284,7 +286,7 @@
   // secrets: a tiny panel in the footer, hints get clearer each time you ask
   const tx = (pair) => T(pair[0], pair[1]);
   const EGGS = [
-    { id: "rain", icon: "🌧️", name: ["rain", "дождь"], hints: [["mizu means water. so where's the water here?", "«мидзу» значит «вода». так где тут вода?"], ["the drop at the top likes attention", "капля наверху любит внимание"], ["click the drop 5 times quickly", "кликните по капле 5 раз подряд"]] },
+    { id: "rain", icon: "🌧️", name: ["rain", "дождь"], hints: [["mizu means water. so where's the water here?", "«мидзу» значит «вода». так где тут вода?"], ["the drop on the home page likes attention", "капля на главной странице любит внимание"], ["click the drop 5 times quickly", "кликните по капле 5 раз подряд"]] },
     { id: "koi", icon: "🐟", name: ["a koi", "карп кои"], hints: [["something lives in this water", "в этой воде кто-то живёт"], ["type the browser's name anywhere on the page", "наберите название браузера латиницей где угодно на странице"], ["type mizu", "наберите mizu"]] },
     { id: "ads", icon: "🛡️", name: ["ad attack", "атака рекламы"], hints: [["Mizu is really good at blocking one thing. let's see it fight", "Mizu очень хорошо блокирует одну вещь. посмотрим, как он с ней дерётся"], ["type what it blocks. three letters", "наберите то, что он блокирует. три латинские буквы"], ["type ads", "наберите ads"]] },
   ];
@@ -337,8 +339,7 @@
   document.addEventListener("mizu:lang", () => {
     setTheme(document.documentElement.dataset.theme);
     if (lastRel) { applyDownloads(lastRel); renderRelease(lastRel, lastRel.body || ""); }
-    cap.textContent = tabs[cur].dataset.cap;
-    shot.alt = `Mizu: ${tabs[cur].textContent}`;
+    if (tabs.length) { cap.textContent = tabs[cur].dataset.cap; shot.alt = `Mizu: ${tabs[cur].textContent}`; }
     renderEggs();
   });
   if (hintEl) hintEl.addEventListener("click", () => { eggBox.hidden = !eggBox.hidden; renderEggs(); if (!eggBox.hidden) eggBox.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
@@ -346,7 +347,7 @@
 
   // 1) click the drop five times: it starts to rain, softly, until the page is reloaded
   let clicks = 0, clickTimer = null, raining = false, rainStop = null;
-  $("#drop img").addEventListener("click", () => {
+  $("#drop img")?.addEventListener("click", () => {
     clicks++;
     clearTimeout(clickTimer);
     clickTimer = setTimeout(() => { clicks = 0; }, 1200);
