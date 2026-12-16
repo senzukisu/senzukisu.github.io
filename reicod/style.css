@@ -1268,3 +1268,25 @@ html[lang="en"] .lang [data-l="en"], html[lang="ru"] .lang [data-l="ru"] { backg
 .lang::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 4px); border-radius: 7px; background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--line-2); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
 html[lang="ru"] .lang::before { transform: translateX(calc(100% + 2px)); }
+
+/* ---------- the small closing strip on inner pages ---------- */
+.cmini { display: flex; align-items: center; gap: 18px; max-width: 1060px; margin: 30px auto 80px; padding: 18px 22px; border-radius: 18px;
+  border: 1px solid var(--line); background: radial-gradient(500px circle at 0 50%, color-mix(in srgb, var(--pc, var(--blue)) 9%, transparent), transparent 60%), var(--surface); }
+.cmini__icon { flex: none; border-radius: 11px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35)); transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.cmini:hover .cmini__icon { transform: rotate(-10deg) scale(1.06); }
+.cmini__txt { flex: 1; margin: 0; font-weight: 600; font-size: 1rem; }
+.cmini__btns { display: flex; gap: 8px; flex: none; }
+@media (max-width: 1100px) { .cmini { margin-left: 24px; margin-right: 24px; } }
+@media (max-width: 640px) {
+  .cmini { flex-wrap: wrap; margin: 20px 16px 60px; }
+  .cmini__txt { flex: 1 1 calc(100% - 70px); }
+  .cmini__btns { width: 100%; }
+  .cmini__btns .btn { flex: 1; }
+}
+/* language switch, softer: a short cross-fade, no blur, nothing moves */
+html.lang-anim::view-transition-old(root), html.lang-anim::view-transition-new(root),
+html.lang-anim::view-transition-old(nav), html.lang-anim::view-transition-new(nav) { animation-duration: .28s; animation-timing-function: ease; animation-delay: 0s; mix-blend-mode: plus-lighter; }
+html.lang-anim::view-transition-old(root), html.lang-anim::view-transition-old(nav) { animation-name: langFadeOut; animation-direction: normal; }
+html.lang-anim::view-transition-new(root), html.lang-anim::view-transition-new(nav) { animation-name: langFadeIn; }
+@keyframes langFadeOut { to { opacity: 0; } }
+@keyframes langFadeIn { from { opacity: 0; } }
