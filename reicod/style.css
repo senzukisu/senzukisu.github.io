@@ -1041,3 +1041,6 @@ html[data-theme="light"] .tclip__shots img { box-shadow: 0 12px 26px rgba(30, 45
 .xcard__top { flex-wrap: wrap; }
 .xcard__top em { font-size: .68rem; padding: 3px 8px; }
 @media (min-width: 961px) and (max-width: 1200px) { .xcard__top em { flex-basis: 100%; width: fit-content; flex-grow: 0; } }
+
+/* windows and mocks always read left to right, even inside a centered block */
+.win, .win *, .mock-notes, .mock-dbg, .mock-git, .mock-ex, .mock-set, .md, .tree, pre, code { text-align: left; }
