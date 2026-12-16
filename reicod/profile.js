@@ -34,10 +34,29 @@
   const T = (en, ru) => window.rcLang.t(en, ru);
   const ru = () => document.documentElement.lang === "ru";
   const auth = window.rcAuth;
+  // ?u=login opens anyone's profile, read from public GitHub data only. Your own login means your own page.
+  const asked = (new URLSearchParams(location.search).get("u") || "").trim();
+  const wanted = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(asked) ? asked : "";
+  const isPublic = () => !!wanted && (!auth.profile || auth.profile.login.toLowerCase() !== wanted.toLowerCase());
+  let pub = null;
+  const shareUrl = (login) => `${location.origin}${location.pathname}?u=${encodeURIComponent(login)}`;
 
 
   $("#gateBtn").addEventListener("click", () => auth.signIn());
   $("#pOut").addEventListener("click", () => auth.signOut());
+  $("#pShare").addEventListener("click", async () => {
+    const p = isPublic() ? pub : auth.profile;
+    if (!p) return;
+    const url = shareUrl(p.login), title = `${p.name || p.login} · ReiCod`;
+    // phones get the system share sheet; computers get the link copied
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); } catch { return; }
+    const btn = $("#pShare"), label = btn.querySelector("span");
+    btn.classList.add("is-copied"); label.textContent = T("Link copied", "Ссылка скопирована");
+    setTimeout(() => { btn.classList.remove("is-copied"); label.textContent = T("Share", "Поделиться"); }, 1600);
+  });
 
   const num = (n) => Number(n || 0).toLocaleString(ru() ? "ru-RU" : "en-US");
   const date = (iso, opts) => new Date(iso).toLocaleDateString(ru() ? "ru-RU" : "en-US", opts);
@@ -52,9 +71,20 @@
   }
 
   function render(p) {
-    $("#gate").hidden = !!p;
+    const open = isPublic();
+    if (open) p = pub;
+    document.body.classList.toggle("is-public", open);
+    $("#gate").hidden = !!p || (open && !pub);
     $("#me").hidden = !p;
     document.body.classList.toggle("is-in", !!p);
+    $("#pOut").hidden = open;
+    $("#pubBar").hidden = !open;
+    if (open && p) {
+      $("#pubText").innerHTML = T(`You're looking at <b>@${escH(p.login)}</b>'s ReiCod profile.`, `Это профиль ReiCod пользователя <b>@${escH(p.login)}</b>.`);
+      $("#pubCta").textContent = auth.profile ? T("Back to my profile", "К моему профилю") : T("Make your own", "Сделать свой");
+      $("#pubCta").onclick = auth.profile ? null : (e) => { e.preventDefault(); auth.signIn(); };
+      document.title = `${p.name || p.login} · ReiCod`;
+    }
     if (!p) return;
     $("#pAvatar").src = auth.sized(p.avatar, 264);
     $("#pName").textContent = p.name || p.login;
@@ -74,6 +104,10 @@
     ];
     $("#pStats").innerHTML = stats.map(([v, l], i) => `<div class="stat" style="--i:${i}"><b>${v}</b><span>${l}</span></div>`).join("");
     countUp("#pStats b");
+    if (open) {
+      $("#pFine").textContent = T("Everything here comes from public GitHub data and is read right in your browser.", "Всё здесь — публичные данные GitHub, они читаются прямо в вашем браузере.");
+      return;
+    }
     $("#pFine").textContent = T(
       `Signed in until ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod reads only your public GitHub profile and keeps nothing on a server.`,
       `Вход действует до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читает только ваш публичный профиль GitHub и ничего не хранит на сервере.`,
@@ -237,8 +271,27 @@
     const m = e.target.closest("[data-copy]"); if (m) copy($(m.dataset.copy).textContent, m);
   });
 
-  auth.onChange((p) => { if (p) insights(p); });
-  auth.onChange(render);
-  document.addEventListener("rc:lang", () => { render(auth.profile); if (auth.profile) drawInsights(auth.profile); });
+  async function loadPublic() {
+    $("#gate").hidden = true;
+    try {
+      const u = await gh(`https://api.github.com/users/${encodeURIComponent(wanted)}`);
+      pub = { login: u.login, name: u.name, avatar: u.avatar_url, url: u.html_url, bio: u.bio, location: u.location, blog: u.blog, company: u.company,
+        repos: u.public_repos, followers: u.followers, following: u.following, since: u.created_at };
+      render(pub); insights(pub);
+    } catch (e) {
+      pub = null;
+      $("#me").hidden = true;
+      const g = $("#gate"); g.hidden = false;
+      g.querySelector("h1").textContent = e.message === "404" ? T(`No GitHub user called @${wanted}`, `На GitHub нет пользователя @${wanted}`) : T("Couldn't open this profile", "Не получилось открыть этот профиль");
+      g.querySelector("p").textContent = e.message === "limit" ? T("GitHub asked us to slow down. Try again in a bit.", "GitHub попросил притормозить. Попробуйте чуть позже.") : T("Check the link, or sign in to see your own profile.", "Проверьте ссылку или войдите, чтобы увидеть свой профиль.");
+    }
+  }
+  auth.onChange((p) => { if (!isPublic() && p) insights(p); });
+  auth.onChange(() => { if (!isPublic()) render(auth.profile); else if (pub) render(pub); });
+  if (wanted) loadPublic();
+  document.addEventListener("rc:lang", () => {
+    const p = isPublic() ? pub : auth.profile;
+    render(p); if (p) drawInsights(p);
+  });
   auth.check(); // make sure the session is still good
 })();

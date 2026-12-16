@@ -1290,3 +1290,13 @@ html.lang-anim::view-transition-old(root), html.lang-anim::view-transition-old(n
 html.lang-anim::view-transition-new(root), html.lang-anim::view-transition-new(nav) { animation-name: langFadeIn; }
 @keyframes langFadeOut { to { opacity: 0; } }
 @keyframes langFadeIn { from { opacity: 0; } }
+
+/* ---------- someone else's profile ---------- */
+.pub-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 16px; padding: 12px 16px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); background: color-mix(in srgb, var(--blue) 7%, var(--surface)); font-size: .92rem; color: var(--muted); }
+.pub-bar b { color: var(--text); font-family: var(--mono); font-weight: 600; }
+.is-public .me__h, .is-public .soon { display: none; }
+#pShare.is-copied { filter: saturate(.6) brightness(1.05); }
+
+/* the hidden attribute always wins over a button display */
+[hidden] { display: none !important; }

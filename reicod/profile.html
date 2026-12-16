@@ -72,6 +72,10 @@
 
       <!-- signed in -->
       <section class="me" id="me" hidden>
+        <div class="pub-bar" id="pubBar" hidden>
+          <span id="pubText"></span>
+          <a class="btn btn--ghost btn--sm" id="pubCta" href="profile.html"></a>
+        </div>
         <div class="me__card">
           <div class="me__avatar"><img id="pAvatar" alt="" width="132" height="132"></div>
           <div class="me__who">
@@ -81,6 +85,7 @@
             <p class="me__facts" id="pFacts"></p>
           </div>
           <div class="me__actions">
+            <button class="btn btn--primary btn--sm" type="button" id="pShare"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></g></svg><span data-i18n="p_share">Share</span></button>
             <a class="btn btn--ghost btn--sm" id="pGh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="p_gh">GitHub profile</span></a>
             <button class="btn btn--ghost btn--sm" type="button" id="pOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span data-i18n="p_out">Sign out</span></button>
           </div>
