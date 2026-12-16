@@ -2,7 +2,8 @@
   "use strict";
 
   const REPO = "senzukisu/reicod";
-  const FALLBACK = { tag: "v0.2.2", name: "ReiCod 0.2.2 «Launchpad»", setup: "ReiCod-Setup-0.2.2.exe", setupSize: 87774720, zip: "ReiCod-0.2.2-portable.zip", zipSize: 13289985 };
+  const FALLBACK = { tag: "v0.3.1", name: "ReiCod 0.3.1", setup: "ReiCod-Setup-0.3.1.exe", setupSize: 90053632, zip: "ReiCod-0.3.1-portable.zip", zipSize: 14040858 };
+  const CODENAMES = { "0.2": "Launchpad", "0.3": "Marginalia" };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27,11 +28,9 @@
   const setMenu = (open) => { nav.classList.toggle("is-open", open); burger.setAttribute("aria-expanded", String(open)); };
   burger.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
   $$(".nav__links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  let closeClip = () => {};
   addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closeClip(); } });
-  const spy = new IntersectionObserver((en) => en.forEach((e) => {
-    if (e.isIntersecting) $$(".nav__links a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  $$("main section[id]").forEach((s) => spy.observe(s));
+  nav.classList.toggle("is-solid", scrollY > 20);
 
   /* ---------- reveal ---------- */
   const io = new IntersectionObserver((en) => en.forEach((e) => {
@@ -72,7 +71,7 @@
     };
     frame();
   }
-  if (!reduced) gridFx();
+  if (!reduced && $("#gridFx")) gridFx();
 
   /* ---------- hero: the editor types by itself ---------- */
   const CODE = [
@@ -89,6 +88,7 @@
     [["", "    }"]],
     [["", "}"]],
   ];
+  if ($("#code")) {
   const code = $("#code"), note = $("#note"), pos = $("#cursorPos");
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   function render(n, hl) {
@@ -133,9 +133,10 @@
   }
   render(0, false);
   typeLoop();
+  }
 
   /* ---------- hero window leans towards the cursor, smoothly ---------- */
-  if (!reduced && matchMedia("(hover: hover) and (min-width: 1081px)").matches) {
+  if ($("#heroWin") && !reduced && matchMedia("(hover: hover) and (min-width: 1081px)").matches) {
     const win = $("#heroWin"), hero = $(".hero");
     hero.addEventListener("pointermove", (e) => {
       const r = win.getBoundingClientRect();
@@ -150,10 +151,10 @@
   /* ---------- languages marquee ---------- */
   const LANGS = [["Rust", "#d19a66"], ["Python", "#74ade8"], ["TypeScript", "#74ade8"], ["JavaScript", "#e5c07b"], ["Go", "#6eb4bf"], ["C", "#8b95a3"], ["C++", "#b477cf"], ["C#", "#a1c181"], ["Java", "#d19a66"], ["Kotlin", "#b477cf"], ["SQL", "#e5c07b"], ["Lua", "#74ade8"], ["Bash", "#a1c181"], ["PowerShell", "#74ade8"], ["JSON", "#e5c07b"], ["TOML", "#d19a66"], ["YAML", "#e06c75"], ["Markdown", "#e6e9ee"], ["HTML", "#e06c75"], ["CSS", "#b477cf"], ["Ruby", "#e06c75"], ["PHP", "#b477cf"], ["Swift", "#d19a66"], ["Zig", "#e5c07b"], ["Haskell", "#b477cf"], ["Elixir", "#b477cf"], ["Scala", "#e06c75"], ["Dart", "#6eb4bf"], ["Nix", "#74ade8"]];
   const chips = LANGS.map(([n, c]) => `<span style="--c:${c}">${n}</span>`).join("");
-  $("#marquee").innerHTML = chips + chips;
+  if ($("#marquee")) $("#marquee").innerHTML = chips + chips;
 
   /* ---------- feature cards: light follows the cursor ---------- */
-  $$(".feat").forEach((c) => c.addEventListener("pointermove", (e) => {
+  $$(".feat, .bx, .xcard").forEach((c) => c.addEventListener("pointermove", (e) => {
     const r = c.getBoundingClientRect();
     c.style.setProperty("--mx", `${e.clientX - r.left}px`);
     c.style.setProperty("--my", `${e.clientY - r.top}px`);
@@ -169,7 +170,9 @@
     update: ["Updates. A new release shows up in the title bar and downloads with a progress bar.", "Обновления. Новый релиз появляется в заголовке и скачивается с полоской прогресса."],
   };
   const tabs = $$("#tourTabs button"), img = $("#tourImg"), cap = $("#tourCap"), bar = $("#tourBar");
-  let cur = 0, start = performance.now(), auto = !reduced, tourVisible = false;
+  let cur = 0;
+  if (tabs.length) {
+  let start = performance.now(), auto = !reduced, tourVisible = false;
   const DUR = 5000;
   function show(i, user) {
     cur = (i + tabs.length) % tabs.length;
@@ -192,15 +195,20 @@
     if (p >= 1) show(cur + 1);
   }, 50);
 
+  }
+
   // clip
   const box = $("#clipBox"), clip = $("#clip");
-  function closeClip() { if (box.hidden) return; box.hidden = true; clip.pause(); }
+  if (box) {
+  closeClip = () => { if (box.hidden) return; box.hidden = true; clip.pause(); };
   $("#playClip").addEventListener("click", () => { box.hidden = false; clip.currentTime = 0; clip.play().catch(() => {}); $("#clipClose").focus(); });
   $("#clipClose").addEventListener("click", closeClip);
   box.addEventListener("click", (e) => { if (e.target === box) closeClip(); });
+  }
 
   /* ---------- note → code wire ---------- */
   const demo = $("#linkDemo");
+  if (demo) {
   function wire() {
     const r = demo.getBoundingClientRect(), a = $("#ldRef").getBoundingClientRect(), b = $("#ldTarget").getBoundingClientRect();
     const x1 = ((a.left + a.width / 2 - r.left) / r.width) * 100, y1 = ((a.bottom - r.top) / r.height) * 100;
@@ -209,10 +217,11 @@
   }
   new IntersectionObserver((e) => { if (e[0].isIntersecting) { wire(); setTimeout(() => demo.classList.add("is-live"), 700); } }, { threshold: 0.5 }).observe(demo);
   addEventListener("resize", wire);
+  }
 
   /* ---------- roadmap progress line ---------- */
   const road = $("#road");
-  new IntersectionObserver((e) => {
+  if (road) new IntersectionObserver((e) => {
     if (!e[0].isIntersecting) return;
     const items = $$(".road__item", road), done = items.filter((i) => i.classList.contains("is-done"));
     const last = done[done.length - 1];
@@ -220,7 +229,7 @@
   }, { threshold: 0.3 }).observe(road);
 
   /* ---------- the icon at the bottom spins when poked ---------- */
-  $("#finalIcon").addEventListener("click", (e) => {
+  $("#finalIcon")?.addEventListener("click", (e) => {
     e.currentTarget.animate([{ transform: "rotate(0) scale(1)" }, { transform: "rotate(360deg) scale(1.12)" }, { transform: "rotate(360deg) scale(1)" }], { duration: 900, easing: "cubic-bezier(.16,1,.3,1)" });
   });
 
@@ -228,13 +237,19 @@
   let rel = FALLBACK;
   function applyRelease() {
     const base = `https://github.com/${REPO}/releases/download/${rel.tag}/`;
-    ["#dlSetup", "#dlSetup2", "#dlFinal"].forEach((id) => { $(id).href = base + rel.setup; });
-    $("#dlZip").href = base + rel.zip;
-    $("#setupName").textContent = `${rel.setup} · ${mb(rel.setupSize)}`;
-    $("#zipName").textContent = `${rel.zip} · ${mb(rel.zipSize)}`;
-    $("#dlMeta").textContent = `${rel.tag} · ${T("Windows 10 & 11 · free · MIT", "Windows 10 и 11 · бесплатно · MIT")}`;
-    const nm = (rel.name || rel.tag).replace(/^ReiCod\s*/i, "");
-    $("#relPillText").textContent = T(`${nm} is out`, `Вышла ${nm}`);
+    const set = (sel, f) => { const el = $(sel); if (el) f(el); };
+    ["#dlSetup", "#dlSetup2", "#dlFinal"].forEach((id) => set(id, (el) => { el.href = base + rel.setup; }));
+    set("#dlZip", (el) => { el.href = base + rel.zip; });
+    set("#setupName", (el) => { el.textContent = `${rel.setup} · ${mb(rel.setupSize)}`; });
+    set("#zipName", (el) => { el.textContent = `${rel.zip} · ${mb(rel.zipSize)}`; });
+    set("#dlMeta", (el) => { el.textContent = `${rel.tag} · ${T("Windows 10 & 11 · free · MIT", "Windows 10 и 11 · бесплатно · MIT")}`; });
+    // "ReiCod 0.3.1" has no codename: borrow the one of 0.3, so the pill says v0.3.1 «Marginalia»
+    let nm = (rel.name || rel.tag).replace(/^ReiCod\s*/i, "");
+    if (!/«/.test(nm)) {
+      const v = rel.tag.replace(/^v/, ""), cn = CODENAMES[v.split(".").slice(0, 2).join(".")];
+      nm = `v${v}${cn ? ` «${cn}»` : ""}`;
+    }
+    set("#relPillText", (el) => { el.textContent = T(`${nm} is out`, `Вышла ${nm}`); });
   }
   applyRelease();
   const cached = (() => { try { const c = JSON.parse(sessionStorage.getItem("reicod-rel")); return c && Date.now() - c.at < 3600e3 ? c.rel : null; } catch { return null; } })();
@@ -248,5 +263,62 @@
     applyRelease();
   }).catch(() => {});
 
-  document.addEventListener("rc:lang", () => { applyRelease(); cap.textContent = T(...CAPS[tabs[cur].dataset.shot]); });
+  document.addEventListener("rc:lang", () => { applyRelease(); if (tabs.length) cap.textContent = T(...CAPS[tabs[cur].dataset.shot]); });
+
+  /* ---------- 0.3 demos: they only run while on screen ---------- */
+  const onScreen = (el) => { let on = false; new IntersectionObserver((e) => { on = e[0].isIntersecting; }).observe(el); return () => on && !document.hidden; };
+  const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // notes: typing "[[" brings up suggestions, the link completes, the side panel picks it up
+  function notesDemo(typing, pop, fresh) {
+    if (!typing) return;
+    const live = onScreen(typing.closest(".mock-notes"));
+    const word = "Device flow";
+    const finish = () => { typing.innerHTML = `<span class="wl">[[${word}]]</span>`; pop.classList.remove("is-open"); fresh.classList.add("is-in"); };
+    if (reduced) { finish(); return; }
+    (async () => {
+      for (;;) {
+        typing.textContent = ""; fresh.classList.remove("is-in"); pop.classList.remove("is-open");
+        while (!live()) await nap(400);
+        await nap(900);
+        for (const ch of "[[De") { typing.textContent += ch; if (typing.textContent === "[[") {
+          // the popup opens right under what's being typed
+          const d = pop.parentElement.getBoundingClientRect(), t = typing.getBoundingClientRect();
+          pop.style.left = `${Math.max(8, Math.min(t.left - d.left, d.width - pop.offsetWidth - 8))}px`;
+          pop.style.top = `${t.bottom - d.top + 6}px`;
+          pop.classList.add("is-open");
+        } await nap(190); }
+        await nap(1000);
+        finish();
+        await nap(4200);
+      }
+    })();
+  }
+  notesDemo($("#mnTyping"), $("#mnPop"), $("#mnNew"));
+  notesDemo($("#mnTyping2"), $("#mnPop2"), $("#mnNew2"));
+
+  // debugger: the current line steps through the loop and the variables follow
+  const dbg = $("#mockDbg");
+  if (dbg) {
+    const live = onScreen(dbg), line = $("#dbgLine"), vs = $("#dbgS"), vx = $("#dbgX");
+    const STEPS = [[2, "0", "-"], [3, "0", "-"], [4, "0", "12"], [3, "12", "12"], [4, "12", "30"], [3, "42", "30"], [5, "42", "-"]];
+    let i = 0;
+    const show = () => { const [ln, sv, xv] = STEPS[i]; line.style.setProperty("--ln", ln - 1); vs.textContent = sv; vx.textContent = xv; };
+    show();
+    if (!reduced) setInterval(() => { if (!live()) return; i = (i + 1) % STEPS.length; show(); }, 1300);
+  }
+
+  // discord: each line flips between its template and what it turns into
+  $$(".dc-l").forEach((el, n) => {
+    el.textContent = el.dataset.val;
+    if (reduced) return;
+    const live = onScreen(el);
+    let val = true;
+    setTimeout(() => setInterval(() => {
+      if (!live()) return;
+      val = !val;
+      el.classList.add("is-swap");
+      setTimeout(() => { el.textContent = val ? el.dataset.val : el.dataset.tpl; el.classList.toggle("is-tpl", !val); el.classList.remove("is-swap"); }, 220);
+    }, 2600), n * 500);
+  });
 })();

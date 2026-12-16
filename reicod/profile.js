@@ -5,10 +5,6 @@
   const ru = () => document.documentElement.lang === "ru";
   const auth = window.rcAuth;
 
-  /* nav bits this page shares with the home page */
-  $("#langBtn").addEventListener("click", () => window.rcLang.set(ru() ? "en" : "ru"));
-  const nav = $("#nav"), burger = $("#burger");
-  burger.addEventListener("click", () => { const o = !nav.classList.contains("is-open"); nav.classList.toggle("is-open", o); burger.setAttribute("aria-expanded", String(o)); });
 
   $("#gateBtn").addEventListener("click", () => auth.signIn());
   $("#pOut").addEventListener("click", () => auth.signOut());
