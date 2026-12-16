@@ -134,6 +134,19 @@
   render(0, false);
   typeLoop();
 
+  /* ---------- hero window leans towards the cursor, smoothly ---------- */
+  if (!reduced && matchMedia("(hover: hover) and (min-width: 1081px)").matches) {
+    const win = $("#heroWin"), hero = $(".hero");
+    hero.addEventListener("pointermove", (e) => {
+      const r = win.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+      const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+      win.style.setProperty("--tx", x.toFixed(3));
+      win.style.setProperty("--ty", y.toFixed(3));
+    });
+    hero.addEventListener("pointerleave", () => { win.style.setProperty("--tx", "0"); win.style.setProperty("--ty", "0"); });
+  }
+
   /* ---------- languages marquee ---------- */
   const LANGS = [["Rust", "#d19a66"], ["Python", "#74ade8"], ["TypeScript", "#74ade8"], ["JavaScript", "#e5c07b"], ["Go", "#6eb4bf"], ["C", "#8b95a3"], ["C++", "#b477cf"], ["C#", "#a1c181"], ["Java", "#d19a66"], ["Kotlin", "#b477cf"], ["SQL", "#e5c07b"], ["Lua", "#74ade8"], ["Bash", "#a1c181"], ["PowerShell", "#74ade8"], ["JSON", "#e5c07b"], ["TOML", "#d19a66"], ["YAML", "#e06c75"], ["Markdown", "#e6e9ee"], ["HTML", "#e06c75"], ["CSS", "#b477cf"], ["Ruby", "#e06c75"], ["PHP", "#b477cf"], ["Swift", "#d19a66"], ["Zig", "#e5c07b"], ["Haskell", "#b477cf"], ["Elixir", "#b477cf"], ["Scala", "#e06c75"], ["Dart", "#6eb4bf"], ["Nix", "#74ade8"]];
   const chips = LANGS.map(([n, c]) => `<span style="--c:${c}">${n}</span>`).join("");
