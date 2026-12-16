@@ -1,0 +1,100 @@
+/* Sign in with GitHub, through the reicod-auth worker.
+   The worker sends people back with the session in the #fragment; it's kept in localStorage.
+   The session only holds the public GitHub profile, never a GitHub token. */
+(() => {
+  "use strict";
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = local ? "http://127.0.0.1:8787" : "https://reicod-auth.takamaryyui.workers.dev";
+  const KEY = "reicod-session";
+  const T = (en, ru) => (window.rcLang ? window.rcLang.t(en, ru) : en);
+  const sized = (u, px) => `${u}${String(u).includes("?") ? "&" : "?"}s=${px}`;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const store = {
+    get() { try { return localStorage.getItem(KEY); } catch { return null; } },
+    set(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* private mode */ } },
+  };
+  // the profile part of the session can be read without the worker (it's only signed, not secret)
+  function peek(tok) {
+    try {
+      const p = JSON.parse(decodeURIComponent(escape(atob(tok.split(".")[0].replace(/-/g, "+").replace(/_/g, "/")))));
+      return p.exp > Date.now() ? p : null;
+    } catch { return null; }
+  }
+
+  // back from GitHub?
+  let flash = null;
+  const h = location.hash;
+  if (h.startsWith("#rc=")) { store.set(h.slice(4)); flash = "in"; }
+  else if (h.startsWith("#rc_error=")) flash = "denied";
+  if (flash) history.replaceState(null, "", location.pathname + location.search);
+
+  let session = store.get();
+  let profile = session ? peek(session) : null;
+  if (session && !profile) { store.set(null); session = null; }
+
+  const listeners = new Set();
+  const emit = () => listeners.forEach((f) => f(profile));
+
+  const auth = {
+    get profile() { return profile; },
+    onChange(f) { listeners.add(f); f(profile); },
+    signIn(ret = location.href.split("#")[0]) { location.href = `${API}/login?return=${encodeURIComponent(ret)}`; },
+    signOut() { store.set(null); session = null; profile = null; emit(); },
+    // ask the worker to check the session (signature + expiry); signs out if it's no good
+    async check() {
+      if (!session) return null;
+      try {
+        const r = await fetch(`${API}/me`, { headers: { Authorization: `Bearer ${session}` } });
+        if (r.status === 401) { auth.signOut(); return null; }
+        if (r.ok) { const j = await r.json(); profile = { ...j.profile, exp: j.expires }; emit(); }
+      } catch { /* offline: keep what we have */ }
+      return profile;
+    },
+    flash,
+  };
+  auth.sized = sized;
+  window.rcAuth = auth;
+
+  /* ---------- the nav button ---------- */
+  const slot = document.getElementById("authSlot");
+  if (!slot) return;
+  function render() {
+    if (!profile) {
+      slot.innerHTML = `<button class="auth-btn" type="button" id="signIn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span>${T("Sign in", "Войти")}</span></button>`;
+      slot.querySelector("#signIn").addEventListener("click", () => auth.signIn());
+      return;
+    }
+    slot.innerHTML = `
+      <button class="avatar-btn" type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(T("Account", "Аккаунт"))}">
+        <img src="${esc(sized(profile.avatar, 64))}" alt="" width="30" height="30">
+      </button>
+      <div class="me-menu" id="meMenu" role="menu" hidden>
+        <div class="me-menu__head"><b>${esc(profile.name || profile.login)}</b><span>@${esc(profile.login)}</span></div>
+        <a role="menuitem" href="profile.html">${T("Your profile", "Ваш профиль")}</a>
+        <a role="menuitem" href="${esc(profile.url)}" target="_blank" rel="noopener">${T("Open on GitHub", "Открыть на GitHub")}</a>
+        <button role="menuitem" type="button" id="signOut">${T("Sign out", "Выйти")}</button>
+      </div>`;
+    const btn = slot.querySelector("#meBtn"), menu = slot.querySelector("#meMenu");
+    const set = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+    btn.addEventListener("click", (e) => { e.stopPropagation(); set(menu.hidden); });
+    document.addEventListener("click", (e) => { if (!slot.contains(e.target)) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    slot.querySelector("#signOut").addEventListener("click", () => auth.signOut());
+  }
+  listeners.add(render);
+  render();
+  document.addEventListener("rc:lang", render);
+
+  // a small "signed in" / "cancelled" toast
+  if (flash) {
+    const t = document.createElement("div");
+    t.className = "toast" + (flash === "denied" ? " toast--warn" : "");
+    t.textContent = flash === "in" && profile
+      ? T(`Signed in as @${profile.login}`, `Вы вошли как @${profile.login}`)
+      : T("Sign-in was cancelled", "Вход отменён");
+    document.body.appendChild(t);
+    setTimeout(() => t.classList.add("is-out"), 3200);
+    setTimeout(() => t.remove(), 3800);
+  }
+})();
