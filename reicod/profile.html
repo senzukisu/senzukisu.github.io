@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>(() => { let t; try { t = localStorage.getItem("reicod-theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Your profile · ReiCod</title>
   <meta name="description" content="Your ReiCod profile: sign in with GitHub.">
@@ -36,6 +37,10 @@
     </nav>
     <div class="nav__tools">
       <div class="auth-slot" id="authSlot"></div>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch theme" data-i18n-attr="aria-label:a_theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
       <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
       <a class="icon-btn nav__gh" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
@@ -82,6 +87,42 @@
         </div>
 
         <div class="stats" id="pStats"></div>
+
+        <section class="pi" id="pInsights" aria-live="polite">
+          <article class="pic pic--langs">
+            <h2 data-i18n="pi_lang_h">Your languages</h2>
+            <div class="langbar" id="piLangBar"><i class="sk"></i></div>
+            <ul class="langlist" id="piLangList"></ul>
+            <p class="pic__foot" id="piLangFoot"></p>
+          </article>
+          <article class="pic pic--act">
+            <h2 data-i18n="pi_act_h">Last 90 days</h2>
+            <div class="heat" id="piHeat"></div>
+            <div class="heat__meta" id="piStreak"></div>
+          </article>
+          <article class="pic pic--time">
+            <h2 data-i18n="pi_time_h">When you code</h2>
+            <p class="clock__who" id="piWho">…</p>
+            <div class="clock" id="piClock"></div>
+          </article>
+          <article class="pic pic--badges">
+            <h2 data-i18n="pi_badge_h">Badges</h2>
+            <div class="badges" id="piBadges"></div>
+          </article>
+          <article class="pic pic--repos">
+            <div class="pic__row"><h2 data-i18n="pi_repo_h">Your top repositories</h2><span class="pic__hint" data-i18n="pi_repo_hint">copy a clone command, open it in ReiCod</span></div>
+            <div class="repos" id="piRepos"></div>
+          </article>
+          <article class="pic pic--readme">
+            <div>
+              <h2 data-i18n="pi_rm_h">A badge for your README</h2>
+              <p data-i18n="pi_rm_p">Made something in ReiCod? Paste this into a README.</p>
+            </div>
+            <a class="rbadge" href="https://senzukisu.github.io/reicod/" target="_blank" rel="noopener" aria-label="Made with ReiCod"><span>made with</span><b><img src="assets/icon-256.png" alt="" width="14" height="14">ReiCod</b></a>
+            <div class="copyline"><code id="piMd">[![Made with ReiCod](https://img.shields.io/badge/made%20with-ReiCod-74ade8)](https://senzukisu.github.io/reicod/)</code><button class="btn btn--ghost btn--sm" type="button" data-copy="#piMd" data-i18n="pi_copy">Copy</button></div>
+          </article>
+          <p class="pi__err" id="piErr" hidden></p>
+        </section>
 
         <h2 class="me__h" data-i18n="p_soon_h">Coming to your profile</h2>
         <div class="soon">

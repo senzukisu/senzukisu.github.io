@@ -48,7 +48,149 @@
       `Вход действует до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читает только ваш публичный профиль GitHub и ничего не хранит на сервере.`,
     );
   }
+  /* ---------- insights from public GitHub data (read in this browser, cached for an hour) ---------- */
+  const escH = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const REICOD = new Set(["Rust", "Python", "TypeScript", "JavaScript", "Go", "C", "C++", "C#", "Java", "Kotlin", "SQL", "Lua", "Shell", "PowerShell", "JSON", "TOML", "YAML", "Markdown", "HTML", "CSS", "Ruby", "PHP", "Swift", "Zig", "Haskell", "Elixir", "Scala", "Dart", "Nix"]);
+  const LCOL = { Rust: "#dea584", Python: "#3572A5", TypeScript: "#3178c6", JavaScript: "#f1e05a", Go: "#00ADD8", C: "#555555", "C++": "#f34b7d", "C#": "#178600", Java: "#b07219", Kotlin: "#A97BFF", Lua: "#000080", Shell: "#89e051", PowerShell: "#012456", HTML: "#e34c26", CSS: "#563d7c", Ruby: "#701516", PHP: "#4F5D95", Swift: "#F05138", Zig: "#ec915c", Haskell: "#5e5086", Elixir: "#6e4a7e", Scala: "#c22d40", Dart: "#00B4AB", Nix: "#7e7eff", Vue: "#41b883", "Jupyter Notebook": "#DA5B0B", GDScript: "#355570", Svelte: "#ff3e00" };
+  const hue = (s) => `hsl(${[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)} 55% 55%)`;
+  const ago = (iso) => {
+    const d = Math.round((Date.now() - new Date(iso)) / 864e5);
+    if (d < 1) return T("today", "сегодня");
+    if (d < 31) return ru() ? `${d} ${plural(d, "день", "дня", "дней")} назад` : `${d} day${d === 1 ? "" : "s"} ago`;
+    const m = Math.round(d / 30);
+    if (m < 12) return ru() ? `${m} ${plural(m, "месяц", "месяца", "месяцев")} назад` : `${m} month${m === 1 ? "" : "s"} ago`;
+    const y = Math.round(d / 365); return ru() ? `${y} ${plural(y, "год", "года", "лет")} назад` : `${y} year${y === 1 ? "" : "s"} ago`;
+  };
+  let data = null, loadedFor = null;
+
+  async function gh(url) {
+    const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+    if (r.status === 403 || r.status === 429) throw new Error("limit");
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }
+  async function load(login) {
+    const key = `reicod-insights-${login}`;
+    try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3600e3) return c.d; } catch { /* ignore */ }
+    const repos = (await gh(`https://api.github.com/users/${login}/repos?per_page=100&sort=pushed`)).filter((r) => !r.fork);
+    let events = [];
+    for (let page = 1; page <= 3; page++) {
+      const ev = await gh(`https://api.github.com/users/${login}/events/public?per_page=100&page=${page}`).catch(() => []);
+      events = events.concat(ev);
+      if (ev.length < 100) break;
+    }
+    const d = {
+      repos: repos.map((r) => ({ name: r.name, full: r.full_name, desc: r.description || "", lang: r.language, stars: r.stargazers_count, pushed: r.pushed_at, url: r.html_url, clone: r.clone_url })),
+      events: events.map((e) => ({ type: e.type, at: e.created_at, n: e.type === "PushEvent" ? Math.max(1, e.payload?.size || e.payload?.commits?.length || 1) : 1 })),
+    };
+    try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), d })); } catch { /* full */ }
+    return d;
+  }
+
+  function drawInsights(p) {
+    if (!data) return;
+    const { repos, events } = data;
+
+    // languages: by number of your own repos
+    const counts = {};
+    repos.forEach((r) => { if (r.lang) counts[r.lang] = (counts[r.lang] || 0) + 1; });
+    const langs = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const total = langs.reduce((a, [, n]) => a + n, 0) || 1;
+    const top = langs.slice(0, 6), rest = langs.slice(6).reduce((a, [, n]) => a + n, 0);
+    const parts = rest ? [...top, [T("Other", "Другие"), rest]] : top;
+    $("#piLangBar").innerHTML = parts.length ? parts.map(([l, n], i) => `<i style="--w:${(n / total) * 100}%;--lc:${LCOL[l] || hue(l)};--d:${i * 80}ms" title="${escH(l)}"></i>`).join("") : `<i class="sk"></i>`;
+    $("#piLangList").innerHTML = parts.map(([l, n]) => `<li><span class="dot" style="--lc:${LCOL[l] || hue(l)}"></span>${escH(l)}<em>${Math.round((n / total) * 100)}%</em>${REICOD.has(l) ? `<span class="ok" title="${T("ReiCod highlights it", "ReiCod его подсвечивает")}">✓</span>` : ""}</li>`).join("") || `<li class="muted">${T("No public code yet", "Публичного кода пока нет")}</li>`;
+    const known = langs.filter(([l]) => REICOD.has(l)).length;
+    $("#piLangFoot").textContent = langs.length ? T(`ReiCod highlights ${known} of your ${langs.length} languages.`, `ReiCod подсвечивает ${known} из ${langs.length} ваших языков.`) : "";
+
+    // activity: 13 weeks, Monday first, ending this week
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const end = new Date(today); end.setDate(end.getDate() + (6 - ((end.getDay() + 6) % 7)));
+    const start = new Date(end); start.setDate(start.getDate() - 7 * 13 + 1);
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    // events carry UTC dates: count them under local days
+    const local = {};
+    events.forEach((e) => { const k = iso(new Date(e.at)); local[k] = (local[k] || 0) + e.n; });
+    const max = Math.max(1, ...Object.values(local));
+    let cells = "", active = 0, sum = 0;
+    for (let d = new Date(start), i = 0; d <= end; d.setDate(d.getDate() + 1), i++) {
+      const k = iso(d), n = local[k] || 0, future = d > today;
+      if (n && !future) { active++; sum += n; }
+      const lvl = future ? -1 : n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4));
+      cells += `<i class="l${lvl}" style="--d:${i * 6}ms" title="${k}: ${n}"></i>`;
+    }
+    $("#piHeat").innerHTML = cells;
+    // streaks
+    let cur = 0, best = 0, run = 0;
+    for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) { if (local[iso(d)]) { run++; best = Math.max(best, run); } else run = 0; }
+    for (let d = new Date(today); ; d.setDate(d.getDate() - 1)) { if (local[iso(d)]) cur++; else if (+d === +today) continue; else break; if (cur > 400) break; }
+    const days = (n) => ru() ? `${n} ${plural(n, "день", "дня", "дней")}` : `${n} day${n === 1 ? "" : "s"}`;
+    $("#piStreak").innerHTML = `<span><b>${days(cur)}</b>${T("current streak", "текущая серия")}</span><span><b>${days(best)}</b>${T("best streak", "лучшая серия")}</span><span><b>${days(active)}</b>${T("with activity", "с активностью")}</span>`;
+
+    // time of day
+    const buckets = [0, 0, 0, 0]; // morning 5–12, day 12–17, evening 17–23, night 23–5
+    events.forEach((e) => { const h = new Date(e.at).getHours(); buckets[h >= 5 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 23 ? 2 : 3] += e.n; });
+    const bmax = Math.max(1, ...buckets), win = buckets.indexOf(Math.max(...buckets));
+    const NAMES = [["Morning", "Утро"], ["Day", "День"], ["Evening", "Вечер"], ["Night", "Ночь"]];
+    const WHO = [["Early bird 🐦", "Жаворонок 🐦"], ["Daytime coder ☀️", "Дневной кодер ☀️"], ["Evening coder 🌆", "Вечерний кодер 🌆"], ["Night owl 🦉", "Ночная сова 🦉"]];
+    $("#piWho").textContent = events.length ? T(...WHO[win]) : T("Not enough activity yet", "Пока мало активности");
+    $("#piClock").innerHTML = buckets.map((n, i) => `<div class="${i === win && events.length ? "is-top" : ""}"><i style="--h:${(n / bmax) * 100}%;--d:${i * 90}ms"></i><span>${T(...NAMES[i])}</span></div>`).join("");
+
+    // badges
+    const stars = repos.reduce((a, r) => a + r.stars, 0);
+    const yearsOn = (Date.now() - new Date(p.since)) / (365.25 * 864e5);
+    const B = [
+      ["🌱", ["Early adopter", "Ранний пользователь"], ["Signed in while ReiCod was 0.3", "Вошли, когда ReiCod был версии 0.3"], true],
+      ["🦀", ["Rustacean", "Растовик"], ["Has a Rust repository", "Есть репозиторий на Rust"], !!counts.Rust],
+      ["🧩", ["Polyglot", "Полиглот"], ["Five or more languages", "Пять языков или больше"], langs.length >= 5],
+      ["⭐", ["Starry", "Звёздный"], ["10+ stars across your repos", "10+ звёзд на ваших репозиториях"], stars >= 10],
+      ["🔥", ["On a roll", "В ударе"], ["A 7-day streak in the last 90 days", "Серия в 7 дней за последние 90 дней"], best >= 7],
+      ["🚀", ["Shipper", "Релизер"], ["Published a release recently", "Недавно выпустили релиз"], events.some((e) => e.type === "ReleaseEvent")],
+      ["🏛", ["Veteran", "Ветеран"], ["On GitHub for 5+ years", "На GitHub 5+ лет"], yearsOn >= 5],
+      ["🧭", ["Explorer", "Исследователь"], ["20+ public repositories", "20+ публичных репозиториев"], repos.length >= 20],
+    ];
+    $("#piBadges").innerHTML = B.map(([ico, name, why, got], i) => `<div class="badge${got ? " is-got" : ""}" style="--d:${i * 60}ms" title="${escH(T(...why))}"><span>${ico}</span><b>${T(...name)}</b><small>${T(...why)}</small></div>`).join("");
+
+    // top repositories: stars first, then most recently pushed
+    const best6 = [...repos].sort((a, b) => b.stars - a.stars || new Date(b.pushed) - new Date(a.pushed)).slice(0, 6);
+    $("#piRepos").innerHTML = best6.map((r) => `
+      <div class="repo">
+        <a class="repo__name" href="${escH(r.url)}" target="_blank" rel="noopener">${escH(r.name)}</a>
+        <p>${escH(r.desc) || `<span class="muted">${T("No description", "Без описания")}</span>`}</p>
+        <div class="repo__meta">${r.lang ? `<span><span class="dot" style="--lc:${LCOL[r.lang] || hue(r.lang)}"></span>${escH(r.lang)}</span>` : ""}<span>★ ${num(r.stars)}</span><span>${ago(r.pushed)}</span></div>
+        <button class="repo__clone" type="button" data-clone="${escH(r.clone)}" title="git clone ${escH(r.clone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 8h11v13H8zM5 16H4V3h11v1"/></svg><span>git clone</span></button>
+      </div>`).join("") || `<p class="muted">${T("No public repositories yet.", "Публичных репозиториев пока нет.")}</p>`;
+  }
+
+  async function insights(p) {
+    if (!p || loadedFor === p.login) { drawInsights(p); return; }
+    loadedFor = p.login;
+    $("#piErr").hidden = true;
+    try { data = await load(p.login); drawInsights(p); }
+    catch (e) {
+      loadedFor = null;
+      $("#piErr").hidden = false;
+      $("#piErr").textContent = e.message === "limit"
+        ? T("GitHub asked us to slow down. Your stats will be back within the hour.", "GitHub попросил притормозить. Статистика вернётся в течение часа.")
+        : T("Couldn't load your GitHub stats right now.", "Не получилось загрузить статистику GitHub.");
+    }
+  }
+
+  // copy buttons: the README badge and "git clone"
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); } catch { return; }
+    btn.classList.add("is-copied");
+    const label = btn.querySelector("span") || btn, was = label.textContent;
+    label.textContent = T("Copied", "Скопировано");
+    setTimeout(() => { btn.classList.remove("is-copied"); label.textContent = was; }, 1400);
+  }
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-clone]"); if (c) copy(`git clone ${c.dataset.clone}`, c);
+    const m = e.target.closest("[data-copy]"); if (m) copy($(m.dataset.copy).textContent, m);
+  });
+
+  auth.onChange((p) => { if (p) insights(p); });
   auth.onChange(render);
-  document.addEventListener("rc:lang", () => render(auth.profile));
+  document.addEventListener("rc:lang", () => { render(auth.profile); if (auth.profile) drawInsights(auth.profile); });
   auth.check(); // make sure the session is still good
 })();

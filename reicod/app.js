@@ -7,9 +7,25 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const T = (en, ru) => (window.rcLang ? window.rcLang.t(en, ru) : en);
   const ru = () => document.documentElement.lang === "ru";
   const mb = (b) => (ru() ? `${(b / 1048576).toFixed(0)} МБ` : `${(b / 1048576).toFixed(0)} MB`);
+
+  /* ---------- theme: saved choice, or follow the system ---------- */
+  const root = document.documentElement;
+  const metaTheme = $('meta[name="theme-color"]');
+  const paintTheme = (t) => { root.dataset.theme = t; if (metaTheme) metaTheme.content = t === "light" ? "#f6f7f9" : "#0b0d10"; };
+  paintTheme(root.dataset.theme || "dark");
+  $("#themeBtn")?.addEventListener("click", () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("reicod-theme", next); } catch { /* private mode */ }
+    if (document.startViewTransition && !reduced) document.startViewTransition(() => paintTheme(next)); else paintTheme(next);
+  });
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+    let saved = null; try { saved = localStorage.getItem("reicod-theme"); } catch { /* ignore */ }
+    if (!saved) paintTheme(e.matches ? "light" : "dark");
+  });
 
   /* ---------- language ---------- */
   $("#langBtn").addEventListener("click", () => window.rcLang.set(ru() ? "en" : "ru"));
@@ -34,7 +50,11 @@
 
   /* ---------- reveal ---------- */
   const io = new IntersectionObserver((en) => en.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    el.classList.add("is-visible"); io.unobserve(el);
+    // once it has slid in, drop the stagger delay so hover reacts at once
+    setTimeout(() => { el.style.transitionDelay = ""; el.classList.add("is-settled"); }, 1300);
   }), { threshold: 0.12 });
   $$(".reveal").forEach((el) => {
     const sib = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
@@ -56,13 +76,14 @@
         t += 0.01;
         mx += (tx - mx) * 0.12; my += (ty - my) * 0.12;
         ctx.clearRect(0, 0, w, h);
+        const light = root.dataset.theme === "light";
         const gap = 28 * dpr, R = 220 * dpr;
         for (let y = gap / 2; y < h; y += gap) for (let x = gap / 2; x < w; x += gap) {
           const d = Math.hypot(x - mx, y - my);
           const wave = 0.5 + 0.5 * Math.sin(x * 0.004 + y * 0.003 + t * 2);
           const near = Math.max(0, 1 - d / R);
           const a = 0.05 + wave * 0.05 + near * 0.6;
-          ctx.fillStyle = near > 0.02 ? `rgba(116,173,232,${a})` : `rgba(180,190,205,${a})`;
+          ctx.fillStyle = near > 0.02 ? (light ? `rgba(47,116,208,${a * 1.2})` : `rgba(116,173,232,${a})`) : (light ? `rgba(60,72,90,${a * 1.3})` : `rgba(180,190,205,${a})`);
           const s = (1 + near * 1.6) * dpr;
           ctx.fillRect(x - s / 2, y - s / 2, s, s);
         }
@@ -264,6 +285,54 @@
   }).catch(() => {});
 
   document.addEventListener("rc:lang", () => { applyRelease(); if (tabs.length) cap.textContent = T(...CAPS[tabs[cur].dataset.shot]); });
+
+  /* ---------- roadmap timeline ---------- */
+  const ROAD = [
+    { v: "0.1", st: "out", t: ["The basics", "Основа"], en: ["Native window", "File tree", "Editor", "IME input"], ru: ["Нативное окно", "Дерево файлов", "Редактор", "Ввод через IME"] },
+    { v: "0.2", st: "out", t: ["A real editor", "Настоящий редактор"], en: ["Tree-sitter highlighting", "Tabs and splits", "Command palette", "Find & replace", "Terminal", "Settings"], ru: ["Подсветка tree-sitter", "Вкладки и сплиты", "Палитра команд", "Поиск и замена", "Терминал", "Настройки"] },
+    { v: "0.2.2", name: "Launchpad", st: "out", tag: "v0.2.2", t: ["Ready to install", "Готов к установке"], en: ["Installer", "Auto-updates", "English UI", "GitHub sign-in", "Branch switcher", "Keymap presets"], ru: ["Установщик", "Автообновления", "Английский интерфейс", "Вход через GitHub", "Переключатель веток", "Пресеты клавиш"] },
+    { v: "0.3", name: "Marginalia", st: "now", tag: "v0.3.0", t: ["Notes arrive", "Пришли заметки"], en: ["[[Wiki links]], backlinks, tags", "Live preview", "Debugger over DAP", "Git gutter and inline blame", "Open with ReiCod in Explorer", "Discord status", "Settings like Zed's"], ru: ["[[Вики-ссылки]], обратные ссылки, теги", "Живой предпросмотр", "Отладчик через DAP", "Git у строк и blame", "«Открыть в ReiCod» в Проводнике", "Статус в Discord", "Настройки, как в Zed"] },
+    { v: "0.4", st: "next", t: ["Notes meet code", "Заметки встречают код"], en: ["Links from notes into code that survive refactors", "One search for notes and code"], ru: ["Ссылки из заметок в код, которые переживают рефакторинг", "Общий поиск по заметкам и коду"] },
+    { v: "0.5", st: "plan", t: ["Tasks and branches", "Задачи и ветки"], en: ["TODOs as tasks", "A note per branch", "Daily notes", "Sync through git"], ru: ["TODO как задачи", "Заметка на ветку", "Ежедневные заметки", "Синхронизация через git"] },
+    { v: "0.6", st: "plan", t: ["Make it yours", "Под себя"], en: ["Templates", "/ commands", "Quick note", "Custom themes"], ru: ["Шаблоны", "/ команды", "Быстрая заметка", "Свои темы"] },
+    { v: "0.7", st: "plan", t: ["Smarter", "Умнее"], en: ["LSP", "AI agent panel", "Run code blocks from notes"], ru: ["LSP", "Панель ИИ-агента", "Запуск блоков кода из заметок"] },
+    { v: "0.8", st: "plan", t: ["See it all", "Всё на виду"], en: ["Note graph", "Minimap", "Extensions in WASM"], ru: ["Граф заметок", "Миникарта", "Расширения на WASM"] },
+    { v: "0.9", name: "Commons", st: "plan", t: ["Together", "Вместе"], en: ["Settings sync through GitHub", "Live co-editing with a link", "Publish notes to your profile", "Git panel and PR reviews"], ru: ["Синхронизация настроек через GitHub", "Совместное редактирование по ссылке", "Публикация заметок в профиль", "Панель git и ревью PR"] },
+  ];
+  const STATUS = { out: ["Released", "Вышла"], now: ["You are here", "Вы здесь"], next: ["Next", "Следующая"], plan: ["Planned", "В планах"] };
+  const rline = $("#rline");
+  if (rline) {
+    let filter = "all";
+    const drawRoad = () => {
+      rline.innerHTML = ROAD.map((r, i) => {
+        const out = r.st === "out" || r.st === "now";
+        const hide = (filter === "out" && !out) || (filter === "soon" && out);
+        const items = (ru() ? r.ru : r.en).map((x) => `<li>${escH(x)}</li>`).join("");
+        const notes = r.tag ? `<a class="rcard__rel" href="https://github.com/${REPO}/releases/tag/${r.tag}" target="_blank" rel="noopener">${T("Release notes", "Заметки к релизу")} →</a>` : "";
+        return `<li class="rstep rstep--${r.st}${hide ? " is-off" : ""}" style="--i:${i}">
+          <span class="rstep__dot" aria-hidden="true"></span>
+          <article class="rcard">
+            <header><b class="rcard__v">${r.v}</b>${r.name ? `<i class="rcard__name">«${r.name}»</i>` : ""}<em class="rcard__st">${T(...STATUS[r.st])}</em></header>
+            <h3>${T(...r.t)}</h3>
+            <ul>${items}</ul>${notes}
+          </article>
+        </li>`;
+      }).join("");
+      rline.classList.toggle("is-filtered", filter !== "all");
+      requestAnimationFrame(() => $$(".rstep", rline).forEach((el) => el.classList.add("is-in")));
+    };
+    drawRoad();
+    $$("#rfilter button").forEach((b) => b.addEventListener("click", () => {
+      filter = b.dataset.f;
+      $$("#rfilter button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      drawRoad();
+    }));
+    const shipped = ROAD.filter((r) => r.st === "out" || r.st === "now").length;
+    const prog = () => { $("#rprogText").textContent = T(`${shipped} of ${ROAD.length} versions out · next: ${ROAD[shipped].v}`, `Вышло ${shipped} из ${ROAD.length} версий · дальше ${ROAD[shipped].v}`); };
+    prog();
+    setTimeout(() => { $("#rprogFill").style.width = `${(shipped / ROAD.length) * 100}%`; }, 400);
+    document.addEventListener("rc:lang", () => { drawRoad(); prog(); });
+  }
 
   /* ---------- 0.3 demos: they only run while on screen ---------- */
   const onScreen = (el) => { let on = false; new IntersectionObserver((e) => { on = e[0].isIntersecting; }).observe(el); return () => on && !document.hidden; };

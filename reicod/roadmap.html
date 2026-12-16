@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>(() => { let t; try { t = localStorage.getItem("reicod-theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Roadmap · ReiCod</title>
   <meta name="description" content="Where ReiCod is going, from 0.1 to 0.9 «Commons».">
@@ -35,6 +36,10 @@
     </nav>
     <div class="nav__tools">
       <div class="auth-slot" id="authSlot"></div>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch theme" data-i18n-attr="aria-label:a_theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
       <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
       <a class="icon-btn nav__gh" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
@@ -53,22 +58,33 @@
         <p class="eyebrow" data-i18n="rp_eye">Roadmap</p>
         <h1 data-i18n="rp_h">One step at a time</h1>
         <p class="phero__lead" data-i18n="rp_p">Each version adds one thing done properly. Notes came in 0.3; next they learn to point at code.</p>
+        <div class="rprog" id="rprog">
+          <div class="rprog__bar"><i id="rprogFill"></i></div>
+          <span id="rprogText">4 of 10 versions out</span>
+        </div>
       </div>
     </section>
 
     <section class="section" id="roadmap">
-      <ol class="road" id="road">
-        <li class="road__item is-done reveal"><b>0.1</b><span data-i18n="r_01">Window, file tree, editor, IME</span></li>
-        <li class="road__item is-done reveal"><b>0.2</b><span data-i18n="r_02">Highlighting, tabs, splits, palette, find &amp; replace, terminal, settings</span></li>
-        <li class="road__item is-done reveal"><b>0.2.2</b><span data-i18n="r_022">Installer, auto-updates, English UI, GitHub sign-in, git switcher, keymap presets</span></li>
-        <li class="road__item is-done is-now reveal"><b>0.3</b><span><i class="road__name">«Marginalia»</i> <span data-i18n="r_03">Notes with [[wiki links]], backlinks, tags and live preview. A debugger, git gutter and inline blame, Open with ReiCod, Discord status</span></span><em data-i18n="r_now">you are here</em></li>
-        <li class="road__item is-next reveal"><b>0.4</b><span data-i18n="r_04">Links from notes into code that survive refactors, one search for both</span><em data-i18n="r_next">next</em></li>
-        <li class="road__item reveal"><b>0.5</b><span data-i18n="r_05">TODOs as tasks, a note per branch, daily notes, sync through git</span></li>
-        <li class="road__item reveal"><b>0.6</b><span data-i18n="r_06">Templates, / commands, quick note, custom themes</span></li>
-        <li class="road__item reveal"><b>0.7</b><span data-i18n="r_07">LSP, an AI agent panel, running code blocks from notes</span></li>
-        <li class="road__item reveal"><b>0.8</b><span data-i18n="r_08">Note graph, minimap, extensions in WASM</span></li>
-        <li class="road__item reveal"><b>0.9</b><span><i class="road__name">«Commons»</i> <span data-i18n="r_09">Working together: settings sync through your GitHub account, live co-editing with a link, publishing notes to your profile here, a git panel and pull request reviews</span></span></li>
-      </ol>
+      <div class="rfilter reveal" role="tablist" id="rfilter">
+        <button role="tab" aria-selected="true" data-f="all" data-i18n="rf_all">All</button>
+        <button role="tab" aria-selected="false" data-f="out" data-i18n="rf_out">Released</button>
+        <button role="tab" aria-selected="false" data-f="soon" data-i18n="rf_soon">Coming</button>
+      </div>
+      <ol class="rline" id="rline"></ol>
+      <noscript><p class="road__idea">0.1 → 0.2 → 0.2.2 → 0.3 «Marginalia» (now) → 0.4 → … → 0.9 «Commons»</p></noscript>
+    </section>
+
+    <section class="section rhow">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="rh_eye">How it's decided</p>
+        <h2 data-i18n="rh_h">What goes in next</h2>
+      </div>
+      <div class="rhow__grid">
+        <article class="rhow__c reveal" style="--c: var(--blue)"><b>01</b><h3 data-i18n="rh1_h">One thing, done properly</h3><p data-i18n="rh1_p">Each version has one main idea. It ships when that idea works end to end, not when a date comes.</p></article>
+        <article class="rhow__c reveal" style="--c: var(--purple)"><b>02</b><h3 data-i18n="rh2_h">Notes lead</h3><p data-i18n="rh2_p">The editor is there to serve the notes. Features that tie notes to code win over everything else.</p></article>
+        <article class="rhow__c reveal" style="--c: var(--green)"><b>03</b><h3 data-i18n="rh3_h">You can push</h3><p data-i18n="rh3_p">Ideas and bug reports on GitHub move things up the list. A good reason beats a loud one.</p></article>
+      </div>
       <p class="road__idea reveal"><span data-i18n="r_idea">Missing something?</span> <a href="https://github.com/senzukisu/reicod/issues/new/choose" target="_blank" rel="noopener" data-i18n="r_idea_a">Suggest an idea →</a></p>
     </section>
 
