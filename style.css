@@ -17,6 +17,8 @@
   --crt-bg: #0d170c;
   --rust: #e2733a;
   --js: #f0d64a;
+  --py: #5ea0e0;
+  --html: #e4573d;
   --shadow: #0d0905;
   --px: 4px;
   --radius: 0;
@@ -636,3 +638,5 @@ svg { width: 1em; height: 1em; }
 .badge--rc { color: #0f1a26; background: #74ade8; text-decoration: none; text-transform: none; }
 .badge--rc:hover { background: #9cc6f0; }
 .about__card a { color: var(--brass-hi); }
+
+.tag-py { color: var(--py); } .tag-html { color: var(--html); }

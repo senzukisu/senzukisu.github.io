@@ -25,7 +25,7 @@
 window.SITE_CONFIG = {
   user: "senzukisu",
   displayName: "Senzuki",
-  languages: ["Rust", "JavaScript"],
+  languages: ["Rust", "JavaScript", "Python", "HTML"],
 
   autoPublic: true,
   exclude: ["senzukisu", "senzukisu.github.io", "mizu-site", "reicod-site"],

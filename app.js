@@ -8,7 +8,7 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const LANG_COLORS = {
-    Rust: "#e2733a", JavaScript: "#f0d64a", TypeScript: "#4a8fe0", Lua: "#5a6fd6",
+    Rust: "#e2733a", JavaScript: "#f0d64a", Python: "#5ea0e0", HTML: "#e4573d", TypeScript: "#4a8fe0", Lua: "#5a6fd6",
     Python: "#5ea3d8", HTML: "#e8603c", CSS: "#7b5cd6", "C++": "#e0507a", C: "#9a9a9a", Go: "#4fc3d0",
   };
 
@@ -354,7 +354,7 @@
     "> whoami",
     "senzuki",
     "> cat langs.txt",
-    "rust, javascript",
+    "rust, javascript, python, html",
     "> ls ~/projects",
     "reicod/  mizu/  kagero/  kiseki/",
     "> cat editor.txt",
@@ -520,7 +520,7 @@
       "─────────────────────",
       `<span class="warn">OS</span>      BrassOS 1.0 (steam edition)`,
       `<span class="warn">Shell</span>   brass-sh`,
-      `<span class="warn">Langs</span>   Rust, JavaScript`,
+      `<span class="warn">Langs</span>   Rust, JavaScript, Python, HTML`,
       `<span class="warn">Builds</span>  ${repos.filter((r) => !r.extra).map((r) => r.name).join(", ") || "loading…"}`,
       `<span class="warn">Stars</span>   ${repos.reduce((s, r) => s + (r.stars || 0), 0)}`,
       `<span class="warn">Theme</span>   ${document.documentElement.dataset.theme}`,
@@ -586,16 +586,16 @@
       "  hints           how many secrets you've found",
       "  clear           clean the screen",
     ].join("\n"),
-    about: () => "Senzuki. I write Rust and JavaScript, mostly Windows desktop apps.\nRight now: Mizu (browser) and Kagero (pixel-art editor).",
+    about: () => "Senzuki. I write Rust and JavaScript, plus Python and HTML. Mostly Windows desktop apps.\nRight now: ReiCod (code editor), Mizu (browser) and Kagero (pixel-art editor).",
     whoami: () => "senzuki",
     hints: () => [`secrets found: ${foundEggs.size}/${EGGS.length}`, ...EGGS.map((e) => (foundEggs.has(e.id) ? `  [x] ${e.name}` : `  [ ] ${e.hints[Math.max(0, Math.min(hintLv[e.id] || 1, 3) - 1)]}`)), "", "want more hints? there's a 🎁 button at the very bottom"].join("\n"),
     neofetch,
-    langs: () => "rust        ████████████████████  main\njavascript  ████████████████░░░░  a lot",
+    langs: () => "rust        ████████████████████  main\njavascript  ████████████████░░░░  a lot\nhtml        ███████████████░░░░░  for sites\npython      ████████████░░░░░░░░  for scripts",
     projects: () => repos.length
       ? repos.map((r) => `${r.name.padEnd(12)} ${r.language ? `[${r.language}]` : ""} ${r.stars != null ? `★${r.stars}` : ""}`).join("\n") + "\n\ntype: open <name>"
       : "still loading, try again in a sec",
     ls: () => "about.txt  langs.txt  projects/  secrets/",
-    cat: (f) => ({ "about.txt": COMMANDS.about(), "langs.txt": "rust, javascript", "secrets/": { err: "cat: secrets/: is a directory (and also no)" } }[f] || { err: `cat: ${esc(f || "")}: no such file` }),
+    cat: (f) => ({ "about.txt": COMMANDS.about(), "langs.txt": "rust, javascript, python, html", "secrets/": { err: "cat: secrets/: is a directory (and also no)" } }[f] || { err: `cat: ${esc(f || "")}: no such file` }),
     cd: (d) => (d === "secrets" || d === "secrets/" ? (found("secrets"), { err: "permission denied. the gears are watching." }) : d === "projects" || d === "projects/" ? COMMANDS.projects() : "you're already where you need to be"),
     open: (arg) => {
       const r = repos.find((x) => x.name.toLowerCase() === (arg || "").toLowerCase());
