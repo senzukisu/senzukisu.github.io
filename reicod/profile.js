@@ -1,6 +1,36 @@
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // numbers count up from zero, keeping whatever words follow them ("3 days", "1 год")
+  function countUp(sel) {
+    if (still) return;
+    document.querySelectorAll(sel).forEach((b) => {
+      const m = b.textContent.match(/^([\d\s\u00a0,.]*\d)(.*)$/s);
+      if (!m) return;
+      const to = parseFloat(m[1].replace(/[\s\u00a0,]/g, ""));
+      if (!isFinite(to) || to === 0) return;
+      const tail = m[2], fmt = (n) => Math.round(n).toLocaleString(document.documentElement.lang || "en");
+      const t0 = performance.now(), dur = Math.min(1400, 500 + to * 40);
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        b.textContent = fmt(to * e) + tail;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  // number the children so CSS can stagger them
+  const stagger = (sel) => document.querySelectorAll(sel).forEach((e, k) => e.style.setProperty("--k", k));
+  // cards fade in one by one as they scroll into view; their insides animate only then
+  const seenCards = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target, sibs = [...el.parentElement.children].filter((c) => c.classList.contains("pic") && !c.classList.contains("is-in"));
+    setTimeout(() => el.classList.add("is-in"), Math.max(0, sibs.indexOf(el)) * 90);
+    seenCards.unobserve(el);
+    if (el.classList.contains("pic--act")) countUp("#piStreak b");
+  }), { threshold: 0.15 });
+  document.querySelectorAll(".pic").forEach((c) => seenCards.observe(c));
   const T = (en, ru) => window.rcLang.t(en, ru);
   const ru = () => document.documentElement.lang === "ru";
   const auth = window.rcAuth;
@@ -43,6 +73,7 @@
       [years(p.since), T(`on GitHub, since ${date(p.since, { year: "numeric", month: "long" })}`, `на GitHub, с ${new Date(p.since).getFullYear()} года`)],
     ];
     $("#pStats").innerHTML = stats.map(([v, l], i) => `<div class="stat" style="--i:${i}"><b>${v}</b><span>${l}</span></div>`).join("");
+    countUp("#pStats b");
     $("#pFine").textContent = T(
       `Signed in until ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod reads only your public GitHub profile and keeps nothing on a server.`,
       `Вход действует до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читает только ваш публичный профиль GitHub и ничего не хранит на сервере.`,
@@ -175,6 +206,8 @@
         <div class="repo__meta">${r.lang ? `<span><span class="dot" style="--lc:${LCOL[r.lang] || hue(r.lang)}"></span>${escH(r.lang)}</span>` : ""}<span>★ ${num(r.stars)}</span><span>${ago(r.pushed)}</span>
         <button class="repo__clone" type="button" data-clone="${escH(r.clone)}" title="git clone ${escH(r.clone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 8h11v13H8zM5 16H4V3h11v1"/></svg><span>git clone</span></button></div>
       </div>`).join("") || `<p class="muted">${T("No public repositories yet.", "Публичных репозиториев пока нет.")}</p>`;
+    stagger("#piLangList li"); stagger("#piStreak span"); stagger("#piRepos .repo");
+    if (document.querySelector(".pic--act.is-in")) countUp("#piStreak b");
   }
 
   async function insights(p) {

@@ -1144,3 +1144,112 @@ html[data-theme="light"] .exw__files li { color: #2b2f36; }
 .badge small { align-self: start; font-size: .74rem; }
 @media (max-width: 1100px) { .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .badges { grid-template-columns: minmax(0, 1fr); } }
+
+/* =====================================================================
+   Motion, round 3: profile entrances, counters, and a hover for every control
+   ===================================================================== */
+:root { --spring: cubic-bezier(.22, 1, .36, 1); }
+
+/* ---------- profile: cards come in one after another as you scroll ---------- */
+.pic { animation: none; opacity: 0; transform: translateY(18px) scale(.985); transition: opacity .7s var(--spring), transform .8s var(--spring), border-color .3s, box-shadow .45s; }
+.pic.is-in { opacity: 1; transform: none; }
+.pic:not(.is-in) * { animation-play-state: paused !important; }
+.stat { animation: statIn .7s var(--spring) calc(var(--i, 0) * 70ms + 120ms) backwards; }
+@keyframes statIn { from { opacity: 0; transform: translateY(12px); } }
+.me__card { animation: meIn .8s var(--spring) backwards; }
+@keyframes meIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.heat i { animation: cellIn .45s var(--spring) var(--d) backwards; }
+@keyframes cellIn { from { opacity: 0; transform: scale(.2); } }
+.heat__meta span { animation: statIn .6s var(--spring) calc(var(--k, 0) * 90ms + 300ms) backwards; }
+.badge { animation: badgeIn .55s var(--spring) var(--d) backwards; }
+@keyframes badgeIn { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+.repo { animation: statIn .6s var(--spring) calc(var(--k, 0) * 70ms) backwards; }
+.langlist li { animation: statIn .5s var(--spring) calc(var(--k, 0) * 60ms + 400ms) backwards; }
+
+@media (hover: hover) and (pointer: fine) {
+  /* profile bits */
+  .me__avatar { transition: transform .6s var(--spring), box-shadow .5s; }
+  .me__avatar:hover { transform: scale(1.04) rotate(-2deg); box-shadow: 0 0 40px color-mix(in srgb, var(--purple) 35%, transparent); }
+  .stat { transition: transform .4s var(--spring), border-color .3s, box-shadow .4s; }
+  .stat:hover { transform: translateY(-3px); border-color: var(--line-2); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5); }
+  .stat b { transition: color .3s, text-shadow .3s; }
+  .stat:hover b { color: var(--blue); text-shadow: 0 0 18px color-mix(in srgb, var(--blue) 45%, transparent); }
+  .heat i { transition: transform .2s var(--spring), box-shadow .2s; }
+  .heat i:not(.l-1):hover { transform: scale(1.35); position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--green); }
+  .langbar i:not(.sk) { transition: opacity .25s, filter .25s; }
+  .langbar:hover i { opacity: .35; }
+  .langbar i:hover { opacity: 1; filter: brightness(1.15); }
+  .langlist li { padding: 3px 6px; margin: 0 -6px; border-radius: 7px; transition: background-color .2s; }
+  .langlist li:hover { background: var(--surface-2); }
+  .langlist .dot { transition: transform .3s var(--spring); }
+  .langlist li:hover .dot { transform: scale(1.4); }
+  .clock div { cursor: default; }
+  .clock i { transition: filter .25s, transform .35s var(--spring); }
+  .clock div:hover i { filter: brightness(1.25); transform: scaleX(1.08); }
+  .clock div:hover span { color: var(--text); }
+  .badge.is-got { position: relative; overflow: hidden; }
+  .badge.is-got::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .14) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+  .badge.is-got:hover::after { transform: translateX(120%); transition: transform .8s var(--spring); }
+  .badge span { transition: transform .5s var(--spring); }
+  .badge:hover span { transform: rotate(-10deg) scale(1.15); }
+  .repo__name { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s var(--spring); }
+  .repo__name:hover { text-decoration: none; background-size: 100% 1px; }
+
+  /* every button */
+  .btn { transition: transform .3s var(--spring), box-shadow .35s, background-color .25s, border-color .25s, color .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn svg { transition: transform .35s var(--spring); }
+  .btn:hover svg { transform: translateX(2px); }
+  .btn--ghost:hover { border-color: color-mix(in srgb, var(--blue) 45%, var(--line-2)); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--blue) 45%, transparent); }
+  #pOut:hover { border-color: color-mix(in srgb, var(--red, #e06c75) 50%, var(--line-2)); color: var(--red, #e06c75); box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--red, #e06c75) 45%, transparent); }
+  .btn--primary:hover { transform: translateY(-2px) scale(1.01); }
+
+  /* nav */
+  .nav__links a::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--surface-2); opacity: 0; transform: scale(.85); transition: opacity .2s, transform .3s var(--spring); z-index: -1; }
+  .nav__links a { isolation: isolate; }
+  .nav__links a:hover::before { opacity: 1; transform: none; }
+  .lang span:hover { color: var(--text); }
+  .theme-btn:hover svg { transform: rotate(25deg); }
+  .nav__brand img, .foot__logo img { transition: transform .6s var(--spring); }
+  .nav__brand:hover img, .foot__logo:hover img { transform: rotate(-12deg) scale(1.08); }
+
+  /* small controls */
+  .rfilter button, .tour__tabs button, .tcap__nav button, .repo__clone, .lang, .nav__gh, .burger { transition: background-color .2s, border-color .2s, color .2s, transform .3s var(--spring); }
+  .rfilter button:hover, .tcap__nav button:hover, .repo__clone:hover { transform: translateY(-1px); }
+  .foot__col a { transition: color .2s, transform .3s var(--spring); display: inline-block; }
+  .foot__col a:hover { color: var(--text); transform: translateX(3px); }
+}
+
+/* presses feel physical everywhere, touch included */
+.btn:active, .tcap__nav button:active, .repo__clone:active, .rfilter button:active, .lang:active, .theme-btn:active { transform: scale(.96) !important; transition-duration: .1s; }
+:is(a, button):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pic { opacity: 1; transform: none; }
+  .stat, .heat i, .badge, .repo, .langlist li, .heat__meta span, .me__card { animation: none; }
+}
+
+/* ---------- theme switch: a circle grows from the button, nothing else moves ---------- */
+html.theme-anim .nav { view-transition-name: none; }
+html.theme-anim::view-transition-old(root), html.theme-anim::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-anim::view-transition-old(root) { z-index: 0; }
+html.theme-anim::view-transition-new(root) { z-index: 1; }
+
+/* ---------- first visit in a session: the logo, then the page rises in ---------- */
+html.intro body::before { content: ""; position: fixed; inset: 0; z-index: 300; pointer-events: none; background: var(--bg);
+  animation: introBg .75s .75s cubic-bezier(.65, 0, .35, 1) forwards; }
+html.intro body::after { content: ""; position: fixed; left: 50%; top: 50%; z-index: 301; width: 84px; height: 84px; margin: -42px 0 0 -42px; pointer-events: none;
+  background: url(assets/icon-256.png) center / contain no-repeat; filter: drop-shadow(0 0 30px color-mix(in srgb, var(--blue) 45%, transparent));
+  animation: introLogo 1.35s cubic-bezier(.22, 1, .36, 1) forwards; }
+@keyframes introLogo {
+  0% { opacity: 0; transform: scale(.6) rotate(-12deg); }
+  35% { opacity: 1; transform: scale(1) rotate(0); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); filter: blur(6px); }
+}
+@keyframes introBg { to { opacity: 0; visibility: hidden; } }
+html.intro main { animation: pageIn 1s .85s cubic-bezier(.22, 1, .36, 1) backwards; }
+html.intro .nav { animation: navIn .8s 1s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(24px) scale(.99); filter: blur(6px); } }
+@keyframes navIn { from { opacity: 0; transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) { html.intro body::before, html.intro body::after { display: none; } html.intro main, html.intro .nav { animation: none; } }

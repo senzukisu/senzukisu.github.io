@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>(() => { let t; try { t = localStorage.getItem("reicod-theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); })();</script>
+  <script>(() => { let t; try { t = localStorage.getItem("reicod-theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); try { if (!sessionStorage.getItem("rc-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) { sessionStorage.setItem("rc-intro", "1"); document.documentElement.classList.add("intro"); } } catch {} })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ReiCod — your code and the notes about it, in one fast window</title>
   <meta name="description" content="ReiCod is a native code editor for Windows, written in Rust and drawn on the GPU, with notes that link up: wiki links, backlinks, tags, a debugger and git at the lines.">

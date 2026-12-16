@@ -21,8 +21,19 @@
     const next = root.dataset.theme === "light" ? "dark" : "light";
     try { localStorage.setItem("reicod-theme", next); } catch { /* private mode */ }
     if (document.startViewTransition && !reduced) {
+      // the new theme spreads out in a circle from the button
+      const b = $("#themeBtn").getBoundingClientRect();
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.classList.add("theme-anim");
       const vt = document.startViewTransition(() => paintTheme(next));
-      [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p.catch(() => {}));
+      vt.ready.then(() => root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(.65, 0, .35, 1)", pseudoElement: "::view-transition-new(root)" },
+      )).catch(() => {});
+      vt.finished.catch(() => {}).finally(() => root.classList.remove("theme-anim"));
+      vt.updateCallbackDone.catch(() => {});
+      $("#themeBtn").animate([{ transform: "rotate(0) scale(1)" }, { transform: "rotate(-90deg) scale(.85)" }, { transform: "rotate(0) scale(1)" }], { duration: 600, easing: "cubic-bezier(.22, 1, .36, 1)" });
     } else paintTheme(next);
   });
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
