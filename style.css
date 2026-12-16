@@ -620,3 +620,13 @@ svg { width: 1em; height: 1em; }
 @media (pointer: coarse) {
   .egg__more { min-height: 34px; }
 }
+
+/* ============ projects: two columns, tidy bottoms ============ */
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; max-width: 1080px; margin-left: auto; margin-right: auto; }
+.card__desc { flex: 0 0 auto; }
+.card__foot { margin-top: auto; padding-top: 14px; border-top: 2px dashed rgba(191, 164, 124, .22); display: flex; flex-direction: column; gap: 12px; }
+.card__actions { margin-top: 0; }
+/* an odd card out at the end takes the whole row instead of leaving a hole */
+.grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.grid > .card:last-child:nth-child(odd) .card__foot { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .grid > .card:last-child:nth-child(odd) .card__foot { flex-direction: column; align-items: stretch; } }

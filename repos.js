@@ -28,7 +28,7 @@ window.SITE_CONFIG = {
   languages: ["Rust", "JavaScript"],
 
   autoPublic: true,
-  exclude: ["senzukisu", "senzukisu.github.io", "mizu-site"],
+  exclude: ["senzukisu", "senzukisu.github.io", "mizu-site", "reicod-site"],
   pinned: ["mizu", "kagero"],
 
   // Now playing on Spotify, live. Works through Lanyard (Discord presence):
@@ -47,6 +47,12 @@ window.SITE_CONFIG = {
   // Project websites: adds a "Website" button to that repo's card
   websites: {
     mizu: "mizu/",
+    reicod: "reicod/",
+  },
+
+  // How a repo's name is written on its card (otherwise the repo name, capitalized)
+  names: {
+    reicod: "ReiCod",
   },
 
   extra: [

@@ -174,7 +174,7 @@
 
   function card(r, i) {
     const color = LANG_COLORS[r.language] || "#bfa47c";
-    const topics = (r.topics || []).slice(0, 5).map((t) => `<span>#${esc(t)}</span>`).join("");
+    const topics = (r.topics || []).slice(0, 4).map((t) => `<span>#${esc(t)}</span>`).join("");
     const meta = [
       r.language ? `<span><i class="dot" style="--c:${color}"></i>${esc(r.language)}</span>` : "",
       r.stars != null ? `<span title="Stars"><svg><use href="#i-star"/></svg>${r.stars}</span>` : "",
@@ -189,15 +189,17 @@
       <article class="card reveal" style="transition-delay:${Math.min(i, 6) * 60}ms">
         <div class="card__glare"></div>
         <div class="card__top">
-          <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a></h3>
+          <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((CFG.names || {})[r.name.toLowerCase()] || r.name)}</a></h3>
           ${r.featured ? '<span class="badge">featured</span>' : ""}
         </div>
         <p class="card__desc">${esc(r.description) || "<i>No description yet.</i>"}</p>
         ${topics ? `<div class="card__topics">${topics}</div>` : ""}
-        <div class="card__meta">${meta}</div>
-        <div class="card__actions">
-          <a class="px-btn" href="${esc(r.url)}" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg> Code</a>
-          ${dl}${home}
+        <div class="card__foot">
+          <div class="card__meta">${meta}</div>
+          <div class="card__actions">
+            <a class="px-btn" href="${esc(r.url)}" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg> Code</a>
+            ${dl}${home}
+          </div>
         </div>
       </article>`;
   }

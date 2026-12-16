@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ReiCod — your code and the notes about it, in one fast window</title>
+  <meta name="description" content="ReiCod is a native code editor for Windows, written in Rust and drawn on the GPU. 29 languages, built-in terminal, git in the title bar, RU/EN. Notes that understand your code are next.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:title" content="ReiCod — a fast native code editor">
+  <meta property="og:description" content="Your code and the notes about it, in one fast window. Rust + GPUI, free and open source.">
+  <meta property="og:image" content="https://senzukisu.github.io/reicod/assets/editor.webp">
+  <meta property="og:url" content="https://senzukisu.github.io/reicod/">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="#top" aria-label="ReiCod, back to top" data-i18n-attr="aria-label:a_top">
+      <img src="assets/icon-256.png" alt="" width="30" height="30">
+      <span>ReiCod</span>
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Sections" data-i18n-attr="aria-label:a_sections">
+      <a href="#features" data-i18n="n_feat">Features</a>
+      <a href="#tour" data-i18n="n_tour">Tour</a>
+      <a href="#roadmap" data-i18n="n_road">Roadmap</a>
+      <a href="#install" data-i18n="n_inst">Install</a>
+    </nav>
+    <div class="nav__tools">
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
+      <a class="icon-btn" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
+      </a>
+      <a class="btn btn--sm btn--primary nav__dl" href="#install" data-i18n="n_dl">Download</a>
+      <button class="icon-btn burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" data-i18n-attr="aria-label:a_menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="top">
+      <canvas class="hero__grid" id="gridFx" aria-hidden="true"></canvas>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="hero__copy">
+        <a class="pill" id="relPill" href="https://github.com/senzukisu/reicod/releases/latest" target="_blank" rel="noopener">
+          <span class="pill__dot"></span><span id="relPillText">v0.2.2 «Launchpad» is out</span>
+        </a>
+        <h1 class="hero__title">
+          <span data-i18n="h_1">Your code</span><br>
+          <span data-i18n="h_2">and the notes about it,</span><br>
+          <span class="shine" data-i18n="h_3">in one fast window.</span>
+        </h1>
+        <p class="hero__lead" data-i18n="h_lead">A native code editor written in Rust and drawn on the GPU. It's growing into an Obsidian-style notes app that understands your code.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary btn--lg" id="dlSetup" href="https://github.com/senzukisu/reicod/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="h_dl">Download for Windows</span>
+          </a>
+          <a class="btn btn--ghost btn--lg" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="h_src">Source code</span>
+          </a>
+        </div>
+        <p class="hero__meta" id="dlMeta">v0.2.2 · Windows 10 &amp; 11 · free · MIT</p>
+      </div>
+
+      <!-- a little editor that types by itself -->
+      <div class="win hero__win" id="heroWin" aria-hidden="true">
+        <div class="win__bar">
+          <span class="win__brand"><img src="assets/icon-256.png" alt="" width="14" height="14"> reicod</span>
+          <span class="win__branch"><svg viewBox="0 0 24 24"><use href="#i-branch"/></svg> main</span>
+          <span class="win__dots"><i></i><i></i><i></i></span>
+        </div>
+        <div class="win__body">
+          <aside class="win__tree">
+            <div class="t-dir">▾ crates</div>
+            <div class="t-dir t-1">▾ reicod-notes</div>
+            <div class="t-file t-2">lib.rs</div>
+            <div class="t-file t-2 is-on">notes.rs</div>
+            <div class="t-dir t-1">▸ reicod-editor</div>
+            <div class="t-dir">▸ docs</div>
+            <div class="t-file">Cargo.toml</div>
+            <div class="t-file t-note">ideas.md</div>
+          </aside>
+          <div class="win__main">
+            <div class="win__tabs"><span class="is-on">notes.rs</span><span>ideas.md</span></div>
+            <pre class="code" id="code"></pre>
+          </div>
+          <div class="win__note" id="note">
+            <div class="note__head"># ideas.md</div>
+            <p class="note__line">Backlinks are counted in <span class="wiki" id="wiki">[[Backlinks::count]]</span></p>
+            <p class="note__line note__todo">☐ cache the index per branch</p>
+            <p class="note__line note__dim">linked to 1 function · survives renames</p>
+          </div>
+        </div>
+        <div class="win__status"><span>Rust</span><span id="cursorPos">Ln 1, Col 1</span><span>UTF-8</span></div>
+      </div>
+    </section>
+
+    <!-- ===== LANGUAGES MARQUEE ===== -->
+    <div class="marquee" aria-label="29 languages with tree-sitter highlighting" data-i18n-attr="aria-label:a_langs">
+      <div class="marquee__track" id="marquee"></div>
+    </div>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="section" id="features">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="f_eye">What already works</p>
+        <h2 data-i18n="f_h">The editor comes first</h2>
+        <p data-i18n="f_p">Notes are on the way. Meanwhile ReiCod is a fast, quiet editor you can use every day.</p>
+      </div>
+      <div class="features">
+        <article class="feat reveal" style="--c: var(--yellow)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>
+          <h3 data-i18n="f1_h">Fast by default</h3>
+          <p data-i18n="f1_p">Native Rust on GPUI, the GPU UI framework behind Zed. Opens instantly and stays smooth on big files: a rope buffer, incremental parsing, and only the visible lines get drawn.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--purple)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-palette"/></svg></span>
+          <h3 data-i18n="f2_h">29 languages</h3>
+          <p data-i18n="f2_p">Tree-sitter highlighting for Rust, Python, TypeScript, Go, C/C++, C#, Java, Kotlin, SQL and more. Need another one? Drop a folder with a config and a highlights file into <code>languages/</code>.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--blue)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-compass"/></svg></span>
+          <h3 data-i18n="f3_h">Gets out of your way</h3>
+          <p data-i18n="f3_p">Tabs, splits, the command palette, a fuzzy file finder, find and replace with regex. Shortcut presets from VS Code, JetBrains or Sublime Text.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--green)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-term"/></svg></span>
+          <h3 data-i18n="f4_h">Terminal built in</h3>
+          <p data-i18n="f4_p"><kbd>Ctrl</kbd>+<kbd>`</kbd> opens PowerShell, cmd, Git Bash or WSL right in your project. Colors, tabs, and full-screen programs like vim and htop work.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--orange)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-branch"/></svg></span>
+          <h3 data-i18n="f5_h">Git in the title bar</h3>
+          <p data-i18n="f5_p">Switch or create branches, pop stashes and jump between worktrees. Sign in with GitHub and your avatar shows up top.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--teal)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg></span>
+          <h3 data-i18n="f6_h">English and Russian</h3>
+          <p data-i18n="f6_p">Both the interface and the docs. It follows your system language, or you can pick one in Settings → Appearance.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== TOUR ===== -->
+    <section class="section" id="tour">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="t_eye">A quick tour</p>
+        <h2 data-i18n="t_h">Real screenshots, not mockups</h2>
+      </div>
+      <div class="tour reveal">
+        <div class="tour__tabs" role="tablist" id="tourTabs">
+          <button role="tab" aria-selected="true" data-shot="editor" data-i18n="s_editor">Editor</button>
+          <button role="tab" aria-selected="false" data-shot="palette" data-i18n="s_palette">Palette</button>
+          <button role="tab" aria-selected="false" data-shot="terminal" data-i18n="s_terminal">Terminal</button>
+          <button role="tab" aria-selected="false" data-shot="branches" data-i18n="s_branches">Branches</button>
+          <button role="tab" aria-selected="false" data-shot="shortcuts" data-i18n="s_keys">Keymaps</button>
+          <button role="tab" aria-selected="false" data-shot="update" data-i18n="s_update">Updates</button>
+        </div>
+        <figure class="tour__frame" id="tourFrame">
+          <img id="tourImg" src="assets/editor.webp" alt="ReiCod editor" width="1280" height="720" loading="lazy">
+          <button class="tour__play" id="playClip" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span data-i18n="t_clip">Watch the clip</span>
+          </button>
+          <span class="tour__bar" id="tourBar"></span>
+        </figure>
+        <p class="tour__cap" id="tourCap" aria-live="polite">The editor. JetBrains Mono built in, tree-sitter colors.</p>
+      </div>
+    </section>
+
+    <!-- ===== VISION ===== -->
+    <section class="section vision" id="notes">
+      <div class="vision__copy reveal">
+        <p class="eyebrow" data-i18n="v_eye">Where it's going</p>
+        <h2 data-i18n="v_h">Notes that understand your code</h2>
+        <p data-i18n="v_p">Your code lives in an editor, and the thinking behind it ends up in Notion, Obsidian or a notes.txt nobody opens. ReiCod puts both in one window and links them.</p>
+        <ul class="ticks">
+          <li data-i18n="v_1">Notes point at functions and survive refactors</li>
+          <li data-i18n="v_2">Each branch gets its own note</li>
+          <li data-i18n="v_3">TODOs from the code become tasks</li>
+          <li data-i18n="v_4">One search for notes and code</li>
+        </ul>
+      </div>
+      <div class="link-demo reveal" id="linkDemo" aria-hidden="true">
+        <div class="ld-card ld-note">
+          <div class="ld-title">📝 parser.md</div>
+          <p>Tokens are merged in <span class="ld-ref" id="ldRef">[[parse_block]]</span>, keep it fast.</p>
+          <p class="ld-dim">#perf #parser</p>
+        </div>
+        <svg class="ld-wire" id="ldWire" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="ldPath" d="M0 0"/></svg>
+        <div class="ld-card ld-code">
+          <div class="ld-title">🦀 parser.rs</div>
+          <pre><span class="k">fn</span> <span class="f ld-target" id="ldTarget">parse_block</span>(src: &amp;<span class="t">str</span>) {
+    <span class="c">// TODO: reuse the buffer</span>
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ROADMAP ===== -->
+    <section class="section" id="roadmap">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="r_eye">Roadmap</p>
+        <h2 data-i18n="r_h">One step at a time</h2>
+      </div>
+      <ol class="road" id="road">
+        <li class="road__item is-done reveal"><b>0.1</b><span data-i18n="r_01">Window, file tree, editor, IME</span></li>
+        <li class="road__item is-done reveal"><b>0.2</b><span data-i18n="r_02">Highlighting, tabs, splits, palette, find &amp; replace, terminal, settings</span></li>
+        <li class="road__item is-done is-now reveal"><b>0.2.2</b><span data-i18n="r_022">Installer, auto-updates, English UI, GitHub sign-in, git switcher, keymap presets</span><em data-i18n="r_now">you are here</em></li>
+        <li class="road__item is-next reveal"><b>0.3</b><span data-i18n="r_03">Notes: vault, live preview, [[wiki links]], backlinks, tags</span><em data-i18n="r_next">next</em></li>
+        <li class="road__item reveal"><b>0.4</b><span data-i18n="r_04">Links from notes into code that survive refactors, one search for both</span></li>
+        <li class="road__item reveal"><b>0.5</b><span data-i18n="r_05">TODOs as tasks, a note per branch, daily notes, sync through git</span></li>
+        <li class="road__item reveal"><b>0.6</b><span data-i18n="r_06">Templates, / commands, quick note, custom themes</span></li>
+        <li class="road__item reveal"><b>0.7</b><span data-i18n="r_07">LSP, an AI agent panel, running code blocks from notes</span></li>
+        <li class="road__item reveal"><b>0.8</b><span data-i18n="r_08">Note graph, minimap, extensions in WASM</span></li>
+      </ol>
+    </section>
+
+    <!-- ===== KEYS ===== -->
+    <section class="section" id="keys">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="k_eye">First steps</p>
+        <h2 data-i18n="k_h">Six keys to start with</h2>
+        <p data-i18n="k_p">Coming from another editor? Settings → Keyboard shortcuts → Base keymap.</p>
+      </div>
+      <div class="keys">
+        <div class="key reveal"><span class="caps"><kbd>Ctrl</kbd><kbd>O</kbd></span><span data-i18n="k_1">Open a folder</span></div>
+        <div class="key reveal"><span class="caps"><kbd>Ctrl</kbd><kbd>P</kbd></span><span data-i18n="k_2">Open a file by name</span></div>
+        <div class="key reveal"><span class="caps"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></span><span data-i18n="k_3">All commands</span></div>
+        <div class="key reveal"><span class="caps"><kbd>Ctrl</kbd><kbd>`</kbd></span><span data-i18n="k_4">Terminal</span></div>
+        <div class="key reveal"><span class="caps"><kbd>Ctrl</kbd><kbd>\</kbd></span><span data-i18n="k_5">Split right</span></div>
+        <div class="key reveal"><span class="caps"><kbd>Ctrl</kbd><kbd>,</kbd></span><span data-i18n="k_6">Settings</span></div>
+      </div>
+    </section>
+
+    <!-- ===== INSTALL ===== -->
+    <section class="section" id="install">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="i_eye">Install</p>
+        <h2 data-i18n="i_h">Two ways to get it</h2>
+      </div>
+      <div class="install">
+        <article class="inst reveal">
+          <span class="inst__tag" data-i18n="i_rec">recommended</span>
+          <h3 data-i18n="i1_h">Installer</h3>
+          <p data-i18n="i1_p">Pick a folder (by default <code>%LOCALAPPDATA%\Programs\ReiCod</code>) and everything stays inside it. Updates come by themselves: click “Update to …” in the title bar.</p>
+          <pre class="tree">ReiCod\
+├─ reicod.exe
+├─ uninstall.exe
+└─ data\   <span data-i18n="i_data">← settings, languages, themes</span></pre>
+          <a class="btn btn--primary" id="dlSetup2" href="https://github.com/senzukisu/reicod/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg><span id="setupName">ReiCod-Setup-0.2.2.exe</span>
+          </a>
+        </article>
+        <article class="inst reveal">
+          <h3 data-i18n="i2_h">Portable</h3>
+          <p data-i18n="i2_p">Unzip anywhere, even onto a USB stick. Settings go into the data folder next to the program.</p>
+          <details class="src">
+            <summary data-i18n="i3_h">Build from source</summary>
+            <p data-i18n="i3_p">You need Rust 1.100+ and the MSVC toolchain.</p>
+            <pre class="tree"><span class="c">#</span> cargo run --release -- C:\path\to\project
+<span class="c">#</span> cargo test --workspace</pre>
+          </details>
+          <a class="btn btn--ghost" id="dlZip" href="https://github.com/senzukisu/reicod/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-zip"/></svg><span id="zipName">ReiCod-0.2.2-portable.zip</span>
+          </a>
+        </article>
+      </div>
+      <p class="note-tip reveal" data-i18n="i_tip">Windows SmartScreen may warn about a new, unsigned app. Click “More info → Run anyway”. Windows 10 and 11 for now; macOS and Linux will follow once notes land.</p>
+    </section>
+
+    <!-- ===== FINAL ===== -->
+    <section class="final reveal">
+      <img src="assets/icon-256.png" alt="" width="96" height="96" class="final__icon" id="finalIcon">
+      <h2 data-i18n="c_h">Open a folder and start typing</h2>
+      <p data-i18n="c_p">Free, open source, and it starts before you finish blinking.</p>
+      <a class="btn btn--primary btn--lg" id="dlFinal" href="https://github.com/senzukisu/reicod/releases/latest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="h_dl">Download for Windows</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__links">
+      <a href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/senzukisu/reicod/releases" target="_blank" rel="noopener" data-i18n="ft_rel">Releases</a>
+      <a href="https://github.com/senzukisu/reicod/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="ft_log">Changelog</a>
+      <a href="https://github.com/senzukisu/reicod/issues/new" target="_blank" rel="noopener" data-i18n="ft_bug">Report a bug</a>
+      <a href="../" data-i18n="ft_me">More from Senzuki</a>
+    </div>
+    <p data-i18n="ft_small">MIT licensed · JetBrains Mono under the SIL Open Font License · made with 🦀</p>
+  </footer>
+
+  <div class="lightbox" id="clipBox" hidden>
+    <button class="lightbox__close" id="clipClose" type="button" aria-label="Close" data-i18n-attr="aria-label:a_close">✕</button>
+    <video id="clip" src="assets/promo.mp4" controls playsinline preload="none"></video>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-zip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M11 3v2m0 2v2m0 2v2m-1 2h2v3h-2z"/></g></symbol>
+      <symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-7 4-11 8"/></g></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></g></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></g></symbol>
+      <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m5 0h5"/></g></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></g></symbol>
+    </defs>
+  </svg>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

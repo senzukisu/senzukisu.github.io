@@ -1,0 +1,239 @@
+(() => {
+  "use strict";
+
+  const REPO = "senzukisu/reicod";
+  const FALLBACK = { tag: "v0.2.2", name: "ReiCod 0.2.2 «Launchpad»", setup: "ReiCod-Setup-0.2.2.exe", setupSize: 87774720, zip: "ReiCod-0.2.2-portable.zip", zipSize: 13289985 };
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const T = (en, ru) => (window.rcLang ? window.rcLang.t(en, ru) : en);
+  const ru = () => document.documentElement.lang === "ru";
+  const mb = (b) => (ru() ? `${(b / 1048576).toFixed(0)} МБ` : `${(b / 1048576).toFixed(0)} MB`);
+
+  /* ---------- language ---------- */
+  $("#langBtn").addEventListener("click", () => window.rcLang.set(ru() ? "en" : "ru"));
+
+  /* ---------- nav ---------- */
+  const nav = $("#nav"), burger = $("#burger");
+  let lastY = 0, travel = 0;
+  addEventListener("scroll", () => {
+    const y = scrollY, dy = y - lastY;
+    nav.classList.toggle("is-solid", y > 20);
+    travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+    if (y < 300 || travel < -40 || nav.classList.contains("is-open")) nav.classList.remove("is-hidden");
+    else if (travel > 60) nav.classList.add("is-hidden");
+    lastY = y;
+  }, { passive: true });
+  const setMenu = (open) => { nav.classList.toggle("is-open", open); burger.setAttribute("aria-expanded", String(open)); };
+  burger.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+  $$(".nav__links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closeClip(); } });
+  const spy = new IntersectionObserver((en) => en.forEach((e) => {
+    if (e.isIntersecting) $$(".nav__links a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  $$("main section[id]").forEach((s) => spy.observe(s));
+
+  /* ---------- reveal ---------- */
+  const io = new IntersectionObserver((en) => en.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  $$(".reveal").forEach((el) => {
+    const sib = [...el.parentElement.children].filter((c) => c.classList.contains("reveal"));
+    el.style.transitionDelay = `${Math.min(sib.indexOf(el), 5) * 70}ms`;
+    io.observe(el);
+  });
+
+  /* ---------- hero: dot grid that lights up around the cursor ---------- */
+  function gridFx() {
+    const cv = $("#gridFx"), ctx = cv.getContext("2d");
+    let w, h, dpr, mx = -999, my = -999, tx = -999, ty = -999, visible = true, t = 0;
+    const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); w = cv.width = cv.offsetWidth * dpr; h = cv.height = cv.offsetHeight * dpr; };
+    resize(); addEventListener("resize", resize);
+    cv.parentElement.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); tx = (e.clientX - r.left) * dpr; ty = (e.clientY - r.top) * dpr; });
+    cv.parentElement.addEventListener("pointerleave", () => { tx = ty = -999; });
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(cv);
+    const frame = () => {
+      if (visible) {
+        t += 0.01;
+        mx += (tx - mx) * 0.12; my += (ty - my) * 0.12;
+        ctx.clearRect(0, 0, w, h);
+        const gap = 28 * dpr, R = 220 * dpr;
+        for (let y = gap / 2; y < h; y += gap) for (let x = gap / 2; x < w; x += gap) {
+          const d = Math.hypot(x - mx, y - my);
+          const wave = 0.5 + 0.5 * Math.sin(x * 0.004 + y * 0.003 + t * 2);
+          const near = Math.max(0, 1 - d / R);
+          const a = 0.05 + wave * 0.05 + near * 0.6;
+          ctx.fillStyle = near > 0.02 ? `rgba(116,173,232,${a})` : `rgba(180,190,205,${a})`;
+          const s = (1 + near * 1.6) * dpr;
+          ctx.fillRect(x - s / 2, y - s / 2, s, s);
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+    frame();
+  }
+  if (!reduced) gridFx();
+
+  /* ---------- hero: the editor types by itself ---------- */
+  const CODE = [
+    [["c", "// notes.rs — a backlink index"]],
+    [["k", "use"], ["", " std::collections::"], ["t", "HashMap"], ["", ";"]],
+    [],
+    [["k", "pub struct"], ["", " "], ["t", "Backlinks"], ["", " {"]],
+    [["", "    by_note: "], ["t", "HashMap"], ["", "<"], ["t", "String"], ["", ", "], ["t", "Vec"], ["", "<"], ["t", "String"], ["", ">>,"]],
+    [["", "}"]],
+    [],
+    [["k", "impl"], ["", " "], ["t", "Backlinks"], ["", " {"]],
+    [["", "    "], ["k", "pub fn"], ["", " "], ["f target", "count"], ["", "(&"], ["k", "self"], ["", ", note: &"], ["t", "str"], ["", ") -> "], ["t", "usize"], ["", " {"]],
+    [["", "        "], ["k", "self"], ["", ".by_note."], ["f", "get"], ["", "(note)."], ["f", "map_or"], ["", "("], ["n", "0"], ["", ", "], ["t", "Vec"], ["", "::"], ["f", "len"], ["", ")"]],
+    [["", "    }"]],
+    [["", "}"]],
+  ];
+  const code = $("#code"), note = $("#note"), pos = $("#cursorPos");
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function render(n, hl) {
+    let left = n, out = "", curLine = 0, curCol = 0;
+    CODE.forEach((line, li) => {
+      if (left < 0) return;
+      let html = "", col = 0;
+      for (const [cls, txt] of line) {
+        if (left <= 0) break;
+        const part = txt.slice(0, left); left -= part.length; col += part.length;
+        const c = cls.replace("target", hl ? "hl" : "").trim();
+        html += c ? `<span class="${c}">${esc(part)}</span>` : esc(part);
+      }
+      const typing = left <= 0;
+      if (typing) { curLine = li; curCol = col; }
+      out += `<span class="ln${typing ? " is-cur" : ""}">${html}${typing ? '<span class="caret"></span>' : ""}</span>`;
+      left -= 1; // the newline
+    });
+    code.innerHTML = out;
+    pos.textContent = `Ln ${curLine + 1}, Col ${curCol + 1}`;
+  }
+  const total = CODE.reduce((s, l) => s + l.reduce((a, [, t]) => a + t.length, 0) + 1, 0);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let heroVisible = true;
+  new IntersectionObserver((e) => { heroVisible = e[0].isIntersecting; }).observe($("#heroWin"));
+  async function typeLoop() {
+    if (reduced) { render(total, true); note.classList.add("is-on"); return; }
+    await sleep(900);
+    for (;;) {
+      note.classList.remove("is-on");
+      for (let n = 0; n <= total; n++) {
+        while (!heroVisible || document.hidden) await sleep(300);
+        render(n, false);
+        await sleep(18 + Math.random() * 38);
+      }
+      await sleep(700);
+      note.classList.add("is-on");
+      await sleep(900);
+      render(total, true);
+      await sleep(5200);
+    }
+  }
+  render(0, false);
+  typeLoop();
+
+  /* ---------- languages marquee ---------- */
+  const LANGS = [["Rust", "#d19a66"], ["Python", "#74ade8"], ["TypeScript", "#74ade8"], ["JavaScript", "#e5c07b"], ["Go", "#6eb4bf"], ["C", "#8b95a3"], ["C++", "#b477cf"], ["C#", "#a1c181"], ["Java", "#d19a66"], ["Kotlin", "#b477cf"], ["SQL", "#e5c07b"], ["Lua", "#74ade8"], ["Bash", "#a1c181"], ["PowerShell", "#74ade8"], ["JSON", "#e5c07b"], ["TOML", "#d19a66"], ["YAML", "#e06c75"], ["Markdown", "#e6e9ee"], ["HTML", "#e06c75"], ["CSS", "#b477cf"], ["Ruby", "#e06c75"], ["PHP", "#b477cf"], ["Swift", "#d19a66"], ["Zig", "#e5c07b"], ["Haskell", "#b477cf"], ["Elixir", "#b477cf"], ["Scala", "#e06c75"], ["Dart", "#6eb4bf"], ["Nix", "#74ade8"]];
+  const chips = LANGS.map(([n, c]) => `<span style="--c:${c}">${n}</span>`).join("");
+  $("#marquee").innerHTML = chips + chips;
+
+  /* ---------- feature cards: light follows the cursor ---------- */
+  $$(".feat").forEach((c) => c.addEventListener("pointermove", (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    c.style.setProperty("--my", `${e.clientY - r.top}px`);
+  }));
+
+  /* ---------- tour ---------- */
+  const CAPS = {
+    editor: ["The editor. JetBrains Mono built in, tree-sitter colors.", "Редактор. Встроенный JetBrains Mono, подсветка tree-sitter."],
+    palette: ["Command palette. Ctrl+Shift+P, every command with its keys.", "Палитра команд. Ctrl+Shift+P, все команды с клавишами."],
+    terminal: ["Terminal. Tabs, colors, your shell of choice.", "Терминал. Вкладки, цвета, любая оболочка."],
+    branches: ["Branches. Type a name to create one.", "Ветки. Введите имя, и создастся новая."],
+    shortcuts: ["Keymap presets. Switch, and the keys change right away.", "Пресеты клавиш. Переключили, и клавиши сменились сразу."],
+    update: ["Updates. A new release shows up in the title bar and downloads with a progress bar.", "Обновления. Новый релиз появляется в заголовке и скачивается с полоской прогресса."],
+  };
+  const tabs = $$("#tourTabs button"), img = $("#tourImg"), cap = $("#tourCap"), bar = $("#tourBar");
+  let cur = 0, start = performance.now(), auto = !reduced, tourVisible = false;
+  const DUR = 5000;
+  function show(i, user) {
+    cur = (i + tabs.length) % tabs.length;
+    const shot = tabs[cur].dataset.shot;
+    tabs.forEach((b, j) => b.setAttribute("aria-selected", String(j === cur)));
+    img.classList.add("is-swap");
+    const next = new Image(); next.src = `assets/${shot}.webp`;
+    next.decode().catch(() => {}).then(() => { img.src = next.src; img.alt = `ReiCod: ${tabs[cur].textContent}`; requestAnimationFrame(() => img.classList.remove("is-swap")); });
+    cap.textContent = T(...CAPS[shot]);
+    start = performance.now();
+    if (user) { auto = false; bar.style.width = "0"; }
+  }
+  tabs.forEach((b, i) => b.addEventListener("click", () => show(i, true)));
+  tabs.forEach((b) => { new Image().src = `assets/${b.dataset.shot}.webp`; });
+  new IntersectionObserver((e) => { tourVisible = e[0].isIntersecting; start = performance.now(); }).observe($("#tourFrame"));
+  setInterval(() => {
+    if (!auto || !tourVisible) return;
+    const p = (performance.now() - start) / DUR;
+    bar.style.width = `${Math.min(p, 1) * 100}%`;
+    if (p >= 1) show(cur + 1);
+  }, 50);
+
+  // clip
+  const box = $("#clipBox"), clip = $("#clip");
+  function closeClip() { if (box.hidden) return; box.hidden = true; clip.pause(); }
+  $("#playClip").addEventListener("click", () => { box.hidden = false; clip.currentTime = 0; clip.play().catch(() => {}); $("#clipClose").focus(); });
+  $("#clipClose").addEventListener("click", closeClip);
+  box.addEventListener("click", (e) => { if (e.target === box) closeClip(); });
+
+  /* ---------- note → code wire ---------- */
+  const demo = $("#linkDemo");
+  function wire() {
+    const r = demo.getBoundingClientRect(), a = $("#ldRef").getBoundingClientRect(), b = $("#ldTarget").getBoundingClientRect();
+    const x1 = ((a.left + a.width / 2 - r.left) / r.width) * 100, y1 = ((a.bottom - r.top) / r.height) * 100;
+    const x2 = ((b.left + b.width / 2 - r.left) / r.width) * 100, y2 = ((b.top - r.top) / r.height) * 100;
+    $("#ldPath").setAttribute("d", `M${x1} ${y1} C ${x1} ${(y1 + y2) / 2 + 10}, ${x2} ${(y1 + y2) / 2 - 10}, ${x2} ${y2}`);
+  }
+  new IntersectionObserver((e) => { if (e[0].isIntersecting) { wire(); setTimeout(() => demo.classList.add("is-live"), 700); } }, { threshold: 0.5 }).observe(demo);
+  addEventListener("resize", wire);
+
+  /* ---------- roadmap progress line ---------- */
+  const road = $("#road");
+  new IntersectionObserver((e) => {
+    if (!e[0].isIntersecting) return;
+    const items = $$(".road__item", road), done = items.filter((i) => i.classList.contains("is-done"));
+    const last = done[done.length - 1];
+    road.style.setProperty("--fill", `${last.offsetTop + 20}px`);
+  }, { threshold: 0.3 }).observe(road);
+
+  /* ---------- the icon at the bottom spins when poked ---------- */
+  $("#finalIcon").addEventListener("click", (e) => {
+    e.currentTarget.animate([{ transform: "rotate(0) scale(1)" }, { transform: "rotate(360deg) scale(1.12)" }, { transform: "rotate(360deg) scale(1)" }], { duration: 900, easing: "cubic-bezier(.16,1,.3,1)" });
+  });
+
+  /* ---------- latest release from GitHub ---------- */
+  let rel = FALLBACK;
+  function applyRelease() {
+    const base = `https://github.com/${REPO}/releases/download/${rel.tag}/`;
+    ["#dlSetup", "#dlSetup2", "#dlFinal"].forEach((id) => { $(id).href = base + rel.setup; });
+    $("#dlZip").href = base + rel.zip;
+    $("#setupName").textContent = `${rel.setup} · ${mb(rel.setupSize)}`;
+    $("#zipName").textContent = `${rel.zip} · ${mb(rel.zipSize)}`;
+    $("#dlMeta").textContent = `${rel.tag} · ${T("Windows 10 & 11 · free · MIT", "Windows 10 и 11 · бесплатно · MIT")}`;
+    const nm = (rel.name || rel.tag).replace(/^ReiCod\s*/i, "");
+    $("#relPillText").textContent = T(`${nm} is out`, `Вышла ${nm}`);
+  }
+  applyRelease();
+  const cached = (() => { try { const c = JSON.parse(sessionStorage.getItem("reicod-rel")); return c && Date.now() - c.at < 3600e3 ? c.rel : null; } catch { return null; } })();
+  if (cached) { rel = cached; applyRelease(); }
+  else fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j) return;
+    const setup = j.assets.find((a) => /setup.*\.exe$/i.test(a.name)), zip = j.assets.find((a) => /portable.*\.zip$/i.test(a.name));
+    if (!setup || !zip) return;
+    rel = { tag: j.tag_name, name: j.name, setup: setup.name, setupSize: setup.size, zip: zip.name, zipSize: zip.size };
+    try { sessionStorage.setItem("reicod-rel", JSON.stringify({ at: Date.now(), rel })); } catch { /* ignore */ }
+    applyRelease();
+  }).catch(() => {});
+
+  document.addEventListener("rc:lang", () => { applyRelease(); cap.textContent = T(...CAPS[tabs[cur].dataset.shot]); });
+})();
