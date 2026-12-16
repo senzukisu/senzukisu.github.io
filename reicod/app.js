@@ -400,7 +400,11 @@
           // the popup opens right under what's being typed
           const d = pop.parentElement.getBoundingClientRect(), t = typing.getBoundingClientRect();
           pop.style.left = `${Math.max(8, Math.min(t.left - d.left, d.width - pop.offsetWidth - 8))}px`;
-          pop.style.top = `${t.bottom - d.top + 6}px`;
+          // below the text if it fits inside the window, otherwise above it, like a real editor
+          const box = typing.closest(".mock-notes").getBoundingClientRect(), h = pop.offsetHeight;
+          const up = t.bottom + 6 + h > box.bottom - 6;
+          pop.classList.toggle("is-up", up);
+          pop.style.top = `${up ? t.top - d.top - h - 6 : t.bottom - d.top + 6}px`;
           pop.classList.add("is-open");
         } await nap(190); }
         await nap(1000);

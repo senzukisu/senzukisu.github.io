@@ -1044,3 +1044,30 @@ html[data-theme="light"] .tclip__shots img { box-shadow: 0 12px 26px rgba(30, 45
 
 /* windows and mocks always read left to right, even inside a centered block */
 .win, .win *, .mock-notes, .mock-dbg, .mock-git, .mock-ex, .mock-set, .md, .tree, pre, code { text-align: left; }
+
+/* notes demo: the popup can open upwards; the new backlink slides in instead of hanging there half-faded */
+.mn-pop.is-up { transform-origin: bottom left; transform: translateY(4px) scale(.97); }
+.mn-pop.is-up.is-open { transform: none; }
+.mn-new { display: flex; align-items: center; gap: 8px; max-height: 0; opacity: 0; transform: translateY(-4px); overflow: hidden;
+  transition: max-height .5s var(--ease), opacity .4s .1s, transform .5s var(--ease); color: var(--text); }
+.mn-new.is-in { max-height: 1.6em; opacity: 1; transform: none; }
+.mn-new::after { content: "new"; font: 600 .62rem var(--mono); text-transform: uppercase; letter-spacing: .5px; padding: 1px 6px; border-radius: 999px;
+  color: var(--purple); background: color-mix(in srgb, var(--purple) 16%, transparent); }
+html[lang="ru"] .mn-new::after { content: "новая"; }
+
+/* explorer card: a small Explorer window under the menu, so the card isn't half empty */
+.mock-exw { position: relative; margin-top: auto; border-radius: 12px; border: 1px solid var(--line-2); background: #191c21; overflow: visible; min-height: 210px; font-size: .84rem; }
+.exw__bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #202329; border-radius: 12px 12px 0 0; }
+.exw__nav { color: var(--dim); letter-spacing: 4px; }
+.exw__path { flex: 1; padding: 3px 10px; border-radius: 6px; background: #15171b; color: var(--muted); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exw__files { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.exw__files li { display: flex; align-items: center; gap: 9px; padding: 5px 9px; border-radius: 6px; color: #c9ced6; }
+.exw__files svg { width: 16px; height: 16px; color: var(--yellow); }
+.exw__files li.is-sel { background: color-mix(in srgb, var(--blue) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 35%, transparent); }
+.exw__doc { width: 13px; height: 16px; margin: 0 1.5px; border-radius: 2px; border: 1.5px solid var(--dim); }
+.mock-exw .mock-ex { position: absolute; left: 34%; top: 54px; margin: 0; width: min(270px, 64%); max-width: none; z-index: 2; }
+html[data-theme="light"] .mock-exw { background: #fff; border-color: #e3e6ea; }
+html[data-theme="light"] .exw__bar { background: #f3f4f6; border-color: #e3e6ea; }
+html[data-theme="light"] .exw__path { background: #fff; border: 1px solid #e3e6ea; }
+html[data-theme="light"] .exw__files li { color: #2b2f36; }
+@media (max-width: 640px) { .mock-exw .mock-ex { left: auto; right: 8px; width: 78%; } }
