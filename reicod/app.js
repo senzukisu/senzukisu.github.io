@@ -44,12 +44,26 @@
   /* ---------- language ---------- */
   $("#langBtn").addEventListener("click", () => {
     const next = ru() ? "en" : "ru";
-    if (!document.startViewTransition || reduced) { window.rcLang.set(next); return; }
-    // the words blur away and the new ones rise in; the nav stays put
-    root.classList.add("lang-anim");
-    const vt = document.startViewTransition(() => window.rcLang.set(next));
-    [vt.ready, vt.updateCallbackDone].forEach((p) => p.catch(() => {}));
-    vt.finished.catch(() => {}).finally(() => root.classList.remove("lang-anim"));
+    if (reduced) { window.rcLang.set(next); return; }
+    // only the words you can see move: they dip out, then the new ones settle in, top to bottom
+    const seen = $$("[data-i18n], .cmini__txt, #tourCap, #tourTitle").filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight && r.width > 0;
+    }).slice(0, 80);
+    const move = (el) => getComputedStyle(el).display !== "inline";
+    const out = seen.map((el) => el.animate(
+      [{ opacity: 1, transform: "none" }, { opacity: 0, transform: move(el) ? "translateY(-4px)" : "none" }],
+      { duration: 140, easing: "ease-in", fill: "forwards" }));
+    Promise.all(out.map((a) => a.finished.catch(() => {}))).then(() => {
+      window.rcLang.set(next);
+      seen.forEach((el) => {
+        const delay = Math.min(260, Math.max(0, el.getBoundingClientRect().top) / innerHeight * 260);
+        el.animate(
+          [{ opacity: 0, transform: move(el) ? "translateY(5px)" : "none" }, { opacity: 1, transform: "none" }],
+          { duration: 360, delay, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" });
+      });
+      out.forEach((a) => a.cancel());
+    });
   });
 
   /* ---------- nav ---------- */
