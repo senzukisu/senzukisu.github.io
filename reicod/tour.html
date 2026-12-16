@@ -62,24 +62,64 @@
     </section>
 
     <section class="section" id="tour">
-      <div class="tour reveal">
-        <div class="tour__tabs" role="tablist" id="tourTabs">
-          <button role="tab" aria-selected="true" data-shot="editor" data-i18n="s_editor">Editor</button>
-          <button role="tab" aria-selected="false" data-shot="palette" data-i18n="s_palette">Palette</button>
-          <button role="tab" aria-selected="false" data-shot="terminal" data-i18n="s_terminal">Terminal</button>
-          <button role="tab" aria-selected="false" data-shot="branches" data-i18n="s_branches">Branches</button>
-          <button role="tab" aria-selected="false" data-shot="shortcuts" data-i18n="s_keys">Keymaps</button>
-          <button role="tab" aria-selected="false" data-shot="update" data-i18n="s_update">Updates</button>
+      <div class="tour2 reveal">
+        <div class="tour2__stage" id="tourStage">
+          <figure class="tour__frame" id="tourFrame">
+            <div class="tour__chrome" aria-hidden="true"><i></i><i></i><i></i><span id="tourWin">ReiCod · Editor</span></div>
+            <img id="tourImg" src="assets/editor.webp" alt="ReiCod editor" width="1280" height="720" loading="lazy">
+            <span class="tour__bar" id="tourBar"></span>
+          </figure>
+          <div class="tcap" id="tcap">
+            <span class="tcap__n" id="tourNum">01 / 06</span>
+            <div class="tcap__txt"><b id="tourTitle">Editor</b><p id="tourCap" aria-live="polite">The editor. JetBrains Mono built in, tree-sitter colors.</p></div>
+            <div class="tcap__nav">
+              <button type="button" id="tourPrev" aria-label="Previous" data-i18n-attr="aria-label:a_prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" id="tourNext" aria-label="Next" data-i18n-attr="aria-label:a_next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
         </div>
-        <figure class="tour__frame" id="tourFrame">
-          <img id="tourImg" src="assets/editor.webp" alt="ReiCod editor" width="1280" height="720" loading="lazy">
-          <button class="tour__play" id="playClip" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span data-i18n="t_clip">Watch the clip</span>
+        <div class="tour2__list" role="tablist" id="tourTabs">
+          <button role="tab" aria-selected="true" data-shot="editor">
+            <img src="assets/editor.webp" alt="" loading="lazy" width="96" height="54">
+            <span><b data-i18n="s_editor">Editor</b><small data-i18n="ts_editor">Tree-sitter colors and JetBrains Mono</small></span>
+            <em>01</em><i class="tl__bar"></i>
           </button>
-          <span class="tour__bar" id="tourBar"></span>
-        </figure>
-        <p class="tour__cap" id="tourCap" aria-live="polite">The editor. JetBrains Mono built in, tree-sitter colors.</p>
+          <button role="tab" aria-selected="false" data-shot="palette">
+            <img src="assets/palette.webp" alt="" loading="lazy" width="96" height="54">
+            <span><b data-i18n="s_palette">Palette</b><small data-i18n="ts_palette">Every command, with its keys</small></span>
+            <em>02</em><i class="tl__bar"></i>
+          </button>
+          <button role="tab" aria-selected="false" data-shot="terminal">
+            <img src="assets/terminal.webp" alt="" loading="lazy" width="96" height="54">
+            <span><b data-i18n="s_terminal">Terminal</b><small data-i18n="ts_terminal">Tabs, colors, any shell</small></span>
+            <em>03</em><i class="tl__bar"></i>
+          </button>
+          <button role="tab" aria-selected="false" data-shot="branches">
+            <img src="assets/branches.webp" alt="" loading="lazy" width="96" height="54">
+            <span><b data-i18n="s_branches">Branches</b><small data-i18n="ts_branches">Switch or create in one box</small></span>
+            <em>04</em><i class="tl__bar"></i>
+          </button>
+          <button role="tab" aria-selected="false" data-shot="shortcuts">
+            <img src="assets/shortcuts.webp" alt="" loading="lazy" width="96" height="54">
+            <span><b data-i18n="s_keys">Keymaps</b><small data-i18n="ts_keys">Presets you can switch live</small></span>
+            <em>05</em><i class="tl__bar"></i>
+          </button>
+          <button role="tab" aria-selected="false" data-shot="update">
+            <img src="assets/update.webp" alt="" loading="lazy" width="96" height="54">
+            <span><b data-i18n="s_update">Updates</b><small data-i18n="ts_update">New releases, right in the title bar</small></span>
+            <em>06</em><i class="tl__bar"></i>
+          </button>
+          <p class="tour2__hint" data-i18n="t_hint">Tip: ← and → flip through the screens.</p>
+        </div>
       </div>
+    </section>
+
+    <section class="section section--tight">
+      <button class="tclip reveal" id="playClip" type="button">
+        <span class="tclip__shots" aria-hidden="true"><img src="assets/editor.webp" alt="" loading="lazy"><img src="assets/palette.webp" alt="" loading="lazy"><img src="assets/terminal.webp" alt="" loading="lazy"></span>
+        <span class="tclip__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+        <span class="tclip__txt"><em data-i18n="t_clip_k">Video · 40 seconds</em><b data-i18n="t_clip_h">The whole app in under a minute</b><small data-i18n="t_clip_p">No sign-up, no sound needed. Click and watch.</small></span>
+      </button>
     </section>
 
     <section class="final reveal">

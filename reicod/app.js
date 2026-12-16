@@ -20,7 +20,10 @@
   $("#themeBtn")?.addEventListener("click", () => {
     const next = root.dataset.theme === "light" ? "dark" : "light";
     try { localStorage.setItem("reicod-theme", next); } catch { /* private mode */ }
-    if (document.startViewTransition && !reduced) document.startViewTransition(() => paintTheme(next)); else paintTheme(next);
+    if (document.startViewTransition && !reduced) {
+      const vt = document.startViewTransition(() => paintTheme(next));
+      [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p.catch(() => {}));
+    } else paintTheme(next);
   });
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
     let saved = null; try { saved = localStorage.getItem("reicod-theme"); } catch { /* ignore */ }
@@ -174,12 +177,33 @@
   const chips = LANGS.map(([n, c]) => `<span style="--c:${c}">${n}</span>`).join("");
   if ($("#marquee")) $("#marquee").innerHTML = chips + chips;
 
-  /* ---------- feature cards: light follows the cursor ---------- */
-  $$(".feat, .bx, .xcard").forEach((c) => c.addEventListener("pointermove", (e) => {
-    const r = c.getBoundingClientRect();
-    c.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    c.style.setProperty("--my", `${e.clientY - r.top}px`);
-  }));
+  /* ---------- panels: the light follows the cursor, even a little outside ----------
+     Every panel gets a soft glow inside and a lit edge near the pointer, so
+     neighbouring cards light up as you move towards them. Mouse only. */
+  const HOV = ".feat, .bx, .xcard, .nstep, .rcard, .repo, .rhow__c, .pic, .inst, .relnote, .badge, .key, .tcap";
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const seen = new Set();
+    const io2 = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))), { rootMargin: "120px" });
+    let px = -1e4, py = -1e4, raf = 0, scan = 0;
+    const paint = () => {
+      raf = 0;
+      for (const c of seen) {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", `${px - r.left}px`);
+        c.style.setProperty("--my", `${py - r.top}px`);
+      }
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const watch = () => {
+      scan = 0;
+      $$(HOV).forEach((c) => { if (!c.classList.contains("hov")) { c.classList.add("hov"); io2.observe(c); } });
+    };
+    watch();
+    new MutationObserver(() => { if (!scan) scan = requestAnimationFrame(watch); }).observe(document.body, { childList: true, subtree: true });
+    addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; ask(); }, { passive: true });
+    addEventListener("scroll", ask, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { px = py = -1e4; ask(); });
+  }
 
   /* ---------- tour ---------- */
   const CAPS = {
@@ -193,29 +217,50 @@
   const tabs = $$("#tourTabs button"), img = $("#tourImg"), cap = $("#tourCap"), bar = $("#tourBar");
   let cur = 0;
   if (tabs.length) {
-  let start = performance.now(), auto = !reduced, tourVisible = false;
-  const DUR = 5000;
+  let start = performance.now(), auto = !reduced, tourVisible = false, hold = false;
+  const DUR = 5500, pad = (n) => String(n).padStart(2, "0");
+  const name = (i) => $("b", tabs[i]).textContent;
+  function words() {
+    const shot = tabs[cur].dataset.shot;
+    cap.textContent = T(...CAPS[shot]);
+    $("#tourTitle").textContent = name(cur);
+    $("#tourWin").textContent = `ReiCod · ${name(cur)}`;
+    $("#tourNum").textContent = `${pad(cur + 1)} / ${pad(tabs.length)}`;
+  }
   function show(i, user) {
     cur = (i + tabs.length) % tabs.length;
     const shot = tabs[cur].dataset.shot;
-    tabs.forEach((b, j) => b.setAttribute("aria-selected", String(j === cur)));
+    tabs.forEach((b, j) => { b.setAttribute("aria-selected", String(j === cur)); b.style.setProperty("--p", "0"); });
     img.classList.add("is-swap");
     const next = new Image(); next.src = `assets/${shot}.webp`;
-    next.decode().catch(() => {}).then(() => { img.src = next.src; img.alt = `ReiCod: ${tabs[cur].textContent}`; requestAnimationFrame(() => img.classList.remove("is-swap")); });
-    cap.textContent = T(...CAPS[shot]);
+    next.decode().catch(() => {}).then(() => { img.src = next.src; img.alt = `ReiCod: ${name(cur)}`; requestAnimationFrame(() => img.classList.remove("is-swap")); });
+    const t = $("#tcap"); t.classList.remove("is-new"); void t.offsetWidth; t.classList.add("is-new");
+    words();
+    if (matchMedia("(max-width: 960px)").matches) tabs[cur].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     start = performance.now();
     if (user) { auto = false; bar.style.width = "0"; }
   }
   tabs.forEach((b, i) => b.addEventListener("click", () => show(i, true)));
+  $("#tourPrev").addEventListener("click", () => show(cur - 1, true));
+  $("#tourNext").addEventListener("click", () => show(cur + 1, true));
+  addEventListener("keydown", (e) => {
+    if (!tourVisible || e.target.closest("input, textarea") || !$("#clipBox").hidden) return;
+    if (e.key === "ArrowRight") show(cur + 1, true);
+    if (e.key === "ArrowLeft") show(cur - 1, true);
+  });
+  $("#tourStage").addEventListener("pointerenter", () => { hold = true; });
+  $("#tourStage").addEventListener("pointerleave", () => { hold = false; start = performance.now() - (parseFloat(tabs[cur].style.getPropertyValue("--p")) || 0) * DUR; });
+  addEventListener("rc:lang", words);
+  words();
   tabs.forEach((b) => { new Image().src = `assets/${b.dataset.shot}.webp`; });
   new IntersectionObserver((e) => { tourVisible = e[0].isIntersecting; start = performance.now(); }).observe($("#tourFrame"));
   setInterval(() => {
-    if (!auto || !tourVisible) return;
-    const p = (performance.now() - start) / DUR;
-    bar.style.width = `${Math.min(p, 1) * 100}%`;
+    if (!auto || !tourVisible || hold) { if (hold) start += 50; return; }
+    const p = Math.min((performance.now() - start) / DUR, 1);
+    bar.style.width = `${p * 100}%`;
+    tabs[cur].style.setProperty("--p", p.toFixed(3));
     if (p >= 1) show(cur + 1);
   }, 50);
-
   }
 
   // clip
@@ -291,7 +336,7 @@
     { v: "0.1", st: "out", t: ["The basics", "Основа"], en: ["Native window", "File tree", "Editor", "IME input"], ru: ["Нативное окно", "Дерево файлов", "Редактор", "Ввод через IME"] },
     { v: "0.2", st: "out", t: ["A real editor", "Настоящий редактор"], en: ["Tree-sitter highlighting", "Tabs and splits", "Command palette", "Find & replace", "Terminal", "Settings"], ru: ["Подсветка tree-sitter", "Вкладки и сплиты", "Палитра команд", "Поиск и замена", "Терминал", "Настройки"] },
     { v: "0.2.2", name: "Launchpad", st: "out", tag: "v0.2.2", t: ["Ready to install", "Готов к установке"], en: ["Installer", "Auto-updates", "English UI", "GitHub sign-in", "Branch switcher", "Keymap presets"], ru: ["Установщик", "Автообновления", "Английский интерфейс", "Вход через GitHub", "Переключатель веток", "Пресеты клавиш"] },
-    { v: "0.3", name: "Marginalia", st: "now", tag: "v0.3.0", t: ["Notes arrive", "Пришли заметки"], en: ["[[Wiki links]], backlinks, tags", "Live preview", "Debugger over DAP", "Git gutter and inline blame", "Open with ReiCod in Explorer", "Discord status", "Settings like Zed's"], ru: ["[[Вики-ссылки]], обратные ссылки, теги", "Живой предпросмотр", "Отладчик через DAP", "Git у строк и blame", "«Открыть в ReiCod» в Проводнике", "Статус в Discord", "Настройки, как в Zed"] },
+    { v: "0.3", name: "Marginalia", st: "now", tag: "v0.3.0", t: ["Notes arrive", "Пришли заметки"], en: ["[[Wiki links]], backlinks, tags", "Live preview", "Debugger over DAP", "Git gutter and inline blame", "Open with ReiCod in Explorer", "Discord status", "Clear settings pages"], ru: ["[[Вики-ссылки]], обратные ссылки, теги", "Живой предпросмотр", "Отладчик через DAP", "Git у строк и blame", "«Открыть в ReiCod» в Проводнике", "Статус в Discord", "Настройки, в которых не заблудишься"] },
     { v: "0.4", st: "next", t: ["Notes meet code", "Заметки встречают код"], en: ["Links from notes into code that survive refactors", "One search for notes and code"], ru: ["Ссылки из заметок в код, которые переживают рефакторинг", "Общий поиск по заметкам и коду"] },
     { v: "0.5", st: "plan", t: ["Tasks and branches", "Задачи и ветки"], en: ["TODOs as tasks", "A note per branch", "Daily notes", "Sync through git"], ru: ["TODO как задачи", "Заметка на ветку", "Ежедневные заметки", "Синхронизация через git"] },
     { v: "0.6", st: "plan", t: ["Make it yours", "Под себя"], en: ["Templates", "/ commands", "Quick note", "Custom themes"], ru: ["Шаблоны", "/ команды", "Быстрая заметка", "Свои темы"] },
