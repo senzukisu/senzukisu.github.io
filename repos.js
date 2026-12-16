@@ -29,7 +29,9 @@ window.SITE_CONFIG = {
 
   autoPublic: true,
   exclude: ["senzukisu", "senzukisu.github.io", "mizu-site", "reicod-site"],
-  pinned: ["mizu", "kagero"],
+  pinned: ["reicod", "mizu", "kagero", "kiseki"],
+  // these get a small "✎ ReiCod" mark: written in ReiCod
+  madeWithReiCod: ["reicod", "mizu", "kagero", "kiseki"],
 
   // Now playing on Spotify, live. Works through Lanyard (Discord presence):
   //   1. join https://discord.gg/lanyard with your Discord account

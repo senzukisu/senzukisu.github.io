@@ -630,3 +630,9 @@ svg { width: 1em; height: 1em; }
 .grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .grid > .card:last-child:nth-child(odd) .card__foot { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .grid > .card:last-child:nth-child(odd) .card__foot { flex-direction: column; align-items: stretch; } }
+
+/* "written in ReiCod" mark on project cards */
+.card__badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.badge--rc { color: #0f1a26; background: #74ade8; text-decoration: none; text-transform: none; }
+.badge--rc:hover { background: #9cc6f0; }
+.about__card a { color: var(--brass-hi); }
