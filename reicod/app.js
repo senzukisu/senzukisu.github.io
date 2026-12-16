@@ -42,7 +42,15 @@
   });
 
   /* ---------- language ---------- */
-  $("#langBtn").addEventListener("click", () => window.rcLang.set(ru() ? "en" : "ru"));
+  $("#langBtn").addEventListener("click", () => {
+    const next = ru() ? "en" : "ru";
+    if (!document.startViewTransition || reduced) { window.rcLang.set(next); return; }
+    // the words blur away and the new ones rise in; the nav stays put
+    root.classList.add("lang-anim");
+    const vt = document.startViewTransition(() => window.rcLang.set(next));
+    [vt.ready, vt.updateCallbackDone].forEach((p) => p.catch(() => {}));
+    vt.finished.catch(() => {}).finally(() => root.classList.remove("lang-anim"));
+  });
 
   /* ---------- nav ---------- */
   const nav = $("#nav"), burger = $("#burger");

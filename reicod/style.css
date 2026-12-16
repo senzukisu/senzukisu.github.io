@@ -1253,3 +1253,18 @@ html.intro .nav { animation: navIn .8s 1s cubic-bezier(.22, 1, .36, 1) backwards
 @keyframes pageIn { from { opacity: 0; transform: translateY(24px) scale(.99); filter: blur(6px); } }
 @keyframes navIn { from { opacity: 0; transform: translateY(-100%); } }
 @media (prefers-reduced-motion: reduce) { html.intro body::before, html.intro body::after { display: none; } html.intro main, html.intro .nav { animation: none; } }
+
+/* ---------- language switch: old words blur away, new ones rise in ---------- */
+html.lang-anim::view-transition-old(root) { animation: langOut .22s ease-in both; }
+html.lang-anim::view-transition-new(root) { animation: langIn .45s .08s cubic-bezier(.22, 1, .36, 1) both; }
+html.lang-anim::view-transition-old(nav), html.lang-anim::view-transition-new(nav) { animation: langFade .3s ease both; }
+@keyframes langOut { to { opacity: 0; filter: blur(6px); transform: translateY(-6px); } }
+@keyframes langIn { from { opacity: 0; filter: blur(6px); transform: translateY(8px); } }
+@keyframes langFade { from { opacity: 0; } }
+html.lang-anim::view-transition-old(nav) { animation-direction: reverse; }
+/* the EN / RU pill slides between the two */
+.lang { position: relative; isolation: isolate; }
+html[lang="en"] .lang [data-l="en"], html[lang="ru"] .lang [data-l="ru"] { background: transparent; }
+.lang::before { content: ""; position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 4px); border-radius: 7px; background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-2); transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+html[lang="ru"] .lang::before { transform: translateX(calc(100% + 2px)); }
