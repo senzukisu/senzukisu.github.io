@@ -298,6 +298,7 @@
     { v: "0.7", st: "plan", t: ["Smarter", "Умнее"], en: ["LSP", "AI agent panel", "Run code blocks from notes"], ru: ["LSP", "Панель ИИ-агента", "Запуск блоков кода из заметок"] },
     { v: "0.8", st: "plan", t: ["See it all", "Всё на виду"], en: ["Note graph", "Minimap", "Extensions in WASM"], ru: ["Граф заметок", "Миникарта", "Расширения на WASM"] },
     { v: "0.9", name: "Commons", st: "plan", t: ["Together", "Вместе"], en: ["Settings sync through GitHub", "Live co-editing with a link", "Publish notes to your profile", "Git panel and PR reviews"], ru: ["Синхронизация настроек через GitHub", "Совместное редактирование по ссылке", "Публикация заметок в профиль", "Панель git и ревью PR"] },
+    { v: "1.0", st: "plan", major: true, t: ["Stable", "Стабильная"], en: ["macOS and Linux", "A signed installer, no SmartScreen warning", "Settings, notes and extensions that won't break on updates", "Full docs", "Polish everywhere"], ru: ["macOS и Linux", "Подписанный установщик, без предупреждения SmartScreen", "Настройки, заметки и расширения, которые не ломаются при обновлениях", "Полная документация", "Доведённые до ума мелочи"] },
   ];
   const STATUS = { out: ["Released", "Вышла"], now: ["You are here", "Вы здесь"], next: ["Next", "Следующая"], plan: ["Planned", "В планах"] };
   const rline = $("#rline");
@@ -309,7 +310,7 @@
         const hide = (filter === "out" && !out) || (filter === "soon" && out);
         const items = (ru() ? r.ru : r.en).map((x) => `<li>${escH(x)}</li>`).join("");
         const notes = r.tag ? `<a class="rcard__rel" href="https://github.com/${REPO}/releases/tag/${r.tag}" target="_blank" rel="noopener">${T("Release notes", "Заметки к релизу")} →</a>` : "";
-        return `<li class="rstep rstep--${r.st}${hide ? " is-off" : ""}" style="--i:${i}">
+        return `<li class="rstep rstep--${r.st}${r.major ? " rstep--major" : ""}${hide ? " is-off" : ""}" style="--i:${i}">
           <span class="rstep__dot" aria-hidden="true"></span>
           <article class="rcard">
             <header><b class="rcard__v">${r.v}</b>${r.name ? `<i class="rcard__name">«${r.name}»</i>` : ""}<em class="rcard__st">${T(...STATUS[r.st])}</em></header>
