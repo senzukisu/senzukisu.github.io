@@ -82,7 +82,7 @@
           </div>
           <div class="me__actions">
             <a class="btn btn--ghost btn--sm" id="pGh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="p_gh">GitHub profile</span></a>
-            <button class="btn btn--ghost btn--sm" type="button" id="pOut" data-i18n="p_out">Sign out</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="pOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span data-i18n="p_out">Sign out</span></button>
           </div>
         </div>
 
@@ -97,8 +97,15 @@
           </article>
           <article class="pic pic--act">
             <h2 data-i18n="pi_act_h">Last 90 days</h2>
-            <div class="heat" id="piHeat"></div>
-            <div class="heat__meta" id="piStreak"></div>
+            <div class="heatbox">
+              <div class="heatw">
+                <div class="heat__months" id="piMonths" aria-hidden="true"></div>
+                <div class="heat__days" aria-hidden="true"><span></span><span data-i18n="pi_mon">Mon</span><span></span><span data-i18n="pi_wed">Wed</span><span></span><span data-i18n="pi_fri">Fri</span><span></span></div>
+                <div class="heat" id="piHeat"></div>
+                <div class="heat__legend" aria-hidden="true"><span data-i18n="pi_less">Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="pi_more">More</span></div>
+              </div>
+              <div class="heat__meta" id="piStreak"></div>
+            </div>
           </article>
           <article class="pic pic--time">
             <h2 data-i18n="pi_time_h">When you code</h2>
@@ -180,6 +187,8 @@
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
+      <symbol id="i-sync" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14.3-4.9L4 8m0-4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></symbol>
+      <symbol id="i-device" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="10" rx="1.5"/><path d="M7 18h6M10 14v4"/><rect x="17" y="9" width="5" height="11" rx="1"/></g></symbol>
       <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
       <symbol id="i-zip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M11 3v2m0 2v2m0 2v2m-1 2h2v3h-2z"/></g></symbol>

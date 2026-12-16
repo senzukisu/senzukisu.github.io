@@ -1071,3 +1071,76 @@ html[data-theme="light"] .exw__bar { background: #f3f4f6; border-color: #e3e6ea;
 html[data-theme="light"] .exw__path { background: #fff; border: 1px solid #e3e6ea; }
 html[data-theme="light"] .exw__files li { color: #2b2f36; }
 @media (max-width: 640px) { .mock-exw .mock-ex { left: auto; right: 8px; width: 78%; } }
+
+/* ============ profile, round 2 ============ */
+/* activity: month and weekday labels, a legend, the numbers beside the grid */
+.heatbox { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 30px; }
+.heatw { display: grid; grid-template-columns: auto auto; grid-template-areas: ". m" "d h" ". l"; gap: 6px 8px; }
+.heat__months { grid-area: m; display: grid; grid-template-columns: repeat(13, 15px); gap: 4px; font-size: .68rem; color: var(--dim); height: 12px; }
+.heat__months span { white-space: nowrap; overflow: visible; }
+.heat__days { grid-area: d; display: grid; grid-template-rows: repeat(7, 15px); gap: 4px; font-size: .66rem; color: var(--dim); line-height: 15px; }
+.heatw .heat { grid-area: h; }
+.heat__legend { grid-area: l; display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 4px; font-size: .68rem; color: var(--dim); }
+.heat__legend span { margin: 0 4px; }
+.heat__legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--surface-2); }
+.heat__legend .l1 { background: color-mix(in srgb, var(--green) 30%, var(--surface-2)); }
+.heat__legend .l2 { background: color-mix(in srgb, var(--green) 55%, var(--surface-2)); }
+.heat__legend .l3 { background: color-mix(in srgb, var(--green) 78%, var(--surface-2)); }
+.heat__legend .l4 { background: var(--green); }
+.heatbox .heat__meta { flex: 1 1 150px; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 18px; margin: 0; padding-top: 18px; }
+.heatbox .heat__meta span { padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--green) 45%, var(--line)); }
+.heatbox .heat__meta b { text-transform: none; }
+.heatbox .heat__meta span:first-letter { text-transform: uppercase; }
+
+/* repos: the clone button sits in the bottom row, the name keeps the full width */
+.repo__name { padding-right: 0; }
+.repo__meta { align-items: center; }
+.repo__clone { position: static; margin-left: auto; }
+
+/* header buttons: same width, centred against the card */
+.me__actions { align-self: center; min-width: 170px; }
+.me__actions .btn { justify-content: center; width: 100%; }
+.me__actions .btn svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 760px) { .me__actions { min-width: 0; } .me__actions .btn { width: auto; } }
+/* activity gets the whole row: a bigger grid on the left, the numbers on the right */
+.pic--act { order: -1; grid-column: 1 / -1; }
+.pic--langs { grid-column: span 4; }
+.pic--time { grid-column: span 2; }
+.pic--badges { grid-column: 1 / -1; }
+.badges { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.heatbox { flex-wrap: nowrap; align-items: center; gap: 36px; }
+.heatw { flex: 0 1 520px; min-width: 0; grid-template-columns: auto minmax(0, 1fr); }
+.heatw .heat { grid-template-rows: repeat(7, auto); grid-template-columns: repeat(13, minmax(0, 1fr)); grid-auto-columns: auto; gap: 5px; }
+.heatw .heat i { aspect-ratio: 1; border-radius: 4px; }
+.heat__months { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 5px; }
+.heat__days { grid-template-rows: repeat(7, 1fr); gap: 5px; line-height: 1; align-items: center; }
+.heatbox .heat__meta { flex: 1 1 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; padding-top: 0; }
+.heatbox .heat__meta b { font-size: 1.5rem; letter-spacing: -.4px; }
+@media (max-width: 1100px) { .badges { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 960px) {
+  .pic--langs, .pic--time { grid-column: 1 / -1; }
+  .heatbox { flex-wrap: wrap; }
+  .heatw { flex: 1 1 100%; }
+}
+@media (max-width: 640px) {
+  .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .heatw .heat, .heat__months, .heat__days { gap: 3px; }
+  .heatbox .heat__meta b { font-size: 1.2rem; }
+}
+/* repo cards: one bottom row, the clone button never drops to its own line */
+.repo__meta { flex-wrap: nowrap; gap: 12px; min-width: 0; }
+.repo__meta > span { white-space: nowrap; flex: none; }
+.repo__meta > span:nth-last-of-type(1) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+.repo__clone { flex: none; }
+/* the clone button is just an icon, so the date always fits; the label shows up once copied */
+.repo__clone { padding: 5px 7px; }
+.repo__clone span { display: none; }
+.repo__clone.is-copied span { display: inline; }
+/* badges: four per row, icon on the left, so long names and hints fit */
+.badges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.badge { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-align: left; padding: 12px 14px; }
+.badge span { grid-row: 1 / 3; font-size: 1.7rem; text-align: center; }
+.badge b { align-self: end; font-size: .88rem; overflow-wrap: anywhere; }
+.badge small { align-self: start; font-size: .74rem; }
+@media (max-width: 1100px) { .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .badges { grid-template-columns: minmax(0, 1fr); } }

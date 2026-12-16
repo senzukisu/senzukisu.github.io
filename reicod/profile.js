@@ -120,12 +120,27 @@
       cells += `<i class="l${lvl}" style="--d:${i * 6}ms" title="${k}: ${n}"></i>`;
     }
     $("#piHeat").innerHTML = cells;
+    // month names over the week where a month starts
+    const MON = ru() ? ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"] : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let months = "", last = -1;
+    for (let w = 0; w < 13; w++) {
+      const d = new Date(start); d.setDate(d.getDate() + w * 7);
+      const m = d.getMonth();
+      months += `<span>${m !== last && (w > 0 || d.getDate() <= 7) ? MON[m] : ""}</span>`;
+      last = m;
+    }
+    $("#piMonths").innerHTML = months;
+    // which weekday is the busiest
+    const wd = [0, 0, 0, 0, 0, 0, 0];
+    Object.entries(local).forEach(([k, n]) => { const d = new Date(`${k}T12:00:00`); if (d >= start && d <= today) wd[(d.getDay() + 6) % 7] += n; });
+    const busy = wd.indexOf(Math.max(...wd));
+    const WD = ru() ? ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"] : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     // streaks
     let cur = 0, best = 0, run = 0;
     for (let d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) { if (local[iso(d)]) { run++; best = Math.max(best, run); } else run = 0; }
     for (let d = new Date(today); ; d.setDate(d.getDate() - 1)) { if (local[iso(d)]) cur++; else if (+d === +today) continue; else break; if (cur > 400) break; }
     const days = (n) => ru() ? `${n} ${plural(n, "день", "дня", "дней")}` : `${n} day${n === 1 ? "" : "s"}`;
-    $("#piStreak").innerHTML = `<span><b>${days(cur)}</b>${T("current streak", "текущая серия")}</span><span><b>${days(best)}</b>${T("best streak", "лучшая серия")}</span><span><b>${days(active)}</b>${T("with activity", "с активностью")}</span>`;
+    $("#piStreak").innerHTML = `<span><b>${days(cur)}</b>${T("current streak", "текущая серия")}</span><span><b>${days(best)}</b>${T("best streak", "лучшая серия")}</span><span><b>${days(active)}</b>${T("with activity", "с активностью")}</span><span><b>${sum ? WD[busy] : "—"}</b>${T("busiest day", "самый активный день")}</span>`;
 
     // time of day
     const buckets = [0, 0, 0, 0]; // morning 5–12, day 12–17, evening 17–23, night 23–5
@@ -157,8 +172,8 @@
       <div class="repo">
         <a class="repo__name" href="${escH(r.url)}" target="_blank" rel="noopener">${escH(r.name)}</a>
         <p>${escH(r.desc) || `<span class="muted">${T("No description", "Без описания")}</span>`}</p>
-        <div class="repo__meta">${r.lang ? `<span><span class="dot" style="--lc:${LCOL[r.lang] || hue(r.lang)}"></span>${escH(r.lang)}</span>` : ""}<span>★ ${num(r.stars)}</span><span>${ago(r.pushed)}</span></div>
-        <button class="repo__clone" type="button" data-clone="${escH(r.clone)}" title="git clone ${escH(r.clone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 8h11v13H8zM5 16H4V3h11v1"/></svg><span>git clone</span></button>
+        <div class="repo__meta">${r.lang ? `<span><span class="dot" style="--lc:${LCOL[r.lang] || hue(r.lang)}"></span>${escH(r.lang)}</span>` : ""}<span>★ ${num(r.stars)}</span><span>${ago(r.pushed)}</span>
+        <button class="repo__clone" type="button" data-clone="${escH(r.clone)}" title="git clone ${escH(r.clone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 8h11v13H8zM5 16H4V3h11v1"/></svg><span>git clone</span></button></div>
       </div>`).join("") || `<p class="muted">${T("No public repositories yet.", "Публичных репозиториев пока нет.")}</p>`;
   }
 
