@@ -190,7 +190,7 @@
         <div class="card__glare"></div>
         <div class="card__top">
           <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((CFG.names || {})[r.name.toLowerCase()] || r.name)}</a></h3>
-          <span class="card__badges">${r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "ReiCod is written in ReiCod" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
+          <span class="card__badges">${r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
         </div>
         <p class="card__desc">${esc(r.description) || "<i>No description yet.</i>"}</p>
         ${topics ? `<div class="card__topics">${topics}</div>` : ""}
@@ -358,7 +358,7 @@
     "> ls ~/projects",
     "reicod/  mizu/  kagero/  kiseki/",
     "> cat editor.txt",
-    "reicod. wrote the rest in it",
+    "reicod. it now updates itself",
     "> echo $STATUS",
     "building stuff, as usual",
   ];
