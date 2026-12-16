@@ -1300,3 +1300,11 @@ html.lang-anim::view-transition-new(root), html.lang-anim::view-transition-new(n
 
 /* the hidden attribute always wins over a button display */
 [hidden] { display: none !important; }
+/* phone: Share on its own row, the other two share the row below */
+@media (max-width: 760px) {
+  .me__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 420px; gap: 8px; }
+  .me__actions .btn { width: 100%; min-width: 0; padding: 0 10px; }
+  .me__actions #pShare { grid-column: 1 / -1; }
+  .me__actions .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me__actions:has(#pOut[hidden]) #pGh { grid-column: 1 / -1; }
+}
