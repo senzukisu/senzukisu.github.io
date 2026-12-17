@@ -65,7 +65,7 @@
         <header class="note__head">
           <a class="note__by" id="nBy" href="#"><img id="nAvatar" alt="" width="28" height="28"><span id="nAuthor"></span></a>
           <h1 id="nTitle"></h1>
-          <p class="note__meta" id="nMeta"></p>
+          <div class="note__metarow"><p class="note__meta" id="nMeta"></p><button class="btn btn--ghost btn--sm" type="button" id="nShareTop"><span data-i18n="p_share">Share</span></button></div>
           <div class="note__files" id="nFiles" role="tablist" hidden></div>
         </header>
         <div class="note__grid"><div class="note__body prose" id="nBody"><p class="note__load" data-i18n="n_loading">Loading the note…</p></div>
@@ -73,7 +73,17 @@
         </div>
         <footer class="note__foot">
           <a class="btn btn--ghost btn--sm" id="nGist" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="n_gist">Open the gist</span></a>
-          <button class="btn btn--ghost btn--sm" type="button" id="nShare"><span data-i18n="p_share">Share</span></button>
+          <div class="nshare" id="nShareBox">
+            <button class="btn btn--primary btn--sm" type="button" id="nShare" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></g></svg><span data-i18n="p_share">Share</span></button>
+            <div class="nshare__menu" id="nShareMenu" role="menu" hidden>
+              <button type="button" role="menuitem" data-share="copy"><span data-i18n="n_sh_copy">Copy link</span></button>
+              <button type="button" role="menuitem" data-share="md"><span data-i18n="n_sh_md">Copy as a Markdown link</span></button>
+              <button type="button" role="menuitem" data-share="tg">Telegram</button>
+              <button type="button" role="menuitem" data-share="x">X (Twitter)</button>
+              <button type="button" role="menuitem" data-share="reddit">Reddit</button>
+              <button type="button" role="menuitem" data-share="mail"><span data-i18n="n_sh_mail">Email</span></button>
+            </div>
+          </div>
           <span class="note__made"><img src="assets/icon-256.png" alt="" width="16" height="16"><span data-i18n="n_made">Written and published in ReiCod</span></span>
         </footer>
       </article>

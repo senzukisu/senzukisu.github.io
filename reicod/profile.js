@@ -250,14 +250,27 @@
   function drawNotes(p) {
     const list = data.notes || [], mine = !isPublic();
     $("#piNotes").innerHTML = list.length
-      ? list.slice(0, 8).map((n, i) => `<a class="pnote" href="note.html?g=${encodeURIComponent(n.id)}" style="--d:${i * 60}ms">
-          <span class="pnote__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-note"/></svg></span>
-          <span class="pnote__t">${escH(n.title)}</span>
-          <span class="pnote__m">${n.files > 1 ? `${n.files} ${ru() ? plural(n.files, "заметка", "заметки", "заметок") : "notes"} · ` : ""}${ago(n.at)}</span></a>`).join("")
+      ? list.slice(0, 8).map((n, i) => `<div class="pnote" style="--d:${i * 60}ms">
+          <a class="pnote__link" href="note.html?g=${encodeURIComponent(n.id)}">
+            <span class="pnote__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-note"/></svg></span>
+            <span class="pnote__t">${escH(n.title)}</span>
+            <span class="pnote__m">${n.files > 1 ? `${n.files} ${ru() ? plural(n.files, "заметка", "заметки", "заметок") : "notes"} · ` : ""}${ago(n.at)}</span></a>
+          <button class="pnote__share" type="button" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Share this note", "Поделиться заметкой")}" aria-label="${T("Share this note", "Поделиться заметкой")}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></g></svg></button>
+        </div>`).join("")
       : `<p class="pnotes__empty">${mine
           ? T("Nothing published yet. In ReiCod, open a note and choose <b>Publish</b>: it becomes a public gist and shows up here.", "Пока ничего не опубликовано. В ReiCod откройте заметку и выберите <b>Опубликовать</b>: она станет публичным gist и появится здесь.")
           : T(`@${escH(p.login)} hasn't published any notes yet.`, `@${escH(p.login)} пока не публиковал заметок.`)}</p>`;
   }
+  $("#piNotes").addEventListener("click", async (e) => {
+    const b = e.target.closest(".pnote__share"); if (!b) return;
+    const url = new URL(`note.html?g=${b.dataset.note}`, location.href).href;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: b.dataset.title, url }); return; } catch (er) { if (er && er.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); } catch { return; }
+    b.classList.add("is-copied"); b.dataset.tip = T("Link copied", "Ссылка скопирована");
+    setTimeout(() => { b.classList.remove("is-copied"); delete b.dataset.tip; }, 1400);
+  });
   async function insights(p) {
     if (!p || loadedFor === p.login) { drawInsights(p); return; }
     loadedFor = p.login;

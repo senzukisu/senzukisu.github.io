@@ -72,6 +72,7 @@
     $("#nGate").hidden = true;
     $("#note").hidden = false;
     show(new URLSearchParams(location.search).get("f") || files[0].filename);
+    if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) setTimeout(() => t.scrollIntoView(), 50); }
   }
 
   $("#nFiles").addEventListener("click", (e) => {
@@ -92,12 +93,49 @@
     setTimeout(() => { b.textContent = T("Copy", "Копировать"); }, 1400);
   });
     addEventListener("popstate", () => { if (files.length) show(new URLSearchParams(location.search).get("f")); });
-  $("#nShare").addEventListener("click", async () => {
-    const url = location.href;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  // sharing: the system sheet on phones, a small menu everywhere else
+  const shareUrl = () => location.origin + location.pathname + location.search;
+  const shareTitle = () => document.title.replace(/ · ReiCod$/, "");
+  const menu = $("#nShareMenu"), btn = $("#nShare");
+  const toggle = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+  async function openShare() {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: shareTitle(), text: T("A note from ReiCod", "Заметка из ReiCod"), url: shareUrl() }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    toggle(menu.hidden);
+    if (!menu.hidden) menu.querySelector("button").focus();
+  }
+  function flash(el, text) {
+    const s = el.querySelector("span") || el, old = s.textContent;
+    s.textContent = text; el.classList.add("is-copied");
+    setTimeout(() => { s.textContent = old; el.classList.remove("is-copied"); }, 1400);
+  }
+  btn.addEventListener("click", openShare);
+  $("#nShareTop").addEventListener("click", () => { $("#nShareBox").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(openShare, 350); });
+  menu.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-share]"); if (!b) return;
+    const url = shareUrl(), title = shareTitle(), u = encodeURIComponent(url), t = encodeURIComponent(title);
+    const open = (href) => { window.open(href, "_blank", "noopener"); toggle(false); };
+    switch (b.dataset.share) {
+      case "copy": try { await navigator.clipboard.writeText(url); flash(b, T("Copied", "Скопировано")); } catch { /* blocked */ } return;
+      case "md": try { await navigator.clipboard.writeText(`[${title}](${url})`); flash(b, T("Copied", "Скопировано")); } catch { /* blocked */ } return;
+      case "tg": return open(`https://t.me/share/url?url=${u}&text=${t}`);
+      case "x": return open(`https://twitter.com/intent/tweet?url=${u}&text=${t}`);
+      case "reddit": return open(`https://www.reddit.com/submit?url=${u}&title=${t}`);
+      case "mail": location.href = `mailto:?subject=${t}&body=${u}`; toggle(false);
+    }
+  });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest("#nShareBox") && !e.target.closest("#nShareTop")) toggle(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggle(false); btn.focus(); } });
+  // the "#" next to a heading copies a link straight to that section
+  $("#nBody").addEventListener("click", async (e) => {
+    const a = e.target.closest("a.anchor"); if (!a) return;
+    e.preventDefault();
+    const url = `${shareUrl()}${a.getAttribute("href")}`;
+    history.replaceState(null, "", a.getAttribute("href"));
     try { await navigator.clipboard.writeText(url); } catch { return; }
-    const s = $("#nShare span"); s.textContent = T("Link copied", "Ссылка скопирована");
-    setTimeout(() => { s.textContent = T("Share", "Поделиться"); }, 1600);
+    const h = a.parentElement; h.dataset.copied = T("link copied", "ссылка скопирована");
+    setTimeout(() => { delete h.dataset.copied; }, 1400);
   });
   document.addEventListener("rc:lang", () => { if (gist) { meta(); show(cur.filename); } });
   load();

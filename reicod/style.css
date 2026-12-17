@@ -1412,3 +1412,23 @@ html.lang-anim::view-transition-new(root), html.lang-anim::view-transition-new(n
 .pnotes__empty { margin: 0; color: var(--muted); font-size: .92rem; grid-column: 1 / -1; }
 .pnotes .sk { display: block; height: 58px; border-radius: 12px; }
 .note__head h1 { font-family: Inter, system-ui, sans-serif; color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
+
+/* notes card spans the row (it was squeezed into one column) */
+.pic--notes { grid-column: 1 / -1; }
+.pic--notes .pic__row { flex-wrap: wrap; }
+.pnote { position: relative; padding: 0; display: block; }
+.pnote__link { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 12px 48px 12px 14px; color: inherit; text-decoration: none; }
+.pnote__share { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--dim); cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+.pnote__share svg { width: 16px; height: 16px; }
+.pnote__share:hover, .pnote__share:focus-visible { color: var(--text); background: var(--surface); border-color: var(--line); }
+.pnote__share.is-copied { color: var(--green); }
+.pnote__share[data-tip]::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 6px); white-space: nowrap; font-size: .75rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; }
+/* note sharing */
+.note__metarow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nshare { position: relative; }
+.nshare__menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; min-width: 240px; display: grid; padding: 6px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); animation: rise .18s var(--ease) both; }
+.nshare__menu button { text-align: left; font: 500 .9rem Inter, sans-serif; color: var(--text); background: none; border: 0; border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+.nshare__menu button:hover, .nshare__menu button:focus-visible { background: var(--surface-2); outline: none; }
+.nshare__menu button.is-copied { color: var(--green); }
+.prose :is(h1, h2, h3, h4)[data-copied]::after { content: attr(data-copied); margin-left: 10px; font-size: .75rem; font-weight: 500; color: var(--green); vertical-align: middle; }
+@media (max-width: 900px) { .prose .anchor { display: none; } }
