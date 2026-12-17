@@ -125,6 +125,10 @@
             <div class="pic__row"><h2 data-i18n="pi_repo_h">Your top repositories</h2><span class="pic__hint" data-i18n="pi_repo_hint">copy a clone command, open it in ReiCod</span></div>
             <div class="repos" id="piRepos"></div>
           </article>
+          <article class="pic pic--notes">
+            <div class="pic__row"><h2 data-i18n="pi_notes_h">Published notes</h2><span class="pic__hint" id="piNotesHint" data-i18n="pi_notes_hint">from ReiCod, as GitHub gists</span></div>
+            <div class="pnotes" id="piNotes"><i class="sk"></i></div>
+          </article>
           <article class="pic pic--readme">
             <div>
               <h2 data-i18n="pi_rm_h">A badge for your README</h2>
@@ -142,11 +146,6 @@
             <span class="soon__ico"><svg viewBox="0 0 24 24"><use href="#i-sync"/></svg></span>
             <div><h3 data-i18n="p_s1_h">Settings sync</h3><p data-i18n="p_s1_p">Theme, keymap and languages follow you to every computer.</p></div>
             <em data-i18n="p_soon_09">with 0.9</em>
-          </article>
-          <article class="soon__item" style="--c: var(--purple)">
-            <span class="soon__ico"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span>
-            <div><h3 data-i18n="p_s2_h">Notes everywhere</h3><p data-i18n="p_s2_p">Your vault on any machine, synced through git or the cloud. Your choice.</p></div>
-            <em data-i18n="p_soon_03">with 0.5</em>
           </article>
           <article class="soon__item" style="--c: var(--green)">
             <span class="soon__ico"><svg viewBox="0 0 24 24"><use href="#i-device"/></svg></span>
@@ -219,6 +218,7 @@
   <script src="i18n.js"></script>
   <script src="auth.js"></script>
   <script src="app.js"></script>
+  <script src="notes-md.js"></script>
   <script src="profile.js"></script>
 </body>
 </html>

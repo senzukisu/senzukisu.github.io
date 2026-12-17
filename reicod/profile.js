@@ -144,7 +144,9 @@
       events = events.concat(ev);
       if (ev.length < 100) break;
     }
+    const gists = await gh(`https://api.github.com/users/${login}/gists?per_page=100`).catch(() => []);
     const d = {
+      notes: gists.filter(ReiNotes.isNote).map((g) => ({ id: g.id, title: ReiNotes.titleOf(g), files: Object.keys(g.files).filter((f) => /\.(md|markdown)$/i.test(f)).length, at: g.updated_at })),
       repos: repos.map((r) => ({ name: r.name, full: r.full_name, desc: r.description || "", lang: r.language, stars: r.stargazers_count, pushed: r.pushed_at, url: r.html_url, clone: r.clone_url })),
       events: events.map((e) => ({ type: e.type, at: e.created_at, n: e.type === "PushEvent" ? Math.max(1, e.payload?.size || e.payload?.commits?.length || 1) : 1 })),
     };
@@ -154,6 +156,7 @@
 
   function drawInsights(p) {
     if (!data) return;
+    drawNotes(p);
     const { repos, events } = data;
 
     // languages: by number of your own repos
@@ -244,6 +247,17 @@
     if (document.querySelector(".pic--act.is-in")) countUp("#piStreak b");
   }
 
+  function drawNotes(p) {
+    const list = data.notes || [], mine = !isPublic();
+    $("#piNotes").innerHTML = list.length
+      ? list.slice(0, 8).map((n, i) => `<a class="pnote" href="note.html?g=${encodeURIComponent(n.id)}" style="--d:${i * 60}ms">
+          <span class="pnote__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-note"/></svg></span>
+          <span class="pnote__t">${escH(n.title)}</span>
+          <span class="pnote__m">${n.files > 1 ? `${n.files} ${ru() ? plural(n.files, "заметка", "заметки", "заметок") : "notes"} · ` : ""}${ago(n.at)}</span></a>`).join("")
+      : `<p class="pnotes__empty">${mine
+          ? T("Nothing published yet. In ReiCod, open a note and choose <b>Publish</b>: it becomes a public gist and shows up here.", "Пока ничего не опубликовано. В ReiCod откройте заметку и выберите <b>Опубликовать</b>: она станет публичным gist и появится здесь.")
+          : T(`@${escH(p.login)} hasn't published any notes yet.`, `@${escH(p.login)} пока не публиковал заметок.`)}</p>`;
+  }
   async function insights(p) {
     if (!p || loadedFor === p.login) { drawInsights(p); return; }
     loadedFor = p.login;
