@@ -2424,3 +2424,9 @@ body.has-notice #main { margin-top: calc(var(--notice-h, 0px) + 12px); }
 .me__badges { position: relative; z-index: 30; }
 .mb:hover, .mb:focus-visible { z-index: 70; }
 .mb__tip { background: var(--surface); isolation: isolate; }
+
+/* the website link hidden from visitors: the owner sees it struck through, no pill */
+.fact.fact--site.is-guestoff { opacity: .5; text-decoration: line-through; }
+/* dots between facts only between the ones that are actually shown */
+.me__facts .fact + .fact::before { content: none; }
+.me__facts .fact:not(.is-pubhidden):not([hidden]) ~ .fact:not(.is-pubhidden):not([hidden])::before { content: "·"; margin: 0 9px; color: var(--dim); }

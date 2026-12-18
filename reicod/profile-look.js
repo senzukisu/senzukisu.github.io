@@ -47,6 +47,7 @@
     ["langs", ".pic--langs", ["Languages", "Языки", "Мови"], ["What you write in", "На чём вы пишете", "Якими мовами ви пишете"]],
     ["time", ".pic--time", ["Coding hours", "Время работы", "Час роботи"], ["When you usually code", "Когда вы обычно пишете код", "Коли ви зазвичай пишете код"]],
     ["repos", ".pic--repos", ["Repositories", "Репозитории", "Репозиторії"], ["Your top repositories tab", "Вкладка с лучшими репозиториями", "Вкладка з найкращими репозиторіями"]],
+    ["site", ".fact--site", ["Website link", "Ссылка на сайт", "Посилання на сайт"], ["The website from your GitHub profile, under your name", "Сайт из вашего профиля GitHub, под ником", "Сайт із вашого профілю GitHub, під ніком"]],
     ["badges", ".pic--badges", ["Badges", "Значки", "Значки"], ["Badges and the one next to your name", "Значки и значок рядом с именем", "Значки й значок поруч з ім’ям"]],
   ];
 
@@ -86,6 +87,7 @@
     PARTS.forEach(([k, sel]) => {
       const el = $(sel); if (!el) return;
       const off = hide.includes(k);
+      if (k === "site") { el.classList.toggle("is-pubhidden", off && !mine); el.classList.toggle("is-guestoff", off && mine); el.title = off && mine ? T("Hidden from visitors", "Скрыто от гостей", "Приховано від гостей") : ""; return; }
       el.classList.toggle("is-pubhidden", off && !mine);
       el.classList.toggle("is-private", off && mine);
       el.dataset.private = T("🔒 hidden from visitors", "🔒 скрыто от гостей", "🔒 приховано від гостей");

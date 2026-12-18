@@ -113,11 +113,15 @@
     $("#pGh").href = p.url;
     $("#pBio").textContent = p.bio || "";
     $("#pBio").hidden = !p.bio;
-    const facts = [p.location, p.company, p.blog && p.blog.replace(/^https?:\/\//, "")].filter(Boolean);
+    const facts = [p.location, p.company].filter(Boolean);
+    const site = p.blog && p.blog.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    // the website can be hidden from visitors in Settings; the owner still sees it, struck through
+    const siteOff = ((window.rcLook && window.rcLook.get()) || {}).hide?.includes("site");
     // a row of small facts under the login, so the header never looks empty
     const chip = (t, cls = "") => `<span class="fact${cls}">${t}</span>`;
     $("#pFacts").innerHTML = [
       ...facts.map((f) => chip(escH(f))),
+      ...(site && !(siteOff && isPublic()) ? [`<span class="fact fact--site${siteOff ? " is-guestoff" : ""}" title="${siteOff ? escH(T("Hidden from visitors", "Скрыто от гостей", "Приховано від гостей")) : ""}">${escH(site)}</span>`] : []),
       chip(escH(T(`since ${new Date(p.since).getFullYear()}`, `с ${new Date(p.since).getFullYear()}`, `з ${new Date(p.since).getFullYear()}`))),
       chip(escH(ru() ? `${p.repos} ${plural(p.repos, "репозиторий", "репозитория", "репозиториев")}` : uk() ? `${p.repos} ${plural(p.repos, "репозиторій", "репозиторії", "репозиторіїв")}` : `${p.repos} repo${p.repos === 1 ? "" : "s"}`)),
       `<span class="fact fact--lang" id="pTopLang" hidden></span>`,
