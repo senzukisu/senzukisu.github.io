@@ -352,6 +352,8 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
       if (r.ok) synced = await r.json();
     } catch { /* try again next time */ } finally { pushing = false; }
   }
+  // one button per note: the phone's share sheet where there is one, otherwise copy the link
+  const canShare = () => !!navigator.share && matchMedia("(pointer: coarse)").matches;
   function drawNotes(p) {
     const card = $("#piNotesCard");
     if (!p) { card.hidden = true; return; }
@@ -379,8 +381,8 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
           </a>
           <div class="pnote__btns">
             ${mine ? `<button class="pnote__btn pnote__eye${on ? " is-on" : ""}" type="button" data-act="eye" data-note="${escH(n.id)}" aria-pressed="${on}" title="${on ? T("Hide from the profile", "Убрать из профиля", "Прибрати з профілю") : T("Show on the profile", "Показать в профиле", "Показати в профілі")}">${on ? I_EYE : I_EYE_OFF}</button>` : ""}
-            <button class="pnote__btn" type="button" data-act="copy" data-note="${escH(n.id)}" title="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}" aria-label="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}">${I_LINK}</button>
-            <button class="pnote__btn" type="button" data-act="share" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Share", "Поделиться", "Поділитися")}" aria-label="${T("Share", "Поделиться", "Поділитися")}">${I_SHARE}</button>
+            ${canShare() ? `<button class="pnote__btn" type="button" data-act="share" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Share", "Поделиться", "Поділитися")}" aria-label="${T("Share", "Поделиться", "Поділитися")}">${I_SHARE}</button>`
+              : `<button class="pnote__btn" type="button" data-act="copy" data-note="${escH(n.id)}" title="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}" aria-label="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}">${I_LINK}</button>`}
           </div>
         </div>`;
       }).join("")
