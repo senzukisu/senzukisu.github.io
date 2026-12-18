@@ -39,7 +39,20 @@
   // ?u=login opens anyone's profile, read from public GitHub data only. Your own login means your own page.
   const asked = (new URLSearchParams(location.search).get("u") || "").trim();
   const wanted = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(asked) ? asked : "";
-  const isPublic = () => !!wanted && (!auth.profile || auth.profile.login.toLowerCase() !== wanted.toLowerCase());
+  // &view=guest shows your own page exactly as visitors see it
+  const asGuest = new URLSearchParams(location.search).get("view") === "guest";
+  const isPublic = () => !!wanted && (asGuest || !auth.profile || auth.profile.login.toLowerCase() !== wanted.toLowerCase());
+  if (asGuest && wanted) {
+    const bar = document.createElement("div");
+    bar.className = "guestbar"; bar.setAttribute("role", "status");
+    const own = () => auth.profile && auth.profile.login.toLowerCase() === wanted.toLowerCase();
+    const draw = () => {
+      bar.hidden = !own();
+      bar.innerHTML = `<span>👁️ ${T("This is how visitors see your profile.", "Так ваш профиль видят другие.", "Так ваш профіль бачать інші.")}</span><a class="btn btn--primary btn--sm" href="profile.html">${T("Back to editing", "Вернуться к настройке", "Повернутися до налаштування")}</a>`;
+    };
+    draw(); document.addEventListener("rc:lang", draw); auth.onChange(draw);
+    document.body.appendChild(bar);
+  }
   let pub = null;
   const shareUrl = (login) => `${location.origin}${location.pathname}?u=${encodeURIComponent(login)}`;
 
@@ -83,7 +96,8 @@
     $("#me").hidden = !p;
     document.body.classList.toggle("is-in", !!p);
     $("#pOut").hidden = open;
-    $("#pubBar").hidden = !open;
+    // in visitor view of your own page the bottom strip says it all
+    $("#pubBar").hidden = !open || (asGuest && !!auth.profile && auth.profile.login.toLowerCase() === wanted.toLowerCase());
     if (open && p) {
       $("#pubText").innerHTML = T(`You're looking at <b>@${escH(p.login)}</b>'s ReiCod profile.`, `Это профиль ReiCod пользователя <b>@${escH(p.login)}</b>.`, `Це профіль ReiCod користувача <b>@${escH(p.login)}</b>.`);
       $("#pubCta").textContent = auth.profile ? T("Back to my profile", "К моему профилю", "До мого профілю") : T("Make your own", "Сделать свой", "Створити свій");
@@ -401,6 +415,13 @@
   async function loadPublic() {
     $("#gate").hidden = true;
     try {
+      // your own page in visitor view: the session already has your public profile, no need to ask GitHub
+      const me = auth.profile;
+      if (asGuest && me && me.login.toLowerCase() === wanted.toLowerCase()) {
+        pub = { login: me.login, name: me.name, avatar: me.avatar, url: me.url, bio: me.bio, location: me.location, blog: me.blog, company: me.company,
+          repos: me.repos, followers: me.followers, following: me.following, since: me.since };
+        render(pub); insights(pub); return;
+      }
       const u = await gh(`https://api.github.com/users/${encodeURIComponent(wanted)}`);
       pub = { login: u.login, name: u.name, avatar: u.avatar_url, url: u.html_url, bio: u.bio, location: u.location, blog: u.blog, company: u.company,
         repos: u.public_repos, followers: u.followers, following: u.following, since: u.created_at };

@@ -2358,3 +2358,10 @@ html[lang="uk"] .mn-new::after { content: "нова"; }
 .post__foot { display: flex; gap: 10px; margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
 @media (max-width: 760px) { .news { padding-top: 90px; } .news__grid.has-lead .ncard:first-child { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .news__grid.has-lead .ncard:first-child .ncard__img { min-height: 0; aspect-ratio: 16 / 9; } }
 .notice.is-out { opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .25s; }
+
+/* your own profile in visitor view */
+.guestbar { position: fixed; left: 50%; bottom: 20px; z-index: 80; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line-2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); font-size: .9rem; animation: rise .5s var(--ease) both; width: max-content; max-width: calc(100vw - 24px); }
+.guestbar .btn { white-space: nowrap; flex: none; }
+.guestbar[hidden] { display: none; }
+@media (max-width: 560px) { .guestbar { flex-direction: column; gap: 8px; padding: 10px 12px; text-align: center; } }
