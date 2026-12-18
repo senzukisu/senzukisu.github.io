@@ -58,7 +58,7 @@
     }
     const n = $$("#piRepos .repo").length; $("#tabRepoN").textContent = n || "";
     const k = $$("#piNotes .pnote").length; $("#tabNoteN").textContent = k || "";
-    go((location.hash || "").slice(1) || tab, false);
+    go((location.hash || "").slice(1).split("/")[0] || tab, false);
   }
   document.addEventListener("rc:profile", () => requestAnimationFrame(setup));
   document.addEventListener("rc:badges", () => requestAnimationFrame(() => { $("#tabRepoN").textContent = $$("#piRepos .repo").length || ""; $("#tabNoteN").textContent = $$("#piNotes .pnote").length || ""; }));
@@ -73,7 +73,7 @@
 
   /* ---------- admin: sub-tabs ---------- */
   const panel = $("#adminPanel");
-  let A = null, R = null, loading = false, filter = "", sub = "home", busy = false;
+  let A = null, R = null, loading = false, filter = "", lookFilter = "", sub = "home", busy = false, relAll = false, edit = null, preview = false;
   const ago = (t) => {
     const m = Math.round((Date.now() - t) / 60e3);
     if (m < 1) return T("just now", "только что", "щойно");
@@ -81,7 +81,7 @@
     const h = Math.round(m / 60); if (h < 24) return T(`${h} h ago`, `${h} ч назад`, `${h} год тому`);
     const d = Math.round(h / 24); return T(`${d} d ago`, `${d} дн назад`, `${d} дн тому`);
   };
-  const day = (t) => new Date(t).toLocaleDateString(window.rcLang.locale(), { day: "numeric", month: "short", year: "numeric" });
+  const day = (t) => { const d = new Date(t); return d.toLocaleDateString(window.rcLang.locale(), d.getFullYear() === new Date().getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" }); };
   const num = (n) => Number(n || 0).toLocaleString(window.rcLang.locale());
   const post = (body) => fetch(`${auth.api}/admin`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.token()}` }, body: JSON.stringify(body) })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
@@ -90,6 +90,7 @@
     ["users", ["People", "Люди", "Люди"], "👥"],
     ["looks", ["Profiles", "Профили", "Профілі"], "🎨"],
     ["bans", ["Bans", "Баны", "Бани"], "⛔"],
+    ["news", ["News", "Новости", "Новини"], "📰"],
     ["notice", ["Notice", "Объявление", "Оголошення"], "📣"],
     ["releases", ["Releases", "Релизы", "Релізи"], "📦"],
   ];
@@ -109,6 +110,7 @@
     if (a && a.error === 401) { auth.signOut(); return; }
     A = a; R = { rel, repo, rate, ms: Math.round(performance.now() - t0) };
     loading = false; drawAdmin();
+    document.dispatchEvent(new Event("rc:admin-loaded"));
   }
 
   const kpi = (ico, c, v, l) => `<div class="adm__kpi" style="--c:${c}"><span>${ico}</span><b>${v}</b><small>${l}</small></div>`;
@@ -173,17 +175,19 @@
   }
 
   function viewLooks() {
+    const looks = (A.looks || []).filter((l) => !lookFilter || [l.login, l.status, l.about, l.banner, l.accent].join(" ").toLowerCase().includes(lookFilter));
     return `<article class="adm__card">
-      <h3>${T("Customised profiles", "Оформленные профили", "Оформлені профілі")} <em>${num((A.looks || []).length)}</em></h3>
+      <div class="adm__row"><h3>${T("Customised profiles", "Оформленные профили", "Оформлені профілі")} <em>${num((A.looks || []).length)}</em></h3>
+        <input class="adm__search" type="search" placeholder="${T("Login, status, about…", "Логин, статус, о себе…", "Логін, статус, про себе…")}" value="${escH(lookFilter)}" data-adm="lookfilter"></div>
       <p class="adm__muted">${T("Clear a look if a status or about text breaks the rules. The person can set it again; ban them to stop that.", "Сбросьте оформление, если статус или «о себе» нарушает правила. Человек сможет настроить его снова, чтобы запретить, дайте бан.", "Скиньте оформлення, якщо статус або «про себе» порушує правила. Людина зможе налаштувати його знову, щоб заборонити, дайте бан.")}</p>
-      <div class="adm__looks">${(A.looks || []).map((l) => `<div class="adm__look" style="--c:${{ blue: "#7cb7ff", purple: "#b18cff", green: "#5fd38d", teal: "#4fd1c5", gold: "#f0c05e", orange: "#f39a5b", pink: "#f27ab8", red: "#f2716b" }[l.accent] || "#7cb7ff"}">
+      <div class="adm__looks">${looks.map((l) => `<div class="adm__look" style="--c:${{ blue: "#7cb7ff", purple: "#b18cff", green: "#5fd38d", teal: "#4fd1c5", gold: "#f0c05e", orange: "#f39a5b", pink: "#f27ab8", red: "#f2716b" }[l.accent] || "#7cb7ff"}">
         <div class="adm__lookhead">${userCell(l.login, "")}<span class="adm__chip">${escH(l.banner || "aurora")}</span>${l.at ? `<small>${ago(l.at)}</small>` : ""}</div>
         <p class="adm__st">${escH(l.emoji || "")} ${escH(l.status || T("no status", "без статуса", "без статусу"))}</p>
         ${l.about ? `<p class="adm__about">${escH(l.about)}</p>` : ""}
         ${(l.links || []).length ? `<p class="adm__muted">${l.links.map((x) => escH(x)).join(" · ")}</p>` : ""}
         <div class="adm__lookbtns"><button class="btn btn--ghost btn--sm" type="button" data-clear="${escH(l.login)}">${T("Clear look", "Сбросить оформление", "Скинути оформлення")}</button>
         ${l.login.toLowerCase() === String(A.me || "").toLowerCase() ? "" : `<button class="btn btn--ghost btn--sm adm__red" type="button" data-ban="${escH(l.login)}">${T("Ban", "Бан", "Бан")}</button>`}</div>
-      </div>`).join("") || empty(T("Nobody has customised a profile yet.", "Профиль пока никто не оформлял.", "Профіль поки ніхто не оформлював."))}</div></article>`;
+      </div>`).join("") || empty(lookFilter ? T("Nothing found.", "Ничего не найдено.", "Нічого не знайдено.") : T("Nobody has customised a profile yet.", "Профиль пока никто не оформлял.", "Профіль поки ніхто не оформлював."))}</div></article>`;
   }
 
   function viewBans() {
@@ -215,10 +219,69 @@
   }
 
   function viewReleases(dl, total) {
-    const top = Math.max(1, ...dl.map((x) => x.n));
+    const top = Math.max(1, ...dl.map((x) => x.n)), show = relAll ? dl : dl.slice(0, 5);
     return `<article class="adm__card">
-      <h3>${T("Downloads by release", "Скачивания по релизам", "Завантаження за релізами")} <em>${num(total)}</em></h3>
-      <div class="adm__bars">${dl.map((x, i) => `<div class="adm__bar" style="--w:${(x.n / top) * 100}%;--d:${i * 40}ms"><span>${escH(x.tag)}</span><i><em></em></i><b>${num(x.n)}</b><small>${T("setup", "устан.", "інстал.")} ${num(x.setup)} · zip ${num(x.n - x.setup)} · ${day(x.at)}</small></div>`).join("") || empty(T("No releases yet.", "Релизов пока нет.", "Релізів поки немає."))}</div>
+      <div class="adm__row"><h3>${T("Downloads by release", "Скачивания по релизам", "Завантаження за релізами")} <em>${num(total)}</em></h3>
+        ${dl[0] ? `<span class="adm__muted">${T("Latest", "Последний", "Останній")}: <b>${escH(dl[0].tag)}</b> · ${num(dl[0].n)}</span>` : ""}</div>
+      <div class="adm__rels">${show.map((x, i) => `<details class="adm__rel" style="--w:${(x.n / top) * 100}%;--d:${i * 40}ms"${i === 0 ? " open" : ""}>
+        <summary><span class="adm__reltag">${escH(x.tag)}</span><i><em></em></i><b>${num(x.n)}</b></summary>
+        <div class="adm__relmore"><span>${T("Installer", "Установщик", "Інсталятор")} <b>${num(x.setup)}</b></span><span>${T("Portable zip", "Портативный zip", "Портативний zip")} <b>${num(x.n - x.setup)}</b></span><span>${day(x.at)}</span>
+          <a href="https://github.com/senzukisu/reicod/releases/tag/${encodeURIComponent(x.tag)}" target="_blank" rel="noopener">GitHub ↗</a></div>
+      </details>`).join("") || empty(T("No releases yet.", "Релизов пока нет.", "Релізів поки немає."))}</div>
+      ${dl.length > 5 ? `<button class="adm__showall" type="button" data-adm="relall">${relAll ? T("Show less", "Свернуть", "Згорнути") : T(`Show all ${dl.length}`, `Показать все ${dl.length}`, `Показати всі ${dl.length}`)}</button>` : ""}
+    </article>`;
+  }
+
+  /* news: a list of posts and an editor with Markdown, pictures, pin and draft */
+  const NTAGS = [["news", T("News", "Новости", "Новини")], ["release", T("Release", "Релиз", "Реліз")], ["update", T("Update", "Обновление", "Оновлення")], ["guide", T("Guide", "Гайд", "Гайд")], ["event", T("Event", "Событие", "Подія")]];
+  function viewNews() {
+    const posts = A.posts || [];
+    if (edit) {
+      const p = edit;
+      return `<article class="adm__card nwe">
+        <div class="adm__row"><h3>${p.id ? T("Edit post", "Редактирование", "Редагування") : T("New post", "Новая запись", "Новий запис")}</h3>
+          <button class="btn btn--ghost btn--sm" type="button" data-adm="newsback">← ${T("All posts", "Все записи", "Усі записи")}</button></div>
+        <form class="nwe__form" data-adm="post">
+          <input class="nwe__title" name="title" maxlength="140" required placeholder="${T("Title", "Заголовок", "Заголовок")}" value="${escH(p.title || "")}">
+          <div class="nwe__row">
+            <label>${T("Kind", "Тип", "Тип")}<select name="tag">${NTAGS.map(([k, n]) => `<option value="${k}"${p.tag === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+            <label class="nwe__chk"><input type="checkbox" name="pinned"${p.pinned ? " checked" : ""}> 📌 ${T("Pinned", "Закрепить", "Закріпити")}</label>
+            <label class="nwe__chk"><input type="checkbox" name="draft"${p.draft ? " checked" : ""}> ${T("Draft (only you see it)", "Черновик (видите только вы)", "Чернетка (бачите лише ви)")}</label>
+          </div>
+          <div class="nwe__cover">
+            <span class="nwe__lbl">${T("Cover picture", "Обложка", "Обкладинка")}</span>
+            <div class="nwe__coverrow"><input name="cover" type="url" placeholder="https://…" value="${escH(p.cover || "")}">
+              <button class="btn btn--ghost btn--sm" type="button" data-adm="upcover">${T("Upload", "Загрузить", "Завантажити")}</button>
+              ${p.cover ? `<button class="btn btn--ghost btn--sm" type="button" data-adm="nocover">✕</button>` : ""}</div>
+            ${p.cover ? `<img class="nwe__coverpv" src="${escH(p.cover)}" alt="">` : ""}
+          </div>
+          <div class="nwe__tools" role="toolbar">
+            ${[["b", "B", T("Bold", "Жирный", "Жирний")], ["i", "<i>I</i>", T("Italic", "Курсив", "Курсив")], ["h", "H", T("Heading", "Заголовок", "Заголовок")], ["q", "❝", T("Quote", "Цитата", "Цитата")], ["ul", "•", T("List", "Список", "Список")], ["code", "&lt;/&gt;", T("Code", "Код", "Код")], ["link", "🔗", T("Link", "Ссылка", "Посилання")], ["img", "🖼️", T("Picture by link", "Картинка по ссылке", "Картинка за посиланням")], ["up", "⬆️", T("Upload a picture", "Загрузить картинку", "Завантажити картинку")], ["note", "💡", T("Callout", "Выноска", "Виноска")], ["hr", "—", T("Divider", "Разделитель", "Роздільник")]]
+              .map(([k, l, t]) => `<button type="button" data-md="${k}" title="${t}" aria-label="${t}">${l}</button>`).join("")}
+            <span class="nwe__sp"></span>
+            <button type="button" class="nwe__pv${preview ? " is-on" : ""}" data-adm="preview">${preview ? T("Write", "Писать", "Писати") : T("Preview", "Предпросмотр", "Попередній перегляд")}</button>
+          </div>
+          <textarea class="nwe__body" name="body" rows="16" maxlength="30000" placeholder="${T("Write in Markdown. Drop or paste a picture to upload it.", "Пишите в Markdown. Перетащите или вставьте картинку, чтобы загрузить её.", "Пишіть у Markdown. Перетягніть або вставте картинку, щоб завантажити її.")}"${preview ? " hidden" : ""}>${escH(p.body || "")}</textarea>
+          <div class="nwe__preview prose"${preview ? "" : " hidden"}></div>
+          <div class="nwe__foot"><span class="adm__muted nwe__msg" role="status"></span>
+            ${p.id ? `<a class="btn btn--ghost btn--sm" href="news.html?p=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${T("Open", "Открыть", "Відкрити")} ↗</a>` : ""}
+            <button class="btn btn--primary btn--sm" type="submit">${p.id ? T("Save", "Сохранить", "Зберегти") : T("Publish", "Опубликовать", "Опублікувати")}</button></div>
+        </form>
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden data-adm="file">
+      </article>`;
+    }
+    return `<article class="adm__card">
+      <div class="adm__row"><h3>${T("News", "Новости", "Новини")} <em>${num(posts.length)}</em></h3>
+        <div class="adm__tools"><a class="btn btn--ghost btn--sm" href="news.html" target="_blank" rel="noopener">${T("Open page", "Страница", "Сторінка")} ↗</a>
+        <button class="btn btn--primary btn--sm" type="button" data-adm="newpost">+ ${T("New post", "Новая запись", "Новий запис")}</button></div></div>
+      <div class="nwl">${posts.map((p) => `<div class="nwl__i${p.draft ? " is-draft" : ""}">
+        ${p.cover ? `<img src="${escH(p.cover)}" alt="" loading="lazy">` : `<span class="nwl__ph">📰</span>`}
+        <div class="nwl__t"><b>${p.pinned ? "📌 " : ""}${escH(p.title)}</b><small>${escH((NTAGS.find((x) => x[0] === p.tag) || NTAGS[0])[1])} · ${day(p.at)}${p.edited ? ` · ${T("edited", "изменено", "змінено")}` : ""}${p.draft ? ` · <i class="adm__tag">${T("draft", "черновик", "чернетка")}</i>` : ""}</small></div>
+        <span class="adm__acts">
+          <button type="button" class="adm__act" data-pin="${escH(p.id)}" data-on="${p.pinned ? 1 : 0}" title="${p.pinned ? T("Unpin", "Открепить", "Відкріпити") : T("Pin", "Закрепить", "Закріпити")}">${p.pinned ? T("Unpin", "Открепить", "Відкріпити") : T("Pin", "Закрепить", "Закріпити")}</button>
+          <button type="button" class="adm__act" data-edit="${escH(p.id)}">${T("Edit", "Изменить", "Змінити")}</button>
+          <button type="button" class="adm__act adm__act--red" data-del="${escH(p.id)}" aria-label="${T("Delete", "Удалить", "Видалити")}">✕</button></span>
+      </div>`).join("") || empty(T("No posts yet. Write the first one.", "Записей пока нет. Напишите первую.", "Записів поки немає. Напишіть перший."))}</div>
     </article>`;
   }
 
@@ -231,8 +294,8 @@
     const users = A.users || [];
     const dl = (R.rel || []).filter((r) => !r.draft).map((r) => ({ tag: r.tag_name, at: r.published_at, n: (r.assets || []).reduce((s, x) => s + x.download_count, 0), setup: (r.assets || []).filter((x) => /\.exe$/i.test(x.name)).reduce((s, x) => s + x.download_count, 0) }));
     const total = dl.reduce((s, x) => s + x.n, 0);
-    const count = { users: users.length, looks: (A.looks || []).length, bans: (A.bans || []).length };
-    const body = { home: () => viewHome(users, dl, total), users: () => viewUsers(users), looks: viewLooks, bans: viewBans, notice: viewNotice, releases: () => viewReleases(dl, total) }[sub]();
+    const count = { users: users.length, looks: (A.looks || []).length, bans: (A.bans || []).length, news: (A.posts || []).length };
+    const body = { home: () => viewHome(users, dl, total), users: () => viewUsers(users), looks: viewLooks, bans: viewBans, news: viewNews, notice: viewNotice, releases: () => viewReleases(dl, total) }[sub]();
     panel.innerHTML = `
       <header class="adm__head">
         <div><h2>${T("Admin", "Админ-панель", "Адмін-панель")}</h2><p>${T("Only you see this. The server checks every request.", "Это видите только вы. Сервер проверяет каждый запрос.", "Це бачите лише ви. Сервер перевіряє кожен запит.")}</p></div>
@@ -240,12 +303,69 @@
       </header>
       <nav class="adm__subs" role="tablist">${SUBS.map(([k, n, ico]) => `<button type="button" role="tab" data-sub="${k}" aria-selected="${sub === k}"><span aria-hidden="true">${ico}</span>${T(...n)}${count[k] ? `<em>${count[k]}</em>` : ""}</button>`).join("")}</nav>
       <div class="adm__body tab-in">${body}</div>`;
+    if (sub === "news" && edit && preview) drawPreview();
+  }
+  // keep what's typed in the editor when the panel redraws
+  function grab() {
+    const f = $('[data-adm="post"]', panel); if (!f || !edit) return;
+    const fd = new FormData(f);
+    edit = { ...edit, title: fd.get("title"), tag: fd.get("tag"), cover: fd.get("cover"), pinned: !!fd.get("pinned"), draft: !!fd.get("draft"), body: preview ? edit.body : fd.get("body") };
+  }
+  function drawPreview() {
+    const el = $(".nwe__preview", panel); if (!el) return;
+    el.innerHTML = "";
+    if (window.ReiNotes) el.append(window.ReiNotes.full(edit.body || "")); else el.textContent = edit.body || "";
+  }
+  async function upload(file) {
+    if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error(T("PNG, JPG, WebP or GIF only", "Только PNG, JPG, WebP или GIF", "Лише PNG, JPG, WebP або GIF"));
+    if (file.size > 3 * 1024 * 1024) throw new Error(T("Up to 3 MB", "До 3 МБ", "До 3 МБ"));
+    const r = await fetch(`${auth.api}/upload`, { method: "POST", headers: { "Content-Type": file.type, Authorization: `Bearer ${auth.token()}` }, body: file });
+    if (!r.ok) throw new Error(T("Upload failed", "Не загрузилось", "Не завантажилося"));
+    return (await r.json()).url;
+  }
+  const say = (t) => { const m = $(".nwe__msg", panel); if (m) m.textContent = t; };
+  function insert(before, after = "", ph = "") {
+    const ta = $(".nwe__body", panel); if (!ta) return;
+    const a = ta.selectionStart, b = ta.selectionEnd, sel = ta.value.slice(a, b) || ph;
+    ta.setRangeText(before + sel + after, a, b, "end");
+    ta.focus(); ta.setSelectionRange(a + before.length, a + before.length + sel.length);
+  }
+  let fileFor = "body";
+  async function uploadInto(file) {
+    say(T("Uploading…", "Загружаю…", "Завантажую…"));
+    try {
+      const url = await upload(file);
+      if (fileFor === "cover") { grab(); edit.cover = url; drawAdmin(); say(T("Cover uploaded", "Обложка загружена", "Обкладинку завантажено")); }
+      else { insert(`![${(file.name || "picture").replace(/\.[a-z]+$/i, "").replace(/[[\]]/g, "")}](${url})`, "", ""); say(T("Picture added", "Картинка добавлена", "Картинку додано")); }
+    } catch (err) { say(err.message); }
   }
 
   async function act(fn, ok) { if (busy) return; busy = true; try { await fn(); ok && ok(); await admin(true); } catch { alert(T("That didn't work. Try again.", "Не получилось. Попробуйте ещё раз.", "Не вийшло. Спробуйте ще раз.")); } finally { busy = false; } }
   panel.addEventListener("click", (e) => {
     const s = e.target.closest("[data-sub]"); if (s) { sub = s.dataset.sub; drawAdmin(); return; }
     if (e.target.closest('[data-adm="reload"]')) { admin(true); return; }
+    if (e.target.closest('[data-adm="relall"]')) { relAll = !relAll; drawAdmin(); return; }
+    if (e.target.closest('[data-adm="newpost"]')) { edit = { tag: "news", body: "" }; preview = false; drawAdmin(); $(".nwe__title", panel).focus(); return; }
+    if (e.target.closest('[data-adm="newsback"]')) { if (!confirm(T("Leave the editor? Unsaved changes will be lost.", "Выйти из редактора? Несохранённое пропадёт.", "Вийти з редактора? Незбережене зникне."))) return; edit = null; drawAdmin(); return; }
+    if (e.target.closest('[data-adm="preview"]')) { grab(); preview = !preview; drawAdmin(); return; }
+    if (e.target.closest('[data-adm="nocover"]')) { grab(); edit.cover = ""; drawAdmin(); return; }
+    if (e.target.closest('[data-adm="upcover"]')) { fileFor = "cover"; $('[data-adm="file"]', panel).click(); return; }
+    const mdb = e.target.closest("[data-md]");
+    if (mdb) {
+      if (preview) { grab(); preview = false; drawAdmin(); }
+      const k = mdb.dataset.md;
+      if (k === "up") { fileFor = "body"; $('[data-adm="file"]', panel).click(); return; }
+      if (k === "img") { const u = prompt(T("Picture link (https://…)", "Ссылка на картинку (https://…)", "Посилання на картинку (https://…)"), "https://"); if (u && /^https:\/\/\S+$/.test(u)) insert("![", `](${u})`, T("picture", "картинка", "картинка")); return; }
+      if (k === "link") { const u = prompt(T("Link (https://…)", "Ссылка (https://…)", "Посилання (https://…)"), "https://"); if (u && /^https?:\/\/\S+$/.test(u)) insert("[", `](${u})`, T("text", "текст", "текст")); return; }
+      ({ b: () => insert("**", "**", T("bold", "жирный", "жирний")), i: () => insert("*", "*", T("italic", "курсив", "курсив")), h: () => insert("\n## ", "\n", T("Heading", "Заголовок", "Заголовок")),
+        q: () => insert("\n> ", "\n", T("quote", "цитата", "цитата")), ul: () => insert("\n- ", "\n- ", T("item", "пункт", "пункт")), code: () => insert("\n```\n", "\n```\n", "code"),
+        note: () => insert("\n> [!NOTE]\n> ", "\n", T("Something worth noticing", "Что-то важное", "Щось важливе")), hr: () => insert("\n\n---\n\n") })[k]();
+      return;
+    }
+    const pin = e.target.closest("[data-pin]"); if (pin) { act(() => post({ pinPost: pin.dataset.pin, pinned: pin.dataset.on !== "1" })); return; }
+    const ed = e.target.closest("[data-edit]"); if (ed) { edit = { ...(A.posts || []).find((p) => p.id === ed.dataset.edit) }; preview = false; drawAdmin(); return; }
+    const del = e.target.closest("[data-del]");
+    if (del) { const p = (A.posts || []).find((x) => x.id === del.dataset.del); if (p && confirm(T(`Delete "${p.title}"? This can't be undone.`, `Удалить «${p.title}»? Это нельзя отменить.`, `Видалити «${p.title}»? Це не можна скасувати.`))) act(() => post({ deletePost: p.id })); return; }
     if (e.target.closest('[data-adm="csv"]')) {
       const rows = [["login", "name", "first", "last", "signins", "visits"], ...(A.users || []).map((u) => [u.login, u.name || "", new Date(u.first).toISOString(), new Date(u.last).toISOString(), u.n, u.visits || 0])];
       const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -265,14 +385,38 @@
     e.preventDefault();
     const fd = new FormData(e.target);
     if (e.target.dataset.adm === "banform") act(() => post({ ban: String(fd.get("login")).trim(), reason: String(fd.get("reason") || "") }));
+    if (e.target.dataset.adm === "post") {
+      grab();
+      if (busy) return; busy = true; say(T("Saving…", "Сохраняю…", "Зберігаю…"));
+      post({ post: edit }).then(async (j) => { busy = false; edit = null; await admin(true); toastAdm(j.post && j.post.draft ? T("Draft saved", "Черновик сохранён", "Чернетку збережено") : T("Published", "Опубликовано", "Опубліковано")); })
+        .catch(() => { busy = false; say(T("Couldn't save. Try again.", "Не сохранилось. Попробуйте ещё раз.", "Не збереглося. Спробуйте ще раз.")); });
+      return;
+    }
     if (e.target.dataset.adm === "notice") act(() => post({ notice: { text: fd.get("text"), kind: fd.get("kind"), link: fd.get("link"), days: Number(fd.get("days")) } }));
   });
   panel.addEventListener("input", (e) => {
-    if (e.target.dataset.adm !== "filter") return;
-    filter = e.target.value.trim().toLowerCase();
+    const k = e.target.dataset.adm;
+    if (k !== "filter" && k !== "lookfilter") return;
+    if (k === "filter") filter = e.target.value.trim().toLowerCase(); else lookFilter = e.target.value.trim().toLowerCase();
     const pos = e.target.selectionStart; drawAdmin();
-    const s = $(".adm__search", panel); s.focus(); s.setSelectionRange(pos, pos);
+    const s = $(`[data-adm="${k}"]`, panel); s.focus(); s.setSelectionRange(pos, pos);
   });
+  panel.addEventListener("change", (e) => { if (e.target.dataset.adm === "file") { const f = e.target.files[0]; e.target.value = ""; if (f) uploadInto(f); } });
+  // drop or paste a picture into the post body
+  panel.addEventListener("paste", (e) => { if (!e.target.classList.contains("nwe__body")) return; const f = [...(e.clipboardData.files || [])].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); fileFor = "body"; uploadInto(f); } });
+  panel.addEventListener("dragover", (e) => { if (e.target.classList.contains("nwe__body")) e.preventDefault(); });
+  panel.addEventListener("drop", (e) => { if (!e.target.classList.contains("nwe__body")) return; const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); if (f) { e.preventDefault(); fileFor = "body"; uploadInto(f); } });
+  // Ctrl+B / Ctrl+I / Ctrl+S in the editor
+  panel.addEventListener("keydown", (e) => {
+    if (!e.target.closest(".nwe__form") || !(e.ctrlKey || e.metaKey)) return;
+    const k = e.key.toLowerCase();
+    if (k === "b" || k === "i") { e.preventDefault(); $(`[data-md="${k}"]`, panel).click(); }
+    if (k === "s") { e.preventDefault(); $(".nwe__form", panel).requestSubmit(); }
+  });
+  function toastAdm(t) { const el = document.createElement("div"); el.className = "toast is-on"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.classList.remove("is-on"), 2000); setTimeout(() => el.remove(), 2400); }
+  // open the editor straight from a post page: profile.html#admin/news/<id>
+  const deep = location.hash.match(/^#admin\/news\/(.+)$/);
+  if (deep) { sub = "news"; document.addEventListener("rc:admin-loaded", () => { const p = (A.posts || []).find((x) => x.id === decodeURIComponent(deep[1])); if (p) { edit = { ...p }; drawAdmin(); } }, { once: true }); }
   // the profile may have been drawn before this file loaded
   if (window.rcProfile.current()) requestAnimationFrame(setup);
 })();

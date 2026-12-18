@@ -11,11 +11,15 @@
   const ACCENTS = {
     blue: "#7cb7ff", purple: "#b18cff", green: "#5fd38d", teal: "#4fd1c5",
     gold: "#f0c05e", orange: "#f39a5b", pink: "#f27ab8", red: "#f2716b",
+    mint: "#7ee0c3", sky: "#6fd3ff", lime: "#b5e06b", lavender: "#c9b3ff", coral: "#ff8f7a", rose: "#ff9ec4", silver: "#c3ccd8", crimson: "#e5484d",
   };
   const BANNERS = [
     ["aurora", ["Aurora", "Сияние", "Сяйво"]],
     ["flow", ["Currents", "Течение", "Течія"]],
-    ["dunes", ["Sand room", "Песчаная комната", "Піщана кімната"]],
+    ["synth", ["Synth sunset", "Синт-закат", "Синт-захід"]],
+    ["ocean", ["Moonlit sea", "Лунное море", "Місячне море"]],
+    ["night", ["Night city", "Ночной город", "Нічне місто"]],
+    ["peaks", ["Dusk peaks", "Закат в горах", "Захід у горах"]],
     ["waves", ["Waves", "Волны", "Хвилі"]],
     ["stars", ["Stars", "Звёзды", "Зорі"]],
     ["grid", ["Grid", "Сетка", "Сітка"]],
@@ -29,8 +33,13 @@
     ["glow", ["Glow", "Свечение", "Сяйво"]],
     ["plain", ["Simple", "Простая", "Проста"]],
   ];
+  const FRAMES = [
+    ["none", ["None", "Нет", "Немає"]], ["double", ["Double", "Двойная", "Подвійна"]], ["dashed", ["Dashed", "Пунктир", "Пунктир"]],
+    ["neon", ["Neon", "Неон", "Неон"]], ["gold", ["Gold", "Золото", "Золото"]], ["pixel", ["Pixel", "Пиксели", "Пікселі"]],
+    ["petals", ["Petals", "Лепестки", "Пелюстки"]], ["gear", ["Gear", "Шестерня", "Шестерня"]],
+  ];
   const EMOJI = ["🦀", "☕", "🌙", "🔥", "🎧", "🚀", "🧠", "🌱", "🎮", "📚", "✨", "💤"];
-  const DEF = { accent: "blue", banner: "aurora", ring: "spin", font: "sans", cards: "solid", corners: "round", emoji: "", status: "", pins: ["all"], hide: [], about: "", links: [] };
+  const DEF = { accent: "blue", banner: "aurora", ring: "spin", frame: "none", font: "sans", cards: "solid", corners: "round", emoji: "", status: "", pins: ["all"], hide: [], about: "", links: [] };
   const PARTS = [
     ["about", "#pAbout", ["About", "О себе", "Про себе"], ["Your text and links", "Ваш текст и ссылки", "Ваш текст і посилання"]],
     ["stats", "#pStats", ["Numbers", "Цифры", "Цифри"], ["Repos, followers, years on GitHub", "Репозитории, подписчики, годы на GitHub", "Репозиторії, підписники, роки на GitHub"]],
@@ -51,7 +60,7 @@
     me.style.setProperty("--acc", ACCENTS[L.accent] || ACCENTS.blue);
     me.dataset.accent = L.accent;
     card.dataset.banner = L.banner;
-    card.dataset.ring = L.ring;
+    card.dataset.ring = L.ring; card.dataset.frame = L.frame || "none";
     me.dataset.font = L.font; me.dataset.cards = L.cards; me.dataset.corners = L.corners;
     // drawn scenes for the Currents and Sand room backgrounds
     const sc = $(".scene", card), want = window.rcScenes && window.rcScenes[L.banner] ? L.banner : "";
@@ -133,8 +142,12 @@
           <div class="look__sw">${Object.entries(ACCENTS).map(([k, c]) => `<button type="button" class="sw${d.accent === k ? " is-on" : ""}" data-accent="${k}" style="--c:${c}" aria-label="${k}" aria-pressed="${d.accent === k}"></button>`).join("")}</div>
         </fieldset>
         <fieldset class="look__f">
-          <legend>${T("Avatar ring", "Рамка аватара", "Рамка аватара")}</legend>
+          <legend>${T("Avatar ring", "Обводка аватара", "Обводка аватара")}</legend>
           <div class="look__chips">${RINGS.map(([k, n]) => `<button type="button" class="chip${d.ring === k ? " is-on" : ""}" data-ring="${k}" aria-pressed="${d.ring === k}"><i class="ring-pv ring-pv--${k}"></i>${T(...n)}</button>`).join("")}</div>
+        </fieldset>
+        <fieldset class="look__f">
+          <legend>${T("Avatar frame", "Рамка аватара", "Рамка аватара")}</legend>
+          <div class="look__frames">${FRAMES.map(([k, n]) => `<button type="button" class="frm${d.frame === k ? " is-on" : ""}" data-frame="${k}" aria-pressed="${d.frame === k}"><i class="frm__pv" data-frame="${k}"></i><span>${T(...n)}</span></button>`).join("")}</div>
         </fieldset>
         <fieldset class="look__f">
           <legend>${T("Name font", "Шрифт имени", "Шрифт імені")}</legend>
@@ -233,7 +246,7 @@
       t.parentElement.querySelectorAll(`[data-${attr}]`).forEach((b) => { b.classList.toggle("is-on", b === t); b.setAttribute("aria-pressed", String(b === t)); });
       return true;
     };
-    if (pick("accent", "accent") || pick("banner", "banner") || pick("ring", "ring") || pick("font", "font") || pick("cards", "cards") || pick("corners", "corners")) return;
+    if (pick("accent", "accent") || pick("banner", "banner") || pick("ring", "ring") || pick("frame", "frame") || pick("font", "font") || pick("cards", "cards") || pick("corners", "corners")) return;
     if ("pins" in t.dataset) {
       const v = t.dataset.pins;
       let pins = (draft.pins || []).filter((x) => x !== "all");
