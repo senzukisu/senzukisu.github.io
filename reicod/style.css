@@ -2407,3 +2407,5 @@ body.has-notice #main { margin-top: var(--notice-h, 0px); transition: margin-top
 .mb__tip { bottom: auto; top: calc(100% + 10px); transform: translate(-50%, -6px); z-index: 60; }
 .mb__tip::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--line-2); }
 .mb:hover .mb__tip, .mb:focus-visible .mb__tip { transform: translate(-50%, 0); }
+/* the notice sits under the menu at the top of the page and scrolls away with it, it doesn't float over the content */
+.notice { position: absolute; top: var(--notice-top, 64px); }

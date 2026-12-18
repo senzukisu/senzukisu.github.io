@@ -16,7 +16,11 @@
     el.querySelector(".notice__x").addEventListener("click", () => { el.classList.add("is-out"); setTimeout(() => { el.remove(); document.body.classList.remove("has-notice"); document.documentElement.style.setProperty("--notice-h", "0px"); }, 250); try { localStorage.setItem(key, "1"); } catch { /* ignore */ } });
     (document.getElementById("nav") || document.body.firstElementChild).after(el);
     // push the page down by the strip's height so it never covers anything
-    const fit = () => document.documentElement.style.setProperty("--notice-h", el.isConnected ? `${el.offsetHeight}px` : "0px");
+    const fit = () => {
+      const nav = document.getElementById("nav"), r = document.documentElement.style;
+      r.setProperty("--notice-top", `${nav ? nav.offsetHeight : 64}px`);
+      r.setProperty("--notice-h", el.isConnected ? `${el.offsetHeight}px` : "0px");
+    };
     fit(); addEventListener("resize", fit); document.body.classList.add("has-notice");
   }).catch(() => {});
 })();
