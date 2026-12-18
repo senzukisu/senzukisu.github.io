@@ -79,6 +79,8 @@
     $$("a", links).forEach((a) => {
       const i = ICO[a.getAttribute("href")];
       if (i && !a.querySelector(".nl__ico")) a.insertAdjacentHTML("afterbegin", `<span class="nl__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${i}"/></svg></span>`);
+      // the news icon is drawn inline, so pages don't need a sprite for it
+      if (a.getAttribute("href") === "news.html" && !a.querySelector(".nl__ico")) a.insertAdjacentHTML("afterbegin", '<span class="nl__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 16h3"/></g></svg></span>');
       if (a.pathname === location.pathname || (a.getAttribute("href") === "index.html" && /\/$/.test(location.pathname))) a.classList.add("is-active");
     });
     links.insertAdjacentHTML("beforeend", `<div class="nl__foot">
