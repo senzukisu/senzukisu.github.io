@@ -14,18 +14,23 @@
   };
   const BANNERS = [
     ["aurora", ["Aurora", "Сияние", "Сяйво"]],
+    ["flow", ["Currents", "Течение", "Течія"]],
+    ["dunes", ["Sand room", "Песчаная комната", "Піщана кімната"]],
     ["waves", ["Waves", "Волны", "Хвилі"]],
     ["stars", ["Stars", "Звёзды", "Зорі"]],
     ["grid", ["Grid", "Сетка", "Сітка"]],
     ["plain", ["Plain", "Без фона", "Без тла"]],
   ];
+  const FONTS = [["sans", ["Clean", "Обычный", "Звичайний"]], ["round", ["Rounded", "Округлый", "Округлий"]], ["serif", ["Serif", "С засечками", "Із зарубками"]], ["mono", ["Code", "Как код", "Як код"]]];
+  const CARDS = [["solid", ["Solid", "Плотные", "Щільні"]], ["glass", ["Glass", "Стекло", "Скло"]], ["outline", ["Outline", "Контур", "Контур"]]];
+  const CORNERS = [["round", ["Round", "Круглые", "Круглі"]], ["soft", ["Soft", "Мягкие", "М’які"]], ["sharp", ["Sharp", "Острые", "Гострі"]]];
   const RINGS = [
     ["spin", ["Spinning", "Вращается", "Обертається"]],
     ["glow", ["Glow", "Свечение", "Сяйво"]],
     ["plain", ["Simple", "Простая", "Проста"]],
   ];
   const EMOJI = ["🦀", "☕", "🌙", "🔥", "🎧", "🚀", "🧠", "🌱", "🎮", "📚", "✨", "💤"];
-  const DEF = { accent: "blue", banner: "aurora", ring: "spin", emoji: "", status: "", pin: "", hide: [], about: "", links: [] };
+  const DEF = { accent: "blue", banner: "aurora", ring: "spin", font: "sans", cards: "solid", corners: "round", emoji: "", status: "", pins: ["all"], hide: [], about: "", links: [] };
   const PARTS = [
     ["about", "#pAbout", ["About", "О себе", "Про себе"], ["Your text and links", "Ваш текст и ссылки", "Ваш текст і посилання"]],
     ["stats", "#pStats", ["Numbers", "Цифры", "Цифри"], ["Repos, followers, years on GitHub", "Репозитории, подписчики, годы на GitHub", "Репозиторії, підписники, роки на GitHub"]],
@@ -47,6 +52,11 @@
     me.dataset.accent = L.accent;
     card.dataset.banner = L.banner;
     card.dataset.ring = L.ring;
+    me.dataset.font = L.font; me.dataset.cards = L.cards; me.dataset.corners = L.corners;
+    // drawn scenes for the Currents and Sand room backgrounds
+    const sc = $(".scene", card), want = window.rcScenes && window.rcScenes[L.banner] ? L.banner : "";
+    if (sc && sc.dataset.kind !== want) sc.remove();
+    if (want && !$(".scene", card)) { card.insertAdjacentHTML("afterbegin", window.rcScenes[want]()); $(".scene", card).dataset.kind = want; }
     // status line under the login
     let st = $("#pStatus");
     if (!st) { st = document.createElement("p"); st.id = "pStatus"; st.className = "me__status"; $("#pLogin").after(st); }
@@ -73,13 +83,14 @@
     });
     const rb = $('[data-go="repos"]');
     if (rb) { rb.hidden = hide.includes("repos") && !mine; if (rb.hidden && window.rcTabs) window.rcTabs.refresh(); }
-    if (hide.includes("badges") && !mine) L.pin = "";
-    // pinned badge next to the name
-    let pin = $("#pPin");
-    const b = (window.rcProfile.badges || []).find((x) => x.id === L.pin && x.got);
-    if (!pin) { pin = document.createElement("span"); pin.id = "pPin"; pin.className = "me__pin"; $("#pName").after(pin); }
-    pin.hidden = !b;
-    if (b) pin.innerHTML = `<span>${b.ico}</span>${escH(T(...b.name))}`;
+    // badges as small icons next to the name; hover or tap shows what each one is
+    const got = (window.rcProfile.badges || []).filter((x) => x.got);
+    const pins = Array.isArray(L.pins) ? L.pins : ["all"];
+    const shown = hide.includes("badges") && !mine ? [] : pins.includes("all") ? got : got.filter((x) => pins.includes(x.id));
+    let row = $("#pBadgeRow");
+    if (!row) { row = document.createElement("span"); row.id = "pBadgeRow"; row.className = "me__badges"; $("#pName").after(row); }
+    row.innerHTML = shown.map((x, i) => `<button type="button" class="mb" style="--i:${i}" aria-label="${escH(T(...x.name))}"><span aria-hidden="true">${x.ico}</span><span class="mb__tip" role="tooltip"><b>${escH(T(...x.name))}</b>${escH(T(...x.why))}</span></button>`).join("");
+    row.hidden = !shown.length;
   }
 
   async function lookOf(who) {
@@ -101,6 +112,7 @@
     const look = await lookOf(p.login);
     if (p.login !== login) return;
     saved = look; apply(draft || saved);
+    window.rcProfile.redraw();
   }
   document.addEventListener("rc:profile", (e) => onProfile(e.detail));
   // the badge list arrives after the stats, so redraw the pin then
@@ -123,6 +135,15 @@
         <fieldset class="look__f">
           <legend>${T("Avatar ring", "Рамка аватара", "Рамка аватара")}</legend>
           <div class="look__chips">${RINGS.map(([k, n]) => `<button type="button" class="chip${d.ring === k ? " is-on" : ""}" data-ring="${k}" aria-pressed="${d.ring === k}"><i class="ring-pv ring-pv--${k}"></i>${T(...n)}</button>`).join("")}</div>
+        </fieldset>
+        <fieldset class="look__f">
+          <legend>${T("Name font", "Шрифт имени", "Шрифт імені")}</legend>
+          <div class="look__chips">${FONTS.map(([k, n]) => `<button type="button" class="chip chip--font-${k}${d.font === k ? " is-on" : ""}" data-font="${k}" aria-pressed="${d.font === k}">${T(...n)}</button>`).join("")}</div>
+        </fieldset>
+        <fieldset class="look__f">
+          <legend>${T("Cards and corners", "Карточки и углы", "Картки й кути")}</legend>
+          <div class="look__chips">${CARDS.map(([k, n]) => `<button type="button" class="chip${d.cards === k ? " is-on" : ""}" data-cards="${k}" aria-pressed="${d.cards === k}">${T(...n)}</button>`).join("")}</div>
+          <div class="look__chips look__chips--gap">${CORNERS.map(([k, n]) => `<button type="button" class="chip${d.corners === k ? " is-on" : ""}" data-corners="${k}" aria-pressed="${d.corners === k}"><i class="cn cn--${k}"></i>${T(...n)}</button>`).join("")}</div>
         </fieldset>
         <fieldset class="look__f look__f--wide">
           <legend>${T("Header background", "Фон шапки", "Тло шапки")}</legend>
@@ -149,11 +170,12 @@
           <p class="look__note">${T("Hidden parts stay visible to you, marked as private.", "Скрытое вы по-прежнему видите сами, с пометкой.", "Приховане ви й далі бачите самі, з позначкою.")}</p>
         </fieldset>
         <fieldset class="look__f look__f--wide">
-          <legend>${T("Badge next to your name", "Значок рядом с именем", "Значок поруч з ім’ям")}</legend>
+          <legend>${T("Badges next to your name", "Значки возле ника", "Значки біля ніка")}</legend>
           <div class="look__chips">
-            <button type="button" class="chip${!d.pin ? " is-on" : ""}" data-pin="" aria-pressed="${!d.pin}">${T("None", "Без значка", "Без значка")}</button>
-            ${got.map((b) => `<button type="button" class="chip${d.pin === b.id ? " is-on" : ""}" data-pin="${b.id}" aria-pressed="${d.pin === b.id}"><span>${b.ico}</span>${escH(T(...b.name))}</button>`).join("")}
-            ${got.length ? "" : `<span class="look__hint">${T("Earn a badge first: they're further down the page.", "Сначала получите значок: они ниже на странице.", "Спершу отримайте значок: вони нижче на сторінці.")}</span>`}
+            <button type="button" class="chip${(d.pins || []).includes("all") ? " is-on" : ""}" data-pins="all" aria-pressed="${(d.pins || []).includes("all")}">${T("All I have", "Все полученные", "Усі отримані")}</button>
+            ${got.map((b) => { const on = !(d.pins || []).includes("all") && (d.pins || []).includes(b.id); return `<button type="button" class="chip${on ? " is-on" : ""}" data-pins="${b.id}" aria-pressed="${on}" title="${escH(T(...b.why))}"><span>${b.ico}</span>${escH(T(...b.name))}</button>`; }).join("")}
+            <button type="button" class="chip${!(d.pins || []).length ? " is-on" : ""}" data-pins="" aria-pressed="${!(d.pins || []).length}">${T("None", "Без значков", "Без значків")}</button>
+            ${got.length ? "" : `<span class="look__hint">${T("No badges yet: see the Overview tab for how to get them.", "Значков пока нет: как их получить, видно во вкладке «Обзор».", "Значків поки немає: як їх отримати, видно у вкладці «Огляд».")}</span>`}
           </div>
         </fieldset>
       </div>
@@ -179,7 +201,28 @@
     setTimeout(() => { panel.hidden = true; panel.classList.remove("is-closing"); }, 260);
   }
   // the Settings tab opens and closes it (profile-tabs.js)
-  window.rcLook = { open, close, dirty: () => !!draft && JSON.stringify(draft) !== JSON.stringify(saved) };
+  // save a few fields straight away (pinned repos, shown notes), keeping the rest as saved
+  async function patch(fields) {
+    const before = saved;
+    saved = { ...saved, ...fields }; if (draft) draft = { ...draft, ...fields };
+    apply(draft || saved); window.rcProfile.redraw();
+    try {
+      const r = await fetch(`${auth.api}/prefs`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.token()}` }, body: JSON.stringify({ look: saved }) });
+      if (r.status === 401) { auth.signOut(); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      const j = await r.json(); saved = cache[login.toLowerCase()] = { ...DEF, ...(j.look || saved) };
+    } catch {
+      saved = before; if (draft) draft = { ...draft, ...Object.fromEntries(Object.keys(fields).map((k) => [k, before[k]])) };
+      apply(draft || saved); window.rcProfile.redraw();
+      toast(T("Couldn't save. Try again.", "Не сохранилось. Попробуйте ещё раз.", "Не збереглося. Спробуйте ще раз."));
+    }
+  }
+  function toast(text) {
+    let t = $("#rcToast");
+    if (!t) { t = document.createElement("div"); t.id = "rcToast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = text; t.classList.add("is-on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("is-on"), 2600);
+  }
+  window.rcLook = { open, close, patch, get: () => draft || saved, dirty: () => !!draft && JSON.stringify(draft) !== JSON.stringify(saved) };
 
   const set = (k, v) => { draft[k] = v; apply(draft); };
   panel.addEventListener("click", async (e) => {
@@ -190,7 +233,15 @@
       t.parentElement.querySelectorAll(`[data-${attr}]`).forEach((b) => { b.classList.toggle("is-on", b === t); b.setAttribute("aria-pressed", String(b === t)); });
       return true;
     };
-    if (pick("accent", "accent") || pick("banner", "banner") || pick("ring", "ring") || pick("pin", "pin")) return;
+    if (pick("accent", "accent") || pick("banner", "banner") || pick("ring", "ring") || pick("font", "font") || pick("cards", "cards") || pick("corners", "corners")) return;
+    if ("pins" in t.dataset) {
+      const v = t.dataset.pins;
+      let pins = (draft.pins || []).filter((x) => x !== "all");
+      if (v === "all") pins = ["all"];
+      else if (v === "") pins = [];
+      else pins = pins.includes(v) ? pins.filter((x) => x !== v) : [...pins, v];
+      set("pins", pins); draw(); return;
+    }
     if ("emo" in t.dataset) { set("emoji", t.dataset.emo); $("#lkEmo").value = t.dataset.emo; return; }
     const act = t.dataset.act;
     if (act === "cancel") { draft = { ...saved }; apply(draft); draw(); }
@@ -233,7 +284,7 @@
       const j = await r.json();
       saved = cache[login.toLowerCase()] = { ...DEF, ...(j.look || draft) };
       msg.classList.add("is-ok"); msg.textContent = T("Saved", "Сохранено", "Збережено");
-      draft = { ...saved }; apply(saved);
+      draft = { ...saved }; apply(saved); window.rcProfile.redraw();
       setTimeout(() => { msg.classList.add("is-fade"); setTimeout(() => { msg.textContent = ""; msg.className = "look__msg"; }, 400); }, 2200);
     } catch {
       msg.classList.add("is-err"); msg.textContent = T("Couldn't save. Try again.", "Не сохранилось. Попробуйте ещё раз.", "Не збереглося. Спробуйте ще раз.");

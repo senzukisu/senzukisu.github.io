@@ -96,7 +96,7 @@
         <nav class="ptabs" id="pTabs" role="tablist" aria-label="Profile sections">
           <button type="button" role="tab" data-go="overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z"/></g></svg><span data-i18n="pt_ov">Overview</span></button>
           <button type="button" role="tab" data-go="repos" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></g></svg><span class="lg" data-i18n="pt_rp">Repositories</span><span class="sh" data-i18n="pt_rp_s">Repos</span><em id="tabRepoN"></em></button>
-          <button type="button" role="tab" data-go="notes" aria-selected="false" data-own><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></g></svg><span data-i18n="pt_nt">Notes</span><em id="tabNoteN"></em></button>
+          <button type="button" role="tab" data-go="notes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></g></svg><span data-i18n="pt_nt">Notes</span><em id="tabNoteN"></em></button>
           <button type="button" role="tab" data-go="settings" aria-selected="false" data-own><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></svg><span data-i18n="pt_st">Settings</span></button>
           <button type="button" role="tab" data-go="admin" aria-selected="false" data-admin hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></g></svg><span data-i18n="pt_ad">Admin</span></button>
           <i class="ptabs__ink" aria-hidden="true"></i>
@@ -139,20 +139,18 @@
             <div class="badges" id="piBadges"></div>
           </article>
           <article data-tab="repos" class="pic pic--repos">
-            <div class="pic__row"><h2 data-i18n="pi_repo_h">Your top repositories</h2><span class="pic__hint" data-i18n="pi_repo_hint">copy a clone command, open it in ReiCod</span></div>
+            <div class="pic__row"><h2 data-i18n="pi_repo_h">Your top repositories</h2><span class="pic__hint" id="piRepoHint">copy a clone command, open it in ReiCod</span></div>
             <div class="repos" id="piRepos"></div>
           </article>
           <article data-tab="notes" class="pic pic--notes" id="piNotesCard" hidden>
             <header class="pn__head">
               <span class="pn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span>
               <div>
-                <h2 data-i18n="pi_notes_h">Your published notes</h2>
-                <p class="pn__sub" data-i18n="pi_notes_p">Private links: only people you send a link to can open a note. Nobody else sees them here.</p>
+                <h2 id="pnH">Your published notes</h2>
+                <p class="pn__sub" id="pnP">Private links: only people you send a link to can open a note. Nobody else sees them here.</p>
               </div>
-              <span class="pn__lock"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></svg><span data-i18n="pi_notes_lock">only you see this</span></span>
             </header>
             <div class="pnotes" id="piNotes"></div>
-            <p class="pn__foot" data-i18n="pi_notes_foot">This list lives in this browser: notes you opened here. Publish one in ReiCod with <b>File → Publish the note on the website</b>, and it opens and shows up here.</p>
           </article>
           <article data-tab="settings" class="pic pic--readme">
             <div>
@@ -251,6 +249,7 @@
   <script src="app.js"></script>
   <script src="notes-md.js"></script>
   <script src="profile.js"></script>
+  <script src="profile-scenes.js"></script>
   <script src="profile-look.js"></script>
   <script src="profile-tabs.js"></script>
 </body>

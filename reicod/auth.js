@@ -55,6 +55,20 @@
   };
   auth.sized = sized;
   auth.api = API;
+  // a site-wide notice from the admin, closable; a new one shows again
+  fetch(`${API}/notice`).then((r) => (r.ok ? r.json() : {})).then((n) => {
+    if (!n || !n.text) return;
+    const key = `reicod-notice-${n.at}`;
+    try { if (localStorage.getItem(key)) return; } catch { /* private mode */ }
+    const el = document.createElement("div");
+    el.className = `notice notice--${["info", "new", "warn"].includes(n.kind) ? n.kind : "info"}`; el.setAttribute("role", "status");
+    const ico = { info: "ℹ️", new: "✨", warn: "⚠️" }[n.kind] || "ℹ️";
+    el.innerHTML = `<span aria-hidden="true">${ico}</span><span class="notice__t"></span>${/^https:\/\//.test(n.link || "") ? `<a href="" target="_blank" rel="noopener"></a>` : ""}<button class="notice__x" type="button" aria-label="Close">✕</button>`;
+    el.querySelector(".notice__t").textContent = n.text;
+    const a = el.querySelector("a"); if (a) { a.href = n.link; a.textContent = T("More", "Подробнее", "Детальніше"); }
+    el.querySelector(".notice__x").addEventListener("click", () => { el.remove(); try { localStorage.setItem(key, "1"); } catch { /* ignore */ } });
+    const nav = document.getElementById("nav"); (nav || document.body.firstElementChild).after(el);
+  }).catch(() => {});
   auth.token = () => session;
   window.rcAuth = auth;
 
