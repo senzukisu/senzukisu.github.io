@@ -143,7 +143,6 @@
     }, 1600);
   }
   btn.addEventListener("click", openShare);
-  $("#nShareTop").addEventListener("click", () => { $("#nShareBox").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(openShare, 350); });
   menu.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-share]"); if (!b) return;
     const url = shareUrl(), title = shareTitle(), u = encodeURIComponent(url), t = encodeURIComponent(title);
