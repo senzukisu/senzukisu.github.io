@@ -2,15 +2,17 @@
   "use strict";
 
   const REPO = "senzukisu/reicod";
-  const FALLBACK = { tag: "v0.3.1", name: "ReiCod 0.3.1", setup: "ReiCod-Setup-0.3.1.exe", setupSize: 90053632, zip: "ReiCod-0.3.1-portable.zip", zipSize: 14040858 };
-  const CODENAMES = { "0.2": "Launchpad", "0.3": "Marginalia" };
+  const FALLBACK = { tag: "v0.4.1", name: "ReiCod 0.4.1 «Wayfinder»", setup: "ReiCod-Setup-0.4.1.exe", setupSize: 91283968, zip: "ReiCod-0.4.1-portable.zip", zipSize: 14410689 };
+  const CODENAMES = { "0.2": "Launchpad", "0.3": "Marginalia", "0.4": "Wayfinder", "0.5": "Almanac" };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const escH = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const T = (en, ru) => (window.rcLang ? window.rcLang.t(en, ru) : en);
+  const T = (en, ru, uk) => (window.rcLang ? window.rcLang.t(en, ru, uk) : en);
   const ru = () => document.documentElement.lang === "ru";
-  const mb = (b) => (ru() ? `${(b / 1048576).toFixed(0)} МБ` : `${(b / 1048576).toFixed(0)} MB`);
+  const uk = () => document.documentElement.lang === "uk";
+  const slav = () => ru() || uk(); // Russian and Ukrainian share the plural rules
+  const mb = (b) => `${(b / 1048576).toFixed(0)} ${slav() ? "МБ" : "MB"}`;
 
   /* ---------- theme: saved choice, or follow the system ---------- */
   const root = document.documentElement;
@@ -42,8 +44,12 @@
   });
 
   /* ---------- language ---------- */
-  $("#langBtn").addEventListener("click", () => {
-    const next = ru() ? "en" : "ru";
+  $("#langBtn").addEventListener("click", (e) => {
+    // click a language to pick it; the keyboard (or a click between them) steps to the next one
+    const L = window.rcLang.langs, now = window.rcLang.get();
+    const picked = e.target.closest("[data-l]");
+    const next = picked ? picked.dataset.l : L[(L.indexOf(now) + 1) % L.length];
+    if (next === now) return;
     if (reduced) { window.rcLang.set(next); return; }
     // only the words you can see move: they dip out, then the new ones settle in, top to bottom
     const seen = $$("[data-i18n], .cmini__txt, #tourCap, #tourTitle").filter((el) => {
@@ -240,12 +246,12 @@
 
   /* ---------- tour ---------- */
   const CAPS = {
-    editor: ["The editor. JetBrains Mono built in, tree-sitter colors.", "Редактор. Встроенный JetBrains Mono, подсветка tree-sitter."],
-    palette: ["Command palette. Ctrl+Shift+P, every command with its keys.", "Палитра команд. Ctrl+Shift+P, все команды с клавишами."],
-    terminal: ["Terminal. Tabs, colors, your shell of choice.", "Терминал. Вкладки, цвета, любая оболочка."],
-    branches: ["Branches. Type a name to create one.", "Ветки. Введите имя, и создастся новая."],
-    shortcuts: ["Keymap presets. Switch, and the keys change right away.", "Пресеты клавиш. Переключили, и клавиши сменились сразу."],
-    update: ["Updates. A new release shows up in the title bar and downloads with a progress bar.", "Обновления. Новый релиз появляется в заголовке и скачивается с полоской прогресса."],
+    editor: ["The editor. JetBrains Mono built in, tree-sitter colors.", "Редактор. Встроенный JetBrains Mono, подсветка tree-sitter.", "Редактор. Вбудований JetBrains Mono, підсвічування tree-sitter."],
+    palette: ["Command palette. Ctrl+Shift+P, every command with its keys.", "Палитра команд. Ctrl+Shift+P, все команды с клавишами.", "Палітра команд. Ctrl+Shift+P, усі команди з клавішами."],
+    terminal: ["Terminal. Tabs, colors, your shell of choice.", "Терминал. Вкладки, цвета, любая оболочка.", "Термінал. Вкладки, кольори, будь-яка оболонка."],
+    branches: ["Branches. Type a name to create one.", "Ветки. Введите имя, и создастся новая.", "Гілки. Введіть назву, і створиться нова."],
+    shortcuts: ["Keymap presets. Switch, and the keys change right away.", "Пресеты клавиш. Переключили, и клавиши сменились сразу.", "Пресети клавіш. Перемкнули — і клавіші змінилися одразу."],
+    update: ["Updates. A new release shows up in the title bar and downloads with a progress bar.", "Обновления. Новый релиз появляется в заголовке и скачивается с полоской прогресса.", "Оновлення. Новий реліз з’являється в заголовку й завантажується зі смужкою прогресу."],
   };
   const tabs = $$("#tourTabs button"), img = $("#tourImg"), cap = $("#tourCap"), bar = $("#tourBar");
   let cur = 0;
@@ -341,14 +347,11 @@
     set("#dlZip", (el) => { el.href = base + rel.zip; });
     set("#setupName", (el) => { el.textContent = `${rel.setup} · ${mb(rel.setupSize)}`; });
     set("#zipName", (el) => { el.textContent = `${rel.zip} · ${mb(rel.zipSize)}`; });
-    set("#dlMeta", (el) => { el.textContent = `${rel.tag} · ${T("Windows 10 & 11 · free · MIT", "Windows 10 и 11 · бесплатно · MIT")}`; });
-    // "ReiCod 0.3.1" has no codename: borrow the one of 0.3, so the pill says v0.3.1 «Marginalia»
-    let nm = (rel.name || rel.tag).replace(/^ReiCod\s*/i, "");
-    if (!/«/.test(nm)) {
-      const v = rel.tag.replace(/^v/, ""), cn = CODENAMES[v.split(".").slice(0, 2).join(".")];
-      nm = `v${v}${cn ? ` «${cn}»` : ""}`;
-    }
-    set("#relPillText", (el) => { el.textContent = T(`${nm} is out`, `Вышла ${nm}`); });
+    set("#dlMeta", (el) => { el.textContent = `${rel.tag} · ${T("Windows 10 & 11 · free · MIT", "Windows 10 и 11 · бесплатно · MIT", "Windows 10 і 11 · безкоштовно · MIT")}`; });
+        // the pill names the release line, not the bug-fix number: v0.4 «Wayfinder»
+    const v = rel.tag.replace(/^v/, ""), line = v.split(".").slice(0, 2).join("."), cn = CODENAMES[line] || ((rel.name || "").match(/«([^»]+)»/) || [])[1];
+    const nm = `v${line}${cn ? ` «${cn}»` : ""}`;
+    set("#relPillText", (el) => { el.textContent = T(`${nm} is out`, `Вышла ${nm}`, `Вийшла ${nm}`); });
   }
   applyRelease();
   const cached = (() => { try { const c = JSON.parse(sessionStorage.getItem("reicod-rel")); return c && Date.now() - c.at < 3600e3 ? c.rel : null; } catch { return null; } })();
@@ -366,19 +369,19 @@
 
   /* ---------- roadmap timeline ---------- */
   const ROAD = [
-    { v: "0.1", st: "out", t: ["The basics", "Основа"], en: ["Native window", "File tree", "Editor", "IME input"], ru: ["Нативное окно", "Дерево файлов", "Редактор", "Ввод через IME"] },
-    { v: "0.2", st: "out", t: ["A real editor", "Настоящий редактор"], en: ["Tree-sitter highlighting", "Tabs and splits", "Command palette", "Find & replace", "Terminal", "Settings"], ru: ["Подсветка tree-sitter", "Вкладки и сплиты", "Палитра команд", "Поиск и замена", "Терминал", "Настройки"] },
-    { v: "0.2.2", name: "Launchpad", st: "out", tag: "v0.2.2", t: ["Ready to install", "Готов к установке"], en: ["Installer", "Auto-updates", "English UI", "GitHub sign-in", "Branch switcher", "Keymap presets"], ru: ["Установщик", "Автообновления", "Английский интерфейс", "Вход через GitHub", "Переключатель веток", "Пресеты клавиш"] },
-    { v: "0.3", name: "Marginalia", st: "now", tag: "v0.3.0", t: ["Notes arrive", "Пришли заметки"], en: ["[[Wiki links]], backlinks, tags", "Live preview", "Debugger over DAP", "Git gutter and inline blame", "Open with ReiCod in Explorer", "Discord status", "Clear settings pages"], ru: ["[[Вики-ссылки]], обратные ссылки, теги", "Живой предпросмотр", "Отладчик через DAP", "Git у строк и blame", "«Открыть в ReiCod» в Проводнике", "Статус в Discord", "Настройки, в которых не заблудишься"] },
-    { v: "0.4", st: "next", t: ["Notes meet code", "Заметки встречают код"], en: ["Links from notes into code that survive refactors", "One search for notes and code"], ru: ["Ссылки из заметок в код, которые переживают рефакторинг", "Общий поиск по заметкам и коду"] },
-    { v: "0.5", st: "plan", t: ["Tasks and branches", "Задачи и ветки"], en: ["TODOs as tasks", "A note per branch", "Daily notes", "Sync through git"], ru: ["TODO как задачи", "Заметка на ветку", "Ежедневные заметки", "Синхронизация через git"] },
-    { v: "0.6", st: "plan", t: ["Make it yours", "Под себя"], en: ["Templates", "/ commands", "Quick note", "Custom themes"], ru: ["Шаблоны", "/ команды", "Быстрая заметка", "Свои темы"] },
-    { v: "0.7", st: "plan", t: ["Smarter", "Умнее"], en: ["LSP", "AI agent panel", "Run code blocks from notes"], ru: ["LSP", "Панель ИИ-агента", "Запуск блоков кода из заметок"] },
-    { v: "0.8", st: "plan", t: ["See it all", "Всё на виду"], en: ["Note graph", "Minimap", "Extensions in WASM"], ru: ["Граф заметок", "Миникарта", "Расширения на WASM"] },
-    { v: "0.9", name: "Commons", st: "plan", t: ["Together", "Вместе"], en: ["Settings sync through GitHub", "Live co-editing with a link", "Publish notes to your profile", "Git panel and PR reviews"], ru: ["Синхронизация настроек через GitHub", "Совместное редактирование по ссылке", "Публикация заметок в профиль", "Панель git и ревью PR"] },
-    { v: "1.0", st: "plan", major: true, t: ["Stable", "Стабильная"], en: ["macOS and Linux", "A signed installer, no SmartScreen warning", "Settings, notes and extensions that won't break on updates", "Full docs", "Polish everywhere"], ru: ["macOS и Linux", "Подписанный установщик, без предупреждения SmartScreen", "Настройки, заметки и расширения, которые не ломаются при обновлениях", "Полная документация", "Доведённые до ума мелочи"] },
+    { v: "0.1", st: "out", t: ["The basics", "Основа", "Основа"], en: ["Native window", "File tree", "Editor", "IME input"], ru: ["Нативное окно", "Дерево файлов", "Редактор", "Ввод через IME"], uk: ["Нативне вікно", "Дерево файлів", "Редактор", "Введення через IME"] },
+    { v: "0.2", st: "out", t: ["A real editor", "Настоящий редактор", "Справжній редактор"], en: ["Tree-sitter highlighting", "Tabs and splits", "Command palette", "Find & replace", "Terminal", "Settings"], ru: ["Подсветка tree-sitter", "Вкладки и сплиты", "Палитра команд", "Поиск и замена", "Терминал", "Настройки"], uk: ["Підсвічування tree-sitter", "Вкладки й розділення", "Палітра команд", "Пошук і заміна", "Термінал", "Налаштування"] },
+    { v: "0.2.2", name: "Launchpad", st: "out", tag: "v0.2.2", t: ["Ready to install", "Готов к установке", "Готовий до встановлення"], en: ["Installer", "Auto-updates", "English UI", "GitHub sign-in", "Branch switcher", "Keymap presets"], ru: ["Установщик", "Автообновления", "Английский интерфейс", "Вход через GitHub", "Переключение веток", "Пресеты клавиш"], uk: ["Інсталятор", "Автооновлення", "Англійський інтерфейс", "Вхід через GitHub", "Перемикання гілок", "Пресети клавіш"] },
+    { v: "0.3", name: "Marginalia", st: "out", tag: "v0.3.0", t: ["Notes arrive", "Пришли заметки", "Прийшли нотатки"], en: ["[[Wiki links]], backlinks, tags", "Live preview", "Debugger over DAP", "Git gutter and inline blame", "Open with ReiCod in Explorer", "Discord status"], ru: ["[[Вики-ссылки]], обратные ссылки, теги", "Живой предпросмотр", "Отладчик через DAP", "Git на полях и blame в строке", "«Открыть в ReiCod» в Проводнике", "Статус в Discord"], uk: ["[[Вікі-посилання]], зворотні посилання, теги", "Живий попередній перегляд", "Налагоджувач через DAP", "Git на полях і blame у рядку", "«Відкрити в ReiCod» у Провіднику", "Статус у Discord"] },
+    { v: "0.4", name: "Wayfinder", st: "now", tag: "v0.4.0", t: ["Notes meet code", "Заметки встречают код", "Нотатки зустрічають код"], en: ["Links from notes into code that survive refactors", "One search for notes and code", "Git panel: staging, commits, history, conflicts", "Minimap and scrollbars", "Sync through GitHub: settings and notes", "Publish notes to your profile", "Ukrainian interface"], ru: ["Ссылки из заметок в код, которые переживают рефакторинг", "Один поиск по заметкам и коду", "Git-панель: индекс, коммиты, история, конфликты", "Миникарта и полосы прокрутки", "Синхронизация через GitHub: настройки и заметки", "Публикация заметок в профиль", "Украинский интерфейс"], uk: ["Посилання з нотаток у код, що переживають рефакторинг", "Один пошук по нотатках і коду", "Git-панель: індекс, коміти, історія, конфлікти", "Мінікарта і смуги прокрутки", "Синхронізація через GitHub: налаштування й нотатки", "Публікація нотаток у профіль", "Український інтерфейс"] },
+    { v: "0.5", name: "Almanac", st: "next", t: ["Tasks and days", "Задачи и дни", "Завдання і дні"], en: ["TODOs as tasks", "A note per branch", "Daily notes"], ru: ["TODO как задачи", "Заметка на ветку", "Ежедневные заметки"], uk: ["TODO як завдання", "Нотатка на гілку", "Щоденні нотатки"] },
+    { v: "0.6", st: "plan", t: ["Make it yours", "Под себя", "Під себе"], en: ["Templates", "/ commands", "Quick note", "Custom themes"], ru: ["Шаблоны", "/ команды", "Быстрая заметка", "Свои темы"], uk: ["Шаблони", "/ команди", "Швидка нотатка", "Власні теми"] },
+    { v: "0.7", st: "plan", t: ["Smarter", "Умнее", "Розумніший"], en: ["LSP", "AI agent panel", "Run code blocks from notes"], ru: ["LSP", "Панель ИИ-агента", "Запуск блоков кода из заметок"], uk: ["LSP", "Панель ШІ-агента", "Запуск блоків коду з нотаток"] },
+    { v: "0.8", st: "plan", t: ["See it all", "Всё на виду", "Усе на виду"], en: ["Note graph", "Extensions in WASM: languages, themes, commands"], ru: ["Граф заметок", "Расширения на WASM: языки, темы, команды"], uk: ["Граф нотаток", "Розширення на WASM: мови, теми, команди"] },
+    { v: "0.9", name: "Commons", st: "plan", t: ["Together", "Вместе", "Разом"], en: ["Live co-editing with a link", "Pull request reviews in the editor"], ru: ["Совместное редактирование по ссылке", "Ревью пул-реквестов в редакторе"], uk: ["Спільне редагування за посиланням", "Рев’ю пул-реквестів у редакторі"] },
+    { v: "1.0", name: "Keystone", st: "plan", major: true, t: ["Stable", "Стабильная", "Стабільна"], en: ["macOS and Linux", "Speed targets checked in CI", "A frozen format for settings, links and extensions", "Import from Obsidian and VS Code", "Screen reader support"], ru: ["macOS и Linux", "Цели по скорости проверяются в CI", "Неизменный формат настроек, ссылок и расширений", "Импорт из Obsidian и VS Code", "Поддержка экранных дикторов"], uk: ["macOS і Linux", "Цілі щодо швидкості перевіряються в CI", "Незмінний формат налаштувань, посилань і розширень", "Імпорт з Obsidian і VS Code", "Підтримка екранних читачів"] },
   ];
-  const STATUS = { out: ["Released", "Вышла"], now: ["You are here", "Вы здесь"], next: ["Next", "Следующая"], plan: ["Planned", "В планах"] };
+  const STATUS = { out: ["Released", "Вышла", "Вийшла"], now: ["You are here", "Вы здесь", "Ви тут"], next: ["Next", "Следующая", "Наступна"], plan: ["Planned", "В планах", "У планах"] };
   const rline = $("#rline");
   if (rline) {
     let filter = "all";
@@ -386,8 +389,8 @@
       rline.innerHTML = ROAD.map((r, i) => {
         const out = r.st === "out" || r.st === "now";
         const hide = (filter === "out" && !out) || (filter === "soon" && out);
-        const items = (ru() ? r.ru : r.en).map((x) => `<li>${escH(x)}</li>`).join("");
-        const notes = r.tag ? `<a class="rcard__rel" href="https://github.com/${REPO}/releases/tag/${r.tag}" target="_blank" rel="noopener">${T("Release notes", "Заметки к релизу")} →</a>` : "";
+        const items = (ru() ? r.ru : uk() ? r.uk || r.en : r.en).map((x) => `<li>${escH(x)}</li>`).join("");
+        const notes = r.tag ? `<a class="rcard__rel" href="https://github.com/${REPO}/releases/tag/${r.tag}" target="_blank" rel="noopener">${T("Release notes", "Заметки к релизу", "Нотатки до релізу")} →</a>` : "";
         return `<li class="rstep rstep--${r.st}${r.major ? " rstep--major" : ""}${hide ? " is-off" : ""}" style="--i:${i}">
           <span class="rstep__dot" aria-hidden="true"></span>
           <article class="rcard">
@@ -407,7 +410,7 @@
       drawRoad();
     }));
     const shipped = ROAD.filter((r) => r.st === "out" || r.st === "now").length;
-    const prog = () => { $("#rprogText").textContent = T(`${shipped} of ${ROAD.length} versions out · next: ${ROAD[shipped].v}`, `Вышло ${shipped} из ${ROAD.length} версий · дальше ${ROAD[shipped].v}`); };
+    const prog = () => { $("#rprogText").textContent = T(`${shipped} of ${ROAD.length} versions out · next: ${ROAD[shipped].v}`, `Вышло ${shipped} из ${ROAD.length} версий · дальше ${ROAD[shipped].v}`, `Вийшло ${shipped} з ${ROAD.length} версій · далі ${ROAD[shipped].v}`); };
     prog();
     setTimeout(() => { $("#rprogFill").style.width = `${(shipped / ROAD.length) * 100}%`; }, 400);
     document.addEventListener("rc:lang", () => { drawRoad(); prog(); });

@@ -1432,3 +1432,40 @@ html.lang-anim::view-transition-new(root), html.lang-anim::view-transition-new(n
 .nshare__menu button.is-copied { color: var(--green); }
 .prose :is(h1, h2, h3, h4)[data-copied]::after { content: attr(data-copied); margin-left: 10px; font-size: .75rem; font-weight: 500; color: var(--green); vertical-align: middle; }
 @media (max-width: 900px) { .prose .anchor { display: none; } }
+
+/* who sees your notes */
+.pvis { margin: 0 0 14px; }
+.pvis__seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); max-width: 100%; }
+.pvis__seg button { font: 600 .84rem Inter, sans-serif; color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 7px 14px; cursor: pointer; white-space: nowrap; transition: color .2s, background .2s; }
+.pvis__seg button:hover { color: var(--text); }
+.pvis__seg button[aria-pressed="true"] { color: var(--bg); background: var(--purple); }
+.pvis__note { margin: 8px 0 0; color: var(--dim); font-size: .85rem; }
+.pvis__err { margin: 6px 0 0; color: var(--red); font-size: .85rem; }
+.pnote__link { padding-right: 84px; }
+.pnote__btns { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: flex; gap: 2px; }
+.pnote__btns .pnote__share { position: relative; top: auto; right: auto; transform: none; }
+.pnote__btn { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--dim); cursor: pointer; transition: color .2s, background .2s, border-color .2s; }
+.pnote__btn svg { width: 16px; height: 16px; }
+.pnote__btn:hover, .pnote__btn:focus-visible { color: var(--text); background: var(--surface); border-color: var(--line); }
+.pnote__eye[aria-pressed="true"] { color: var(--green); }
+.pnote__vis { font-weight: 600; color: var(--green); }
+.pnote.is-private .pnote__vis { color: var(--dim); }
+.pnote.is-private .pnote__ico { filter: grayscale(1); opacity: .6; }
+@media (max-width: 480px) { .pvis__seg { display: flex; } .pvis__seg button { flex: 1; padding: 7px 6px; } }
+
+/* 0.4 on the home page */
+.features--new { margin-top: 8px; }
+.new-more { margin: 22px 0 0; text-align: center; color: var(--muted); font-size: .95rem; }
+.new-more a { color: var(--blue); }
+.ver-was { margin-left: 6px; font-size: .78em; color: var(--dim); text-transform: none; letter-spacing: 0; }
+
+.is-done .ver-chip { color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, transparent); }
+
+/* three languages: EN / RU / UK */
+.lang::before { width: calc((100% - 10px) / 3); }
+html[lang="ru"] .lang::before { transform: translateX(calc(100% + 2px)); }
+html[lang="uk"] .lang::before { transform: translateX(calc(200% + 4px)); }
+html[lang="uk"] .lang [data-l="uk"] { color: var(--text); }
+.lang span { min-width: 2.2em; text-align: center; }
+html[lang="uk"] .mn-new::after { content: "нова"; }
+.pnotes { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }

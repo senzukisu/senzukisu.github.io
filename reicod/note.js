@@ -1,8 +1,10 @@
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s);
-  const T = (en, ru) => window.rcLang.t(en, ru);
+  const T = (en, ru, uk) => window.rcLang.t(en, ru, uk);
   const ru = () => document.documentElement.lang === "ru";
+  const uk = () => document.documentElement.lang === "uk";
+  const slav = () => ru() || uk(); // Russian and Ukrainian share the plural rules
   const { full, isNote, titleOf, esc } = window.ReiNotes;
   const id = (new URLSearchParams(location.search).get("g") || "").replace(/[^\w]/g, "");
   let gist = null, files = [], cur = null;
@@ -18,8 +20,9 @@
     cur = files.find((f) => f.filename === name) || files[0];
     const resolve = (n) => { const f = files.find((x) => key(x.filename) === n.toLowerCase()); return f ? `?g=${id}&f=${encodeURIComponent(f.filename)}` : null; };
     const el = full(cur.content || "", { resolve });
-    el.querySelectorAll(".copy").forEach((b) => { b.textContent = T("Copy", "Копировать"); });
-    el.querySelectorAll(".callout__t").forEach((t) => { if (ru()) t.textContent = { note: "Заметка", tip: "Совет", important: "Важно", warning: "Внимание", caution: "Осторожно" }[t.dataset.kind]; });
+    el.querySelectorAll(".copy").forEach((b) => { b.textContent = T("Copy", "Копировать", "Копіювати"); });
+    el.querySelectorAll(".callout__t").forEach((t) => { if (ru()) t.textContent = { note: "Заметка", tip: "Совет", important: "Важно", warning: "Внимание", caution: "Осторожно" }[t.dataset.kind];
+      if (uk()) t.textContent = { note: "Примітка", tip: "Порада", important: "Важливо", warning: "Увага", caution: "Обережно" }[t.dataset.kind]; });
     $("#nBody").replaceChildren(...el.childNodes);
     toc();
     $("#nFiles").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.f === cur.filename)));
@@ -41,27 +44,27 @@
   }
 
   function meta() {
-    const d = new Date(gist.updated_at).toLocaleDateString(ru() ? "ru-RU" : "en-US", { day: "numeric", month: "long", year: "numeric" });
+    const d = new Date(gist.updated_at).toLocaleDateString(window.rcLang.locale(), { day: "numeric", month: "long", year: "numeric" });
     const words = files.reduce((a, f) => a + ((f.content || "").match(/\S+/g) || []).length, 0);
-    $("#nMeta").textContent = `${T("Updated", "Обновлено")} ${d} · ${words} ${T("words", ru() ? (words % 10 === 1 && words % 100 !== 11 ? "слово" : [2, 3, 4].includes(words % 10) && ![12, 13, 14].includes(words % 100) ? "слова" : "слов") : "words")}`;
+    $("#nMeta").textContent = `${T("Updated", "Обновлено", "Оновлено")} ${d} · ${words} ${slav() ? (words % 10 === 1 && words % 100 !== 11 ? (uk() ? "слово" : "слово") : [2, 3, 4].includes(words % 10) && ![12, 13, 14].includes(words % 100) ? (uk() ? "слова" : "слова") : (uk() ? "слів" : "слов")) : "words"}`;
   }
 
   async function load() {
-    if (!id) return fail(T("Which note?", "Какая заметка?"), T("This link is missing the note. Ask for the full link.", "В ссылке нет заметки. Попросите полную ссылку."));
+    if (!id) return fail(T("Which note?", "Какая заметка?", "Яка нотатка?"), T("This link is missing the note. Ask for the full link.", "В ссылке нет заметки. Попросите полную ссылку.", "У посиланні немає нотатки. Попросіть повне посилання."));
     let r;
     try { r = await fetch(`https://api.github.com/gists/${id}`, { headers: { Accept: "application/vnd.github+json" } }); }
-    catch { return fail(T("Couldn't reach GitHub", "Не удалось связаться с GitHub"), T("Check your connection and reload.", "Проверьте соединение и обновите страницу.")); }
-    if (r.status === 403 || r.status === 429) return fail(T("GitHub asked us to slow down", "GitHub попросил притормозить"), T("Try again in a few minutes.", "Попробуйте через несколько минут."));
-    if (!r.ok) return fail(T("This note isn't here", "Этой заметки нет"), T("It may have been unpublished, or the link is wrong.", "Возможно, её сняли с публикации или ссылка неверная."));
+    catch { return fail(T("Couldn't reach GitHub", "Не удалось связаться с GitHub", "Не вдалося зв’язатися з GitHub"), T("Check your connection and reload.", "Проверьте соединение и обновите страницу.", "Перевірте з’єднання й оновіть сторінку.")); }
+    if (r.status === 403 || r.status === 429) return fail(T("GitHub asked us to slow down", "GitHub попросил притормозить", "GitHub попросив пригальмувати"), T("Try again in a few minutes.", "Попробуйте через несколько минут.", "Спробуйте за кілька хвилин."));
+    if (!r.ok) return fail(T("This note isn't here", "Этой заметки нет", "Цієї нотатки немає"), T("It may have been unpublished, or the link is wrong.", "Возможно, её сняли с публикации или ссылка неверная.", "Можливо, її зняли з публікації або посилання неправильне."));
     gist = await r.json();
-    if (!isNote(gist)) return fail(T("This gist isn't a ReiCod note", "Этот gist не заметка ReiCod"), T("Only notes published from ReiCod open here.", "Здесь открываются только заметки, опубликованные из ReiCod."));
+    if (!isNote(gist)) return fail(T("This gist isn't a ReiCod note", "Этот gist не заметка ReiCod", "Цей gist не нотатка ReiCod"), T("Only notes published from ReiCod open here.", "Здесь открываются только заметки, опубликованные из ReiCod.", "Тут відкриваються лише нотатки, опубліковані з ReiCod."));
     files = Object.values(gist.files).filter((f) => /\.(md|markdown)$/i.test(f.filename));
     // big files come truncated: fetch the raw text
     await Promise.all(files.filter((f) => f.truncated && f.raw_url).map(async (f) => { try { f.content = await (await fetch(f.raw_url)).text(); } catch { /* keep the part we have */ } }));
 
     const o = gist.owner || {};
     $("#nAvatar").src = o.avatar_url ? `${o.avatar_url}&s=56` : "assets/icon-256.png";
-    $("#nAuthor").textContent = o.login ? `@${o.login}` : T("anonymous", "аноним");
+    $("#nAuthor").textContent = o.login ? `@${o.login}` : T("anonymous", "аноним", "анонім");
     $("#nBy").href = o.login ? `profile.html?u=${encodeURIComponent(o.login)}` : "#";
     $("#nTitle").textContent = titleOf(gist);
     $("#nGist").href = gist.html_url;
@@ -89,8 +92,8 @@
   $("#nBody").addEventListener("click", async (e) => {
     const b = e.target.closest(".copy"); if (!b) return;
     try { await navigator.clipboard.writeText(b.parentElement.querySelector("code").textContent); } catch { return; }
-    b.textContent = T("Copied", "Скопировано");
-    setTimeout(() => { b.textContent = T("Copy", "Копировать"); }, 1400);
+    b.textContent = T("Copied", "Скопировано", "Скопійовано");
+    setTimeout(() => { b.textContent = T("Copy", "Копировать", "Копіювати"); }, 1400);
   });
     addEventListener("popstate", () => { if (files.length) show(new URLSearchParams(location.search).get("f")); });
   // sharing: the system sheet on phones, a small menu everywhere else
@@ -100,7 +103,7 @@
   const toggle = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
   async function openShare() {
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: shareTitle(), text: T("A note from ReiCod", "Заметка из ReiCod"), url: shareUrl() }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+      try { await navigator.share({ title: shareTitle(), text: T("A note from ReiCod", "Заметка из ReiCod", "Нотатка з ReiCod"), url: shareUrl() }); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
     toggle(menu.hidden);
     if (!menu.hidden) menu.querySelector("button").focus();
@@ -117,8 +120,8 @@
     const url = shareUrl(), title = shareTitle(), u = encodeURIComponent(url), t = encodeURIComponent(title);
     const open = (href) => { window.open(href, "_blank", "noopener"); toggle(false); };
     switch (b.dataset.share) {
-      case "copy": try { await navigator.clipboard.writeText(url); flash(b, T("Copied", "Скопировано")); } catch { /* blocked */ } return;
-      case "md": try { await navigator.clipboard.writeText(`[${title}](${url})`); flash(b, T("Copied", "Скопировано")); } catch { /* blocked */ } return;
+      case "copy": try { await navigator.clipboard.writeText(url); flash(b, T("Copied", "Скопировано", "Скопійовано")); } catch { /* blocked */ } return;
+      case "md": try { await navigator.clipboard.writeText(`[${title}](${url})`); flash(b, T("Copied", "Скопировано", "Скопійовано")); } catch { /* blocked */ } return;
       case "tg": return open(`https://t.me/share/url?url=${u}&text=${t}`);
       case "x": return open(`https://twitter.com/intent/tweet?url=${u}&text=${t}`);
       case "reddit": return open(`https://www.reddit.com/submit?url=${u}&title=${t}`);
@@ -134,7 +137,7 @@
     const url = `${shareUrl()}${a.getAttribute("href")}`;
     history.replaceState(null, "", a.getAttribute("href"));
     try { await navigator.clipboard.writeText(url); } catch { return; }
-    const h = a.parentElement; h.dataset.copied = T("link copied", "ссылка скопирована");
+    const h = a.parentElement; h.dataset.copied = T("link copied", "ссылка скопирована", "посилання скопійовано");
     setTimeout(() => { delete h.dataset.copied; }, 1400);
   });
   document.addEventListener("rc:lang", () => { if (gist) { meta(); show(cur.filename); } });

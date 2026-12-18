@@ -8,6 +8,8 @@
   <meta name="description" content="What ReiCod does today: 29 languages, terminal, git, notes, a debugger, Discord status and settings that make sense.">
   <meta name="title-ru" content="Возможности · ReiCod">
   <meta name="description-ru" content="Что умеет ReiCod: 29 языков, терминал, git, заметки, отладчик, статус в Discord и понятные настройки.">
+  <meta name="title-uk" content="Можливості · ReiCod">
+  <meta name="description-uk" content="Що вміє ReiCod: 29 мов, термінал, git, нотатки, налагоджувач, статус у Discord і зрозумілі налаштування.">
   <meta name="theme-color" content="#0b0d10">
   <meta property="og:title" content="Features · ReiCod">
   <meta property="og:description" content="What ReiCod does today: 29 languages, terminal, git, notes, a debugger, Discord status and settings that make sense.">
@@ -40,7 +42,7 @@
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
       </button>
-      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span><span data-l="uk">UK</span></button>
       <a class="icon-btn nav__gh" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
       </a>
@@ -57,7 +59,7 @@
       <div class="phero__in">
         <p class="eyebrow" data-i18n="fp_eye">Features</p>
         <h1 data-i18n="fp_h">A fast, quiet editor you'll actually use</h1>
-        <p class="phero__lead" data-i18n="fp_p">Native Rust, drawn on the GPU. Everything on this page works today, in 0.3.</p>
+        <p class="phero__lead" data-i18n="fp_p">Native Rust, drawn on the GPU. Everything on this page works today, in 0.4.</p>
       </div>
     </section>
 
@@ -90,7 +92,7 @@
         </article>
         <article class="feat reveal" style="--c: var(--teal)">
           <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg></span>
-          <h3 data-i18n="f6_h">English and Russian</h3>
+          <h3 data-i18n="f6_h">English, Russian, Ukrainian</h3>
           <p data-i18n="f6_p">Both the interface and the docs. It follows your system language, or you can pick one in Settings → Appearance.</p>
         </article>
         <article class="feat reveal" style="--c: var(--purple)">
@@ -122,6 +124,31 @@
           <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-sliders"/></svg></span>
           <h3 data-i18n="f12_h">Settings that make sense</h3>
           <p data-i18n="f12_p">Twelve clear pages. Autosave, relative numbers, cursor shape, smart case, a page per language, and what the title and status bars show.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--purple)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg></span>
+          <h3 data-i18n="f13_h">Links into code</h3>
+          <p data-i18n="f13_p"><code>[[src/parser.rs#parse]]</code> opens a function, <code>[[parser.rs:120]]</code> a line. Type <code>[[</code> for project files and <code>#</code> for the names inside one.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--blue)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></span>
+          <h3 data-i18n="f14_h">Search the project</h3>
+          <p data-i18n="f14_p">Every file of the folder at once, notes first and then code. Match case, whole word and regex; the selected text becomes the query.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--orange)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-commit"/></svg></span>
+          <h3 data-i18n="f15_h">Git panel</h3>
+          <p data-i18n="f15_p">Staged and unstaged changes, commits and amends, pull, push and new branches, the history with branches and tags, and a list for conflicts.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--green)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-cloud"/></svg></span>
+          <h3 data-i18n="f16_h">Sync and publishing</h3>
+          <p data-i18n="f16_p">Settings and notes follow your GitHub account to every computer. Publish a note as a page with its own link, and pick which ones your profile shows.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--yellow)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span>
+          <h3 data-i18n="f17_h">Minimap</h3>
+          <p data-i18n="f17_p">The whole file in tiny colored text, with the visible part marked. Click or drag to move around; scrollbars show git changes and find results.</p>
         </article>
       </div>
     </section>
@@ -204,6 +231,10 @@
       <symbol id="i-gutter" viewBox="0 0 24 24"><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M5 4v5" stroke="#a1c181"/><path d="M5 12v3" stroke="#74ade8"/><path d="M4 19h3" stroke="#e06c75"/><path d="M11 6h9M11 13h6M11 19h8" stroke="currentColor" stroke-width="2"/></g></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
       <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z"/><path d="m9.5 13 2.5-2.5 2.5 2.5M12 10.5V16"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></g></symbol>
+    <symbol id="i-commit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></g></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></g></symbol>
     </defs>

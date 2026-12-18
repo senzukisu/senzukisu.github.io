@@ -6,7 +6,7 @@
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const API = local ? "http://127.0.0.1:8787" : "https://reicod-auth.takamaryyui.workers.dev";
   const KEY = "reicod-session";
-  const T = (en, ru) => (window.rcLang ? window.rcLang.t(en, ru) : en);
+  const T = (en, ru, uk) => (window.rcLang ? window.rcLang.t(en, ru, uk) : en);
   const sized = (u, px) => `${u}${String(u).includes("?") ? "&" : "?"}s=${px}`;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -54,6 +54,8 @@
     flash,
   };
   auth.sized = sized;
+  auth.api = API;
+  auth.token = () => session;
   window.rcAuth = auth;
 
   /* ---------- the nav button ---------- */
@@ -61,19 +63,19 @@
   if (!slot) return;
   function render() {
     if (!profile) {
-      slot.innerHTML = `<button class="auth-btn" type="button" id="signIn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span>${T("Sign in", "Войти")}</span></button>`;
+      slot.innerHTML = `<button class="auth-btn" type="button" id="signIn"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span>${T("Sign in", "Войти", "Увійти")}</span></button>`;
       slot.querySelector("#signIn").addEventListener("click", () => auth.signIn());
       return;
     }
     slot.innerHTML = `
-      <button class="avatar-btn" type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(T("Account", "Аккаунт"))}">
+      <button class="avatar-btn" type="button" id="meBtn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(T("Account", "Аккаунт", "Акаунт"))}">
         <img src="${esc(sized(profile.avatar, 64))}" alt="" width="30" height="30">
       </button>
       <div class="me-menu" id="meMenu" role="menu" hidden>
         <div class="me-menu__head"><b>${esc(profile.name || profile.login)}</b><span>@${esc(profile.login)}</span></div>
-        <a role="menuitem" href="profile.html">${T("Your profile", "Ваш профиль")}</a>
-        <a role="menuitem" href="${esc(profile.url)}" target="_blank" rel="noopener">${T("Open on GitHub", "Открыть на GitHub")}</a>
-        <button role="menuitem" type="button" id="signOut">${T("Sign out", "Выйти")}</button>
+        <a role="menuitem" href="profile.html">${T("Your profile", "Ваш профиль", "Ваш профіль")}</a>
+        <a role="menuitem" href="${esc(profile.url)}" target="_blank" rel="noopener">${T("Open on GitHub", "Открыть на GitHub", "Відкрити на GitHub")}</a>
+        <button role="menuitem" type="button" id="signOut">${T("Sign out", "Выйти", "Вийти")}</button>
       </div>`;
     const btn = slot.querySelector("#meBtn"), menu = slot.querySelector("#meMenu");
     const set = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
@@ -91,8 +93,8 @@
     const t = document.createElement("div");
     t.className = "toast" + (flash === "denied" ? " toast--warn" : "");
     t.textContent = flash === "in" && profile
-      ? T(`Signed in as @${profile.login}`, `Вы вошли как @${profile.login}`)
-      : T("Sign-in was cancelled", "Вход отменён");
+      ? T(`Signed in as @${profile.login}`, `Вы вошли как @${profile.login}`, `Ви увійшли як @${profile.login}`)
+      : T("Sign-in was cancelled", "Вход отменён", "Вхід скасовано");
     document.body.appendChild(t);
     setTimeout(() => t.classList.add("is-out"), 3200);
     setTimeout(() => t.remove(), 3800);

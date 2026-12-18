@@ -8,6 +8,8 @@
   <meta name="description" content="Your ReiCod profile: sign in with GitHub.">
   <meta name="title-ru" content="Ваш профиль · ReiCod">
   <meta name="description-ru" content="Ваш профиль ReiCod: вход через GitHub.">
+  <meta name="title-uk" content="Ваш профіль · ReiCod">
+  <meta name="description-uk" content="Ваш профіль ReiCod: вхід через GitHub.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b0d10">
   <meta property="og:title" content="Your profile · ReiCod">
@@ -41,7 +43,7 @@
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
       </button>
-      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span><span data-l="uk">UK</span></button>
       <a class="icon-btn nav__gh" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
       </a>
@@ -59,7 +61,7 @@
       <section class="gate" id="gate" hidden>
         <img class="gate__icon" src="assets/icon-256.png" alt="" width="84" height="84">
         <h1 data-i18n="p_gate_h">Your ReiCod profile</h1>
-        <p data-i18n="p_gate_p">Sign in with GitHub to see it. Later this is where your settings and notes will sync.</p>
+        <p data-i18n="p_gate_p">Sign in with GitHub to see it. Your published notes live here too, and you choose who sees them.</p>
         <button class="btn btn--primary btn--lg" type="button" id="gateBtn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="p_gate_btn">Sign in with GitHub</span>
         </button>
@@ -127,6 +129,15 @@
           </article>
           <article class="pic pic--notes">
             <div class="pic__row"><h2 data-i18n="pi_notes_h">Published notes</h2><span class="pic__hint" id="piNotesHint" data-i18n="pi_notes_hint">from ReiCod, as GitHub gists</span></div>
+            <div class="pvis" id="piVis" hidden>
+              <div class="pvis__seg" role="group" aria-label="Who sees your notes" data-i18n-attr="aria-label:pi_vis_l">
+                <button type="button" data-vis="hidden" aria-pressed="true"><span data-i18n="pi_vis_h">Only me</span></button>
+                <button type="button" data-vis="some" aria-pressed="false"><span data-i18n="pi_vis_s">Chosen notes</span></button>
+                <button type="button" data-vis="all" aria-pressed="false"><span data-i18n="pi_vis_a">Everyone</span></button>
+              </div>
+              <p class="pvis__note" id="piVisNote"></p>
+              <p class="pvis__err" id="piVisErr" hidden></p>
+            </div>
             <div class="pnotes" id="piNotes"><i class="sk"></i></div>
           </article>
           <article class="pic pic--readme">
@@ -142,11 +153,6 @@
 
         <h2 class="me__h" data-i18n="p_soon_h">Coming to your profile</h2>
         <div class="soon">
-          <article class="soon__item" style="--c: var(--blue)">
-            <span class="soon__ico"><svg viewBox="0 0 24 24"><use href="#i-sync"/></svg></span>
-            <div><h3 data-i18n="p_s1_h">Settings sync</h3><p data-i18n="p_s1_p">Theme, keymap and languages follow you to every computer.</p></div>
-            <em data-i18n="p_soon_09">with 0.9</em>
-          </article>
           <article class="soon__item" style="--c: var(--green)">
             <span class="soon__ico"><svg viewBox="0 0 24 24"><use href="#i-device"/></svg></span>
             <div><h3 data-i18n="p_s3_h">Your devices</h3><p data-i18n="p_s3_p">See where you're signed in and sign out anywhere with one click.</p></div>

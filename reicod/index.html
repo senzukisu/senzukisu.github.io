@@ -8,6 +8,8 @@
   <meta name="description" content="ReiCod is a native code editor for Windows, written in Rust and drawn on the GPU, with notes that link up: wiki links, backlinks, tags, a debugger and git at the lines.">
   <meta name="title-ru" content="ReiCod — код и заметки о нём в одном быстром окне">
   <meta name="description-ru" content="ReiCod — нативный редактор кода для Windows на Rust с отрисовкой на видеокарте и заметками: вики-ссылки, обратные ссылки, теги, отладчик и git прямо у строк.">
+  <meta name="title-uk" content="ReiCod — код і нотатки про нього в одному швидкому вікні">
+  <meta name="description-uk" content="ReiCod — нативний редактор коду для Windows на Rust із рендерингом на відеокарті й нотатками: вікі-посилання, зворотні посилання, теги, налагоджувач і git просто біля рядків.">
   <meta name="theme-color" content="#0b0d10">
   <meta property="og:title" content="ReiCod — your code and the notes about it, in one fast window">
   <meta property="og:description" content="ReiCod is a native code editor for Windows, written in Rust and drawn on the GPU, with notes that link up: wiki links, backlinks, tags, a debugger and git at the lines.">
@@ -40,7 +42,7 @@
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
       </button>
-      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span><span data-l="uk">UK</span></button>
       <a class="icon-btn nav__gh" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
       </a>
@@ -56,7 +58,7 @@
       <div class="hero__glow" aria-hidden="true"></div>
       <div class="hero__copy">
         <a class="pill" id="relPill" href="https://github.com/senzukisu/reicod/releases/latest" target="_blank" rel="noopener">
-          <span class="pill__dot"></span><span id="relPillText">v0.3.1 «Marginalia» is out</span>
+          <span class="pill__dot"></span><span id="relPillText">v0.4 «Wayfinder» is out</span>
         </a>
         <h1 class="hero__title">
           <span data-i18n="h_1">Your code</span><br>
@@ -72,7 +74,7 @@
             <span data-i18n="h_more">See what it does</span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg>
           </a>
         </div>
-        <p class="hero__meta" id="dlMeta">v0.3.1 · Windows 10 &amp; 11 · free · MIT</p>
+        <p class="hero__meta" id="dlMeta">v0.4.1 · Windows 10 &amp; 11 · free · MIT</p>
       </div>
 
       <!-- a little editor that types by itself -->
@@ -113,10 +115,52 @@
       <div class="marquee__track" id="marquee"></div>
     </div>
 
+    <!-- ===== NEW IN 0.4 ===== -->
+    <section class="section" id="new04">
+      <div class="section__head reveal">
+        <p class="eyebrow"><span class="ver-chip">0.4</span> <span data-i18n="nw_eye">«Wayfinder»</span></p>
+        <h2 data-i18n="nw_h">Find your way between notes and code</h2>
+        <p data-i18n="nw_p">Notes link straight into the code, one search covers both, git gets a whole panel, and everything follows you to the next computer.</p>
+      </div>
+      <div class="features features--new">
+        <article class="feat reveal" style="--c: var(--purple)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg></span>
+          <h3 data-i18n="nw1_h">Notes that point into code</h3>
+          <p data-i18n="nw1_p"><code>[[src/parser.rs#parse]]</code> opens the function, <code>[[parser.rs:120]]</code> a line. Symbols are found by name, so the link survives the code moving around.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--blue)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></span>
+          <h3 data-i18n="nw2_h">One search for everything</h3>
+          <p data-i18n="nw2_p"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> searches the whole folder as you type: notes first, then code, grouped by file. Case, whole word and regex.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--orange)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-commit"/></svg></span>
+          <h3 data-i18n="nw3_h">A git panel</h3>
+          <p data-i18n="nw3_p"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>: stage or unstage, commit with <kbd>Enter</kbd>, amend, pull and push, browse the history, and settle conflicts without leaving the editor.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--green)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-cloud"/></svg></span>
+          <h3 data-i18n="nw4_h">Sync through GitHub</h3>
+          <p data-i18n="nw4_p">Settings travel in a secret gist, notes in your private <code>reicod-notes</code> repository. A new computer starts with yours.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--teal)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span>
+          <h3 data-i18n="nw5_h">Publish a note</h3>
+          <p data-i18n="nw5_p">File → Publish the note on the website turns it into a page with a link to share. You choose which notes show on your profile.</p>
+        </article>
+        <article class="feat reveal" style="--c: var(--yellow)">
+          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span>
+          <h3 data-i18n="nw6_h">Minimap and scrollbars</h3>
+          <p data-i18n="nw6_p">The whole file in tiny colored text on the right, scrollbars both ways with git changes and find results marked. Scrolling glides now.</p>
+        </article>
+      </div>
+      <p class="new-more reveal"><a href="download.html" data-i18n="nw_more">What else is in 0.4</a> · <span data-i18n="nw_uk">The interface now speaks Ukrainian too.</span></p>
+    </section>
+
     <!-- ===== NEW IN 0.3 ===== -->
     <section class="section" id="new">
       <div class="section__head reveal">
-        <p class="eyebrow"><span class="ver-chip">0.3</span> <span data-i18n="w_eye">«Marginalia»</span></p>
+        <p class="eyebrow"><span class="ver-chip">0.3</span> <span data-i18n="w_eye">«Marginalia»</span> <span class="ver-was" data-i18n="w_was">still new</span></p>
         <h2 data-i18n="w_h">Notes in the margins of your code</h2>
         <p data-i18n="w_p">The notes app arrives, together with a debugger and git right next to the lines.</p>
       </div>
@@ -252,14 +296,14 @@
       </div>
       <div class="explore">
         <a class="xcard reveal" href="features.html" style="--c: var(--yellow)">
-          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span><em data-i18n="x_k1">12 features · 9 keys</em></span>
+          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span><em data-i18n="x_k1">17 features · 9 keys</em></span>
           <b data-i18n="n_feat">Features</b>
           <span class="xcard__txt" data-i18n="x_1">Quick like a notepad, clever like an IDE. Everything it does today, and the keys worth learning first.</span>
           <span class="xcard__pv xcard__pv--keys" aria-hidden="true"><kbd>Ctrl P</kbd><kbd>F5</kbd><kbd>F12</kbd></span>
           <svg class="xcard__go" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
         </a>
         <a class="xcard reveal" href="notes.html" style="--c: var(--purple)">
-          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span><em data-i18n="x_k2">New in 0.3</em></span>
+          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span><em data-i18n="x_k2">New in 0.4</em></span>
           <b data-i18n="n_notes">Notes</b>
           <span class="xcard__txt" data-i18n="x_2">Your code and what you think about it, finally in one place. Type [[ and a note points at a file, a function or another note.</span>
           <span class="xcard__pv xcard__pv--notes" aria-hidden="true"><i>[[Session]]</i><i>#auth</i><i>← 3</i></span>
@@ -273,9 +317,9 @@
           <svg class="xcard__go" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
         </a>
         <a class="xcard reveal" href="roadmap.html" style="--c: var(--green)">
-          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span><em data-i18n="x_k4">4 of 11 out</em></span>
+          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span><em data-i18n="x_k4">5 of 11 out</em></span>
           <b data-i18n="n_road">Roadmap</b>
-          <span class="xcard__txt" data-i18n="x_4">Where ReiCod is heading: one finished idea per version, all the way to 1.0. Next up is 0.4.</span>
+          <span class="xcard__txt" data-i18n="x_4">Where ReiCod is heading: one finished idea per version, all the way to 1.0. Next up is 0.5 «Almanac».</span>
           <span class="xcard__pv xcard__pv--road" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <svg class="xcard__go" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
         </a>
@@ -342,6 +386,10 @@
       <symbol id="i-gutter" viewBox="0 0 24 24"><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M5 4v5" stroke="#a1c181"/><path d="M5 12v3" stroke="#74ade8"/><path d="M4 19h3" stroke="#e06c75"/><path d="M11 6h9M11 13h6M11 19h8" stroke="currentColor" stroke-width="2"/></g></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
       <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z"/><path d="m9.5 13 2.5-2.5 2.5 2.5M12 10.5V16"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></g></symbol>
+    <symbol id="i-commit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/></g></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></g></symbol>
     </defs>
