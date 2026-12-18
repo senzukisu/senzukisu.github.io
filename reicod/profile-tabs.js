@@ -104,7 +104,13 @@
     // releases and stars come through our server, which keeps a copy for 15 minutes (GitHub allows 60 requests an hour)
     const [a, gh, rate] = await Promise.all([
       fetch(`${auth.api}/admin`, { headers: { Authorization: `Bearer ${auth.token()}` } }).then(async (r) => (r.ok ? r.json() : { error: r.status })).catch(() => ({ error: "net" })),
-      fetch(`${auth.api}/releases`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      // kept on this device for 15 minutes too; "Refresh" asks again
+      (async () => {
+        try { const c = JSON.parse(localStorage.getItem("reicod-adm-rel")); if (!force && c && Date.now() - c.at < 15 * 60e3) return c.d; } catch { /* ignore */ }
+        const d = await fetch(`${auth.api}/releases`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (d && !d.stale) try { localStorage.setItem("reicod-adm-rel", JSON.stringify({ at: Date.now(), d })); } catch { /* full */ }
+        return d;
+      })(),
       fetch("https://api.github.com/rate_limit").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     const rel = gh ? gh.releases : null, repo = gh ? gh.repo : null;

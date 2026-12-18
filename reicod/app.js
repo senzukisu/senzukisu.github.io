@@ -374,7 +374,7 @@
   applyRelease();
   // always ask GitHub for the newest release, so a new version is on the site the moment it's published;
   // the last answer (kept for 10 minutes) only fills the page in while that request is on its way
-  const cached = (() => { try { const c = JSON.parse(sessionStorage.getItem("reicod-rel2")); return c && Date.now() - c.at < 600e3 ? c.rel : null; } catch { return null; } })();
+  const cached = (() => { try { const c = JSON.parse(localStorage.getItem("reicod-rel2")); return c && Date.now() - c.at < 15 * 60e3 ? c.rel : null; } catch { return null; } })();
   if (cached) { rel = cached; applyRelease(); }
   const pick = (j) => {
     const setup = (j.assets || []).find((a) => /setup.*\.exe$/i.test(a.name)), zip = (j.assets || []).find((a) => /portable.*\.zip$/i.test(a.name));
@@ -383,12 +383,12 @@
   // the newest non-draft, non-prerelease release that already has both files uploaded
   // through our server first (it keeps a copy, so visitors don't hit GitHub's hourly limit), then GitHub itself
   const RAPI = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8787" : "https://reicod-auth.takamaryyui.workers.dev";
-  fetch(`${RAPI}/releases`).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => d.releases)
+  if (!cached) fetch(`${RAPI}/releases`).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => d.releases)
     .catch(() => fetch(`https://api.github.com/repos/${REPO}/releases?per_page=6`).then((r) => (r.ok ? r.json() : null))).then((list) => {
     const j = (list || []).filter((x) => !x.draft && !x.prerelease).map(pick).find(Boolean);
     if (!j) return;
     rel = j;
-    try { sessionStorage.setItem("reicod-rel2", JSON.stringify({ at: Date.now(), rel })); } catch { /* ignore */ }
+    try { localStorage.setItem("reicod-rel2", JSON.stringify({ at: Date.now(), rel })); } catch { /* ignore */ }
     applyRelease();
   }).catch(() => {});
 
