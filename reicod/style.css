@@ -2365,3 +2365,9 @@ html[lang="uk"] .mn-new::after { content: "нова"; }
 .guestbar .btn { white-space: nowrap; flex: none; }
 .guestbar[hidden] { display: none; }
 @media (max-width: 560px) { .guestbar { flex-direction: column; gap: 8px; padding: 10px 12px; text-align: center; } }
+/* the same frosted plate behind the name on the standard backgrounds too, in the theme's colours */
+.me__card:is([data-banner="aurora"], [data-banner="waves"], [data-banner="stars"], [data-banner="grid"], [data-banner="plain"]) .me__who {
+  padding: 16px 20px; border-radius: 16px; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid var(--line);
+  backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
+@media (min-width: 761px) { .me__card:is([data-banner="aurora"], [data-banner="waves"], [data-banner="stars"], [data-banner="grid"], [data-banner="plain"]) .me__who { justify-self: start; max-width: 560px; } }
+.me__card[data-banner="plain"] .me__who { background: var(--surface-2); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
