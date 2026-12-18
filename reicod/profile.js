@@ -320,6 +320,7 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
 
   const ICON = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
   const I_LINK = ICON('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>');
+  const I_TRASH = ICON('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>');
   const I_SHARE = ICON('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>');
   const I_X = ICON('<path d="M18 6 6 18M6 6l12 12"/>');
   const noteUrl = (id) => new URL(`note.html?g=${id}`, location.href).href;
@@ -352,6 +353,31 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
       if (r.ok) synced = await r.json();
     } catch { /* try again next time */ } finally { pushing = false; }
   }
+  function say(text) {
+    let t = document.getElementById("rcToast");
+    if (!t) { t = document.createElement("div"); t.id = "rcToast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = text; t.classList.remove("is-out"); clearTimeout(say.t); say.t = setTimeout(() => t.classList.add("is-out"), 4200);
+  }
+  // back from GitHub after deleting a note
+  {
+    const m = location.hash.match(/rc_del=([a-z-]+)(?:\.([0-9a-f]+))?/i);
+    if (m) {
+      const [, code, id] = m;
+      history.replaceState(null, "", location.pathname + location.search + "#notes");
+      if (id) {
+        ReiNotes.forget(id);
+        try { const l = window.rcLook && window.rcLook.get(); if (l && l.notes) l.notes = l.notes.filter((n) => n.id !== id); } catch { /* fine */ }
+        syncedFor = ""; synced = synced.filter((n) => n.id !== id);
+      }
+      setTimeout(() => say({
+        ok: T("Note deleted from GitHub for good.", "Заметка удалена с GitHub навсегда.", "Нотатку видалено з GitHub назавжди."),
+        gone: T("That note was already gone, removed it from the list.", "Этой заметки уже не было, убрал её из списка.", "Цієї нотатки вже не було, прибрав її зі списку."),
+        "other-account": T("You approved with a different GitHub account. Nothing was deleted.", "Вы подтвердили другим аккаунтом GitHub. Ничего не удалено.", "Ви підтвердили іншим акаунтом GitHub. Нічого не видалено."),
+        "not-yours": T("That note isn't yours. Nothing was deleted.", "Это не ваша заметка. Ничего не удалено.", "Це не ваша нотатка. Нічого не видалено."),
+        "not-a-note": T("That gist isn't a ReiCod note, so it was left alone.", "Этот gist не заметка ReiCod, его не тронули.", "Цей gist не нотатка ReiCod, його не чіпали."),
+      }[code] || T("GitHub didn't delete it. Try again.", "GitHub не удалил её. Попробуйте ещё раз.", "GitHub не видалив її. Спробуйте ще раз.")), 600);
+    }
+  }
   // one button per note: the phone's share sheet where there is one, otherwise copy the link
   const canShare = () => !!navigator.share && matchMedia("(pointer: coarse)").matches;
   function drawNotes(p) {
@@ -383,6 +409,7 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
             ${mine ? `<button class="pnote__btn pnote__eye${on ? " is-on" : ""}" type="button" data-act="eye" data-note="${escH(n.id)}" aria-pressed="${on}" title="${on ? T("Hide from the profile", "Убрать из профиля", "Прибрати з профілю") : T("Show on the profile", "Показать в профиле", "Показати в профілі")}">${on ? I_EYE : I_EYE_OFF}</button>` : ""}
             ${canShare() ? `<button class="pnote__btn" type="button" data-act="share" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Share", "Поделиться", "Поділитися")}" aria-label="${T("Share", "Поделиться", "Поділитися")}">${I_SHARE}</button>`
               : `<button class="pnote__btn" type="button" data-act="copy" data-note="${escH(n.id)}" title="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}" aria-label="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}">${I_LINK}</button>`}
+            ${mine ? `<button class="pnote__btn pnote__btn--x" type="button" data-act="del" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Delete for good", "Удалить навсегда", "Видалити назавжди")}" aria-label="${T("Delete for good", "Удалить навсегда", "Видалити назавжди")}">${I_TRASH}</button>` : ""}
           </div>
         </div>`;
       }).join("")
@@ -428,6 +455,22 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
   $("#piNotes").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const id = b.dataset.note, url = noteUrl(id);
+    if (b.dataset.act === "del") {
+      const ok = confirm(T(
+        `Delete “${b.dataset.title}” for good?\n\nThe gist and its whole history are removed from GitHub, the link stops working, and it can't be undone. GitHub will ask once to let ReiCod manage your gists; the permission is used only for this delete.`,
+        `Удалить «${b.dataset.title}» навсегда?\n\nGist и вся его история удалятся с GitHub, ссылка перестанет работать, вернуть будет нельзя. GitHub один раз попросит разрешить ReiCod управлять вашими gist; оно используется только для этого удаления.`,
+        `Видалити «${b.dataset.title}» назавжди?\n\nGist і вся його історія видаляться з GitHub, посилання перестане працювати, повернути буде не можна. GitHub один раз попросить дозволити ReiCod керувати вашими gist; дозвіл використовується лише для цього видалення.`));
+      if (!ok) return;
+      b.disabled = true;
+      try {
+        const r = await fetch(`${auth.api}/delnote`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.token()}` },
+          body: JSON.stringify({ id, return: location.href.split("#")[0] + "#notes" }) });
+        const d = await r.json();
+        if (!r.ok || !d.go) throw 0;
+        location.href = d.go;
+      } catch { b.disabled = false; say(T("Couldn't start the delete. Try again.", "Не удалось начать удаление. Попробуйте ещё раз.", "Не вдалося почати видалення. Спробуйте ще раз.")); }
+      return;
+    }
     if (b.dataset.act === "eye") {
       const shared = lookNow().notes || [];
       const n = ReiNotes.mine(auth.profile.login).find((x) => x.id === id) || synced.find((x) => x.id === id) || shared.find((x) => x.id === id);
