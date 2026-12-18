@@ -156,7 +156,7 @@
       case "mail": location.href = `mailto:?subject=${t}&body=${u}`; toggle(false);
     }
   });
-  document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest("#nShareBox") && !e.target.closest("#nShareTop")) toggle(false); });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest("#nShareBox")) toggle(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggle(false); btn.focus(); } });
   // the "#" next to a heading copies a link straight to that section
   $("#nBody").addEventListener("click", async (e) => {
