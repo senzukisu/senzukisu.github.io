@@ -2420,3 +2420,7 @@ body.has-notice #main { margin-top: var(--notice-h, 0px); transition: margin-top
 @keyframes noticeIn { from { opacity: 0; transform: translate(-50%, -8px); } }
 /* the page moves down only by the card, the hero keeps its own spacing */
 body.has-notice #main { margin-top: calc(var(--notice-h, 0px) + 12px); }
+/* the badge hint stays above the status, login and facts that come after it */
+.me__badges { position: relative; z-index: 30; }
+.mb:hover, .mb:focus-visible { z-index: 70; }
+.mb__tip { background: var(--surface); isolation: isolate; }
