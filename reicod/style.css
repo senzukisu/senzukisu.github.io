@@ -2409,3 +2409,14 @@ body.has-notice #main { margin-top: var(--notice-h, 0px); transition: margin-top
 .mb:hover .mb__tip, .mb:focus-visible .mb__tip { transform: translate(-50%, 0); }
 /* the notice sits under the menu at the top of the page and scrolls away with it, it doesn't float over the content */
 .notice { position: absolute; top: var(--notice-top, 64px); }
+/* the notice: a neat card under the menu instead of a full-width bar */
+.notice { left: 50%; right: auto; top: calc(var(--notice-top, 64px) + 12px); width: min(720px, calc(100% - 32px)); transform: translateX(-50%);
+  justify-content: flex-start; text-align: left; padding: 11px 48px 11px 16px; border: 1px solid color-mix(in srgb, var(--blue) 30%, var(--line)); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25); animation: noticeIn .45s var(--ease) both; }
+.notice--new { border-color: color-mix(in srgb, var(--green) 32%, var(--line)); }
+.notice--warn { border-color: color-mix(in srgb, #f0c05e 36%, var(--line)); }
+.notice .notice__t { flex: 1 1 auto; color: var(--text); }
+.notice.is-out { opacity: 0; transform: translate(-50%, -8px); }
+@keyframes noticeIn { from { opacity: 0; transform: translate(-50%, -8px); } }
+/* the page moves down only by the card, the hero keeps its own spacing */
+body.has-notice #main { margin-top: calc(var(--notice-h, 0px) + 12px); }
