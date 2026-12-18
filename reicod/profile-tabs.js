@@ -101,22 +101,15 @@
     if ((A && !force) || loading) { drawAdmin(); return; }
     loading = true; drawAdmin();
     const t0 = performance.now();
-    // GitHub allows 60 requests an hour without a token: keep its answers for 10 minutes
-    const ghc = async (u) => {
-      const k = `rc-gh-${u}`;
-      try { const c = JSON.parse(sessionStorage.getItem(k)); if (c && Date.now() - c.at < 600e3) return c.d; } catch { /* ignore */ }
-      const r = await fetch(u); if (!r.ok) throw new Error(String(r.status));
-      const d = await r.json(); try { sessionStorage.setItem(k, JSON.stringify({ at: Date.now(), d })); } catch { /* full */ }
-      return d;
-    };
-    const [a, rel, repo, rate] = await Promise.all([
+    // releases and stars come through our server, which keeps a copy for 15 minutes (GitHub allows 60 requests an hour)
+    const [a, gh, rate] = await Promise.all([
       fetch(`${auth.api}/admin`, { headers: { Authorization: `Bearer ${auth.token()}` } }).then(async (r) => (r.ok ? r.json() : { error: r.status })).catch(() => ({ error: "net" })),
-      ghc("https://api.github.com/repos/senzukisu/reicod/releases?per_page=30").catch(() => []),
-      ghc("https://api.github.com/repos/senzukisu/reicod").catch(() => null),
+      fetch(`${auth.api}/releases`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch("https://api.github.com/rate_limit").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
+    const rel = gh ? gh.releases : null, repo = gh ? gh.repo : null;
     if (a && a.error === 401) { auth.signOut(); return; }
-    A = a; R = { rel, repo, rate, ms: Math.round(performance.now() - t0) };
+    A = a; R = { rel: rel || [], relErr: !rel, relStale: !!(gh && gh.stale), relAt: gh && gh.at, repo, rate, ms: Math.round(performance.now() - t0) };
     loading = false; drawAdmin();
     document.dispatchEvent(new Event("rc:admin-loaded"));
   }
@@ -149,7 +142,7 @@
           <h3>${T("Health", "Состояние", "Стан")}</h3>
           <ul class="adm__health">
             <li class="is-ok"><b>${T("Auth server", "Сервер входа", "Сервер входу")}</b><span>${R.ms} ms</span></li>
-            <li class="${core && core.remaining < 15 ? "is-warn" : "is-ok"}"><b>GitHub API</b><span>${core ? `${core.remaining}/${core.limit}` : "—"}</span></li>
+            <li class="${core && core.remaining < 15 ? "is-warn" : "is-ok"}" title="${T("GitHub lets a browser without a token make 60 requests an hour. Profile stats use them; when they run out, the last saved stats are shown.", "GitHub разрешает браузеру без токена 60 запросов в час. На них грузится статистика профиля; когда они кончаются, показывается последняя сохранённая.", "GitHub дозволяє браузеру без токена 60 запитів на годину. На них вантажиться статистика профілю; коли вони закінчуються, показується остання збережена.")}"><b>${T("GitHub requests left", "Запросов к GitHub осталось", "Запитів до GitHub залишилось")}</b><span>${core ? `${core.remaining} ${T("of", "из", "з")} ${core.limit}${core.remaining < core.limit ? ` · ${T("refills at", "обновятся в", "оновляться о")} ${new Date(core.reset * 1000).toLocaleTimeString(window.rcLang.locale(), { hour: "2-digit", minute: "2-digit" })}` : ""}` : "—"}</span></li>
             <li class="is-ok"><b>${T("Latest release", "Последний релиз", "Останній реліз")}</b><span>${escH(dl[0] ? dl[0].tag : "—")}</span></li>
             <li class="${A.notice ? "is-ok" : "is-off"}"><b>${T("Site notice", "Объявление", "Оголошення")}</b><span>${A.notice ? T("on", "включено", "увімкнено") : T("off", "нет", "немає")}</span></li>
             <li class="${(A.bans || []).length ? "is-warn" : "is-ok"}"><b>${T("Bans", "Баны", "Бани")}</b><span>${num((A.bans || []).length)}</span></li>
@@ -235,7 +228,8 @@
         <summary><span class="adm__reltag">${escH(x.tag)}</span><i><em></em></i><b>${num(x.n)}</b></summary>
         <div class="adm__relmore"><span>${T("Installer", "Установщик", "Інсталятор")} <b>${num(x.setup)}</b></span><span>${T("Portable zip", "Портативный zip", "Портативний zip")} <b>${num(x.n - x.setup)}</b></span><span>${day(x.at)}</span>
           <a href="https://github.com/senzukisu/reicod/releases/tag/${encodeURIComponent(x.tag)}" target="_blank" rel="noopener">GitHub ↗</a></div>
-      </details>`).join("") || empty(T("No releases yet.", "Релизов пока нет.", "Релізів поки немає."))}</div>
+      </details>`).join("") || empty(R.relErr ? T("GitHub isn't answering right now (hourly limit). Try again in a few minutes.", "GitHub сейчас не отвечает (лимит запросов в час). Попробуйте через несколько минут.", "GitHub зараз не відповідає (ліміт запитів на годину). Спробуйте за кілька хвилин.") : T("No releases yet.", "Релизов пока нет.", "Релізів поки немає."))}</div>
+      ${R.relStale ? `<p class="adm__muted">${T("GitHub is busy, showing the copy from", "GitHub занят, показана копия от", "GitHub зайнятий, показано копію від")} ${new Date(R.relAt).toLocaleTimeString(window.rcLang.locale(), { hour: "2-digit", minute: "2-digit" })}.</p>` : ""}
       ${dl.length > 5 ? `<button class="adm__showall" type="button" data-adm="relall">${relAll ? T("Show less", "Свернуть", "Згорнути") : T(`Show all ${dl.length}`, `Показать все ${dl.length}`, `Показати всі ${dl.length}`)}</button>` : ""}
     </article>`;
   }

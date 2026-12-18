@@ -381,7 +381,10 @@
     return setup && zip ? { tag: j.tag_name, name: j.name, setup: setup.name, setupSize: setup.size, zip: zip.name, zipSize: zip.size } : null;
   };
   // the newest non-draft, non-prerelease release that already has both files uploaded
-  fetch(`https://api.github.com/repos/${REPO}/releases?per_page=6`).then((r) => (r.ok ? r.json() : null)).then((list) => {
+  // through our server first (it keeps a copy, so visitors don't hit GitHub's hourly limit), then GitHub itself
+  const RAPI = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8787" : "https://reicod-auth.takamaryyui.workers.dev";
+  fetch(`${RAPI}/releases`).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => d.releases)
+    .catch(() => fetch(`https://api.github.com/repos/${REPO}/releases?per_page=6`).then((r) => (r.ok ? r.json() : null))).then((list) => {
     const j = (list || []).filter((x) => !x.draft && !x.prerelease).map(pick).find(Boolean);
     if (!j) return;
     rel = j;
