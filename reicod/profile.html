@@ -61,7 +61,7 @@
       <section class="gate" id="gate" hidden>
         <img class="gate__icon" src="assets/icon-256.png" alt="" width="84" height="84">
         <h1 data-i18n="p_gate_h">Your ReiCod profile</h1>
-        <p data-i18n="p_gate_p">Sign in with GitHub to see it. Your published notes live here too, and you choose who sees them.</p>
+        <p data-i18n="p_gate_p">Sign in with GitHub to see it: your languages, activity, badges and published notes.</p>
         <button class="btn btn--primary btn--lg" type="button" id="gateBtn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="p_gate_btn">Sign in with GitHub</span>
         </button>
@@ -88,21 +88,36 @@
           </div>
           <div class="me__actions">
             <button class="btn btn--primary btn--sm" type="button" id="pShare"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></g></svg><span data-i18n="p_share">Share</span></button>
-            <a class="btn btn--ghost btn--sm" id="pGh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="p_gh">GitHub profile</span></a>
-            <button class="btn btn--ghost btn--sm" type="button" id="pOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span data-i18n="p_out">Sign out</span></button>
+            <a class="btn btn--ghost btn--sm" id="pGh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span class="lg" data-i18n="p_gh">GitHub profile</span><span class="sh">GitHub</span></a>
           </div>
         </div>
 
-        <div class="stats" id="pStats"></div>
+
+        <nav class="ptabs" id="pTabs" role="tablist" aria-label="Profile sections">
+          <button type="button" role="tab" data-go="overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h4v8H3zM10 3h4v18h-4zM17 9h4v12h-4z"/></g></svg><span data-i18n="pt_ov">Overview</span></button>
+          <button type="button" role="tab" data-go="repos" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></g></svg><span class="lg" data-i18n="pt_rp">Repositories</span><span class="sh" data-i18n="pt_rp_s">Repos</span><em id="tabRepoN"></em></button>
+          <button type="button" role="tab" data-go="notes" aria-selected="false" data-own><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></g></svg><span data-i18n="pt_nt">Notes</span><em id="tabNoteN"></em></button>
+          <button type="button" role="tab" data-go="settings" aria-selected="false" data-own><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></g></svg><span data-i18n="pt_st">Settings</span></button>
+          <button type="button" role="tab" data-go="admin" aria-selected="false" data-admin hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></g></svg><span data-i18n="pt_ad">Admin</span></button>
+          <i class="ptabs__ink" aria-hidden="true"></i>
+        </nav>
+
+        <article class="pabout" id="pAbout" data-tab="overview" hidden>
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g></svg><span data-i18n="pa_h">About</span></h2>
+          <p class="pabout__t" id="pAboutT"></p>
+          <div class="pabout__links" id="pAboutL"></div>
+        </article>
+        <div class="stats" data-tab="overview" id="pStats"></div>
+        <section class="look" id="lookPanel" data-tab="settings" hidden aria-label="Customize your profile"></section>
 
         <section class="pi" id="pInsights" aria-live="polite">
-          <article class="pic pic--langs">
+          <article data-tab="overview" class="pic pic--langs">
             <h2 data-i18n="pi_lang_h">Your languages</h2>
             <div class="langbar" id="piLangBar"><i class="sk"></i></div>
             <ul class="langlist" id="piLangList"></ul>
             <p class="pic__foot" id="piLangFoot"></p>
           </article>
-          <article class="pic pic--act">
+          <article data-tab="overview" class="pic pic--act">
             <h2 data-i18n="pi_act_h">Last 90 days</h2>
             <div class="heatbox">
               <div class="heatw">
@@ -114,33 +129,32 @@
               <div class="heat__meta" id="piStreak"></div>
             </div>
           </article>
-          <article class="pic pic--time">
+          <article data-tab="overview" class="pic pic--time">
             <h2 data-i18n="pi_time_h">When you code</h2>
             <p class="clock__who" id="piWho">…</p>
             <div class="clock" id="piClock"></div>
           </article>
-          <article class="pic pic--badges">
+          <article data-tab="overview" class="pic pic--badges">
             <h2 data-i18n="pi_badge_h">Badges</h2>
             <div class="badges" id="piBadges"></div>
           </article>
-          <article class="pic pic--repos">
+          <article data-tab="repos" class="pic pic--repos">
             <div class="pic__row"><h2 data-i18n="pi_repo_h">Your top repositories</h2><span class="pic__hint" data-i18n="pi_repo_hint">copy a clone command, open it in ReiCod</span></div>
             <div class="repos" id="piRepos"></div>
           </article>
-          <article class="pic pic--notes">
-            <div class="pic__row"><h2 data-i18n="pi_notes_h">Published notes</h2><span class="pic__hint" id="piNotesHint" data-i18n="pi_notes_hint">from ReiCod, as GitHub gists</span></div>
-            <div class="pvis" id="piVis" hidden>
-              <div class="pvis__seg" role="group" aria-label="Who sees your notes" data-i18n-attr="aria-label:pi_vis_l">
-                <button type="button" data-vis="hidden" aria-pressed="true"><span data-i18n="pi_vis_h">Only me</span></button>
-                <button type="button" data-vis="some" aria-pressed="false"><span data-i18n="pi_vis_s">Chosen notes</span></button>
-                <button type="button" data-vis="all" aria-pressed="false"><span data-i18n="pi_vis_a">Everyone</span></button>
+          <article data-tab="notes" class="pic pic--notes" id="piNotesCard" hidden>
+            <header class="pn__head">
+              <span class="pn__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span>
+              <div>
+                <h2 data-i18n="pi_notes_h">Your published notes</h2>
+                <p class="pn__sub" data-i18n="pi_notes_p">Private links: only people you send a link to can open a note. Nobody else sees them here.</p>
               </div>
-              <p class="pvis__note" id="piVisNote"></p>
-              <p class="pvis__err" id="piVisErr" hidden></p>
-            </div>
-            <div class="pnotes" id="piNotes"><i class="sk"></i></div>
+              <span class="pn__lock"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></svg><span data-i18n="pi_notes_lock">only you see this</span></span>
+            </header>
+            <div class="pnotes" id="piNotes"></div>
+            <p class="pn__foot" data-i18n="pi_notes_foot">This list lives in this browser: notes you opened here. Publish one in ReiCod with <b>File → Publish the note on the website</b>, and it opens and shows up here.</p>
           </article>
-          <article class="pic pic--readme">
+          <article data-tab="settings" class="pic pic--readme">
             <div>
               <h2 data-i18n="pi_rm_h">A badge for your README</h2>
               <p data-i18n="pi_rm_p">Made something in ReiCod? Paste this into a README.</p>
@@ -151,8 +165,19 @@
           <p class="pi__err" id="piErr" hidden></p>
         </section>
 
-        <h2 class="me__h" data-i18n="p_soon_h">Coming to your profile</h2>
-        <div class="soon">
+
+        <section class="pset" data-tab="settings">
+          <article class="pset__card">
+            <h2 data-i18n="ps_acc_h">Account</h2>
+            <div class="pset__row"><div><b data-i18n="ps_link_b">Public link</b><small id="psLink"></small></div><button class="btn btn--ghost btn--sm" type="button" id="psCopy"><span data-i18n="ps_copy">Copy</span></button></div>
+            <div class="pset__row"><div><b data-i18n="ps_gh_b">GitHub</b><small data-i18n="ps_gh_s">Name, picture and bio come from there</small></div><a class="btn btn--ghost btn--sm" id="psGh" target="_blank" rel="noopener"><span data-i18n="ps_gh_a">Edit on GitHub</span></a></div>
+            <div class="pset__row"><div><b data-i18n="ps_out_b">Sign out</b><small id="psUntil"></small></div><button class="btn btn--ghost btn--sm" type="button" id="pOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span data-i18n="p_out">Sign out</span></button></div>
+          </article>
+        </section>
+        <section class="adm" id="adminPanel" data-tab="admin" hidden></section>
+
+        <h2 class="me__h" data-tab="settings" data-i18n="p_soon_h">Coming to your profile</h2>
+        <div class="soon" data-tab="settings">
           <article class="soon__item" style="--c: var(--green)">
             <span class="soon__ico"><svg viewBox="0 0 24 24"><use href="#i-device"/></svg></span>
             <div><h3 data-i18n="p_s3_h">Your devices</h3><p data-i18n="p_s3_p">See where you're signed in and sign out anywhere with one click.</p></div>
@@ -160,7 +185,7 @@
           </article>
         </div>
 
-        <p class="me__fine" id="pFine"></p>
+        <p class="me__fine" data-tab="settings" id="pFine"></p>
       </section>
     </div>
   </main>
@@ -226,5 +251,7 @@
   <script src="app.js"></script>
   <script src="notes-md.js"></script>
   <script src="profile.js"></script>
+  <script src="profile-look.js"></script>
+  <script src="profile-tabs.js"></script>
 </body>
 </html>

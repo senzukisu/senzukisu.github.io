@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 · Senzuki</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1a120b">
+  <script>
+    // pages of a project get that project's own 404
+    (function () {
+      var p = location.pathname;
+      if (/^\/reicod(\/|$)/i.test(p) && !/\/reicod\/404\.html$/i.test(p)) location.replace("/reicod/404.html?p=" + encodeURIComponent(p));
+    })();
+  </script>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #1a120b; --panel: #2b1d12; --wood: #4a311c; --brass: #c8913a; --brass-hi: #f2c46b; --brass-lo: #7a5320; --ink: #f3e3c3; --dim: #b39a74; --red: #e0644a; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { min-height: 100svh; display: grid; place-items: center; padding: 28px 18px; background: radial-gradient(70% 60% at 50% 35%, #2a1c10, var(--bg)); color: var(--ink); font: 22px/1.35 "VT323", monospace; text-align: center; overflow: hidden; image-rendering: pixelated; }
+    .box { width: min(560px, 100%); padding: 28px 22px 26px; background: var(--panel); border: 4px solid var(--brass-lo); box-shadow: 0 0 0 4px #120c07, inset 0 0 0 2px var(--brass), 0 24px 60px rgba(0, 0, 0, .6); position: relative; animation: up .6s steps(6) both; }
+    .box::before, .box::after { content: ""; position: absolute; top: 10px; width: 10px; height: 10px; background: var(--brass-hi); box-shadow: 0 0 0 2px #120c07; }
+    .box::before { left: 10px; } .box::after { right: 10px; }
+    .gears { display: flex; justify-content: center; gap: 4px; margin-bottom: 14px; }
+    .gear { width: 64px; height: 64px; color: var(--brass); animation: spin 6s steps(16) infinite; }
+    .gear--s { width: 42px; height: 42px; margin-top: 30px; margin-left: -10px; color: var(--brass-lo); animation-direction: reverse; animation-duration: 4s; }
+    .gear--b { width: 42px; height: 42px; margin-left: -10px; color: var(--brass-hi); animation: stuck 2.4s steps(1) infinite; }
+    h1 { margin: 0 0 6px; font: 44px/1 "Press Start 2P", monospace; color: var(--brass-hi); text-shadow: 4px 4px 0 #120c07; letter-spacing: 2px; }
+    h1 span { color: var(--red); display: inline-block; animation: jolt 2.4s steps(1) infinite; }
+    p { margin: 12px 0 0; color: var(--dim); }
+    code { color: var(--ink); background: #1d140c; padding: 0 6px; border: 2px solid var(--wood); word-break: break-all; }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+    a { font: 11px/1 "Press Start 2P", monospace; color: #1a120b; background: var(--brass); padding: 13px 14px; text-decoration: none; box-shadow: 0 4px 0 var(--brass-lo), 0 0 0 3px #120c07; transition: transform .1s; }
+    a:hover { background: var(--brass-hi); transform: translateY(-2px); }
+    a:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--brass-lo), 0 0 0 3px #120c07; }
+    a.alt { background: var(--wood); color: var(--ink); }
+    a.alt:hover { background: #5a3c22; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes stuck { 0%, 70% { transform: rotate(0); } 75% { transform: rotate(14deg); } 80% { transform: rotate(-6deg); } 85% { transform: rotate(0); } }
+    @keyframes jolt { 0%, 70% { transform: none; } 75% { transform: translate(-3px, 2px); } 80% { transform: translate(3px, -1px); } 85% { transform: none; } }
+    @keyframes up { from { opacity: 0; transform: translateY(24px); } }
+    @media (max-width: 420px) { h1 { font-size: 32px; } body { font-size: 20px; } a { width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="gears" aria-hidden="true">
+      <svg class="gear" viewBox="0 0 16 16"><path fill="currentColor" d="M7 0h2v2h2V1h2v2h-1v2h2v2h2v2h-2v2h-2v2h1v2h-2v-1H9v2H7v-2H5v1H3v-2h1v-2H2V9H0V7h2V5h2V3H3V1h2v1h2zM6 6v4h4V6z"/></svg>
+      <svg class="gear gear--s" viewBox="0 0 16 16"><path fill="currentColor" d="M7 0h2v2h2V1h2v2h-1v2h2v2h2v2h-2v2h-2v2h1v2h-2v-1H9v2H7v-2H5v1H3v-2h1v-2H2V9H0V7h2V5h2V3H3V1h2v1h2zM6 6v4h4V6z"/></svg>
+      <svg class="gear gear--b" viewBox="0 0 16 16"><path fill="currentColor" d="M7 0h2v2h2V1h2v2h-1v2h2v2h2v2h-2v2h-2v2h1v2h-2v-1H9v2H7v-2H5v1H3v-2h1v-2H2V9H0V7h2V5h2V3H3V1h2v1h2zM6 6v4h4V6z"/></svg>
+    </div>
+    <h1>4<span>0</span>4</h1>
+    <p id="t1">A gear slipped: there's nothing at <code id="path"></code></p>
+    <p id="t2">The link is broken or the page moved.</p>
+    <div class="row">
+      <a href="/" id="b1">Home</a>
+      <a class="alt" href="/reicod/" >ReiCod</a>
+      <a class="alt" href="/mizu/">Mizu</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var p = location.pathname; document.getElementById("path").textContent = p.length > 60 ? p.slice(0, 57) + "…" : p;
+      var l = (navigator.language || "en").slice(0, 2).toLowerCase(), code = document.getElementById("path");
+      var T = { ru: ["Шестерёнка соскочила: по адресу ", " ничего нет", "Ссылка сломана или страница переехала.", "На главную"],
+                uk: ["Шестірня зіскочила: за адресою ", " нічого немає", "Посилання зламане або сторінка переїхала.", "На головну"],
+                be: null, kk: null };
+      var t = T[l] || ((l === "be" || l === "kk") ? T.ru : null);
+      if (!t) return;
+      document.documentElement.lang = l === "uk" ? "uk" : "ru";
+      var t1 = document.getElementById("t1"); t1.textContent = t[0]; t1.appendChild(code); t1.appendChild(document.createTextNode(t[1]));
+      document.getElementById("t2").textContent = t[2]; document.getElementById("b1").textContent = t[3];
+    })();
+  </script>
+</body>
+</html>

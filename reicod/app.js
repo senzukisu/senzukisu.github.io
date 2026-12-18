@@ -2,7 +2,7 @@
   "use strict";
 
   const REPO = "senzukisu/reicod";
-  const FALLBACK = { tag: "v0.4.1", name: "ReiCod 0.4.1 «Wayfinder»", setup: "ReiCod-Setup-0.4.1.exe", setupSize: 91283968, zip: "ReiCod-0.4.1-portable.zip", zipSize: 14410689 };
+  const FALLBACK = { tag: "v0.4.2", name: "ReiCod 0.4.2 «Wayfinder»", setup: "ReiCod-Setup-0.4.2.exe", setupSize: 91308544, zip: "ReiCod-0.4.2-portable.zip", zipSize: 14416588 };
   const CODENAMES = { "0.2": "Launchpad", "0.3": "Marginalia", "0.4": "Wayfinder", "0.5": "Almanac" };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -72,6 +72,21 @@
     });
   });
 
+  /* ---------- page menu: icons, and on phones a footer with the profile and GitHub ---------- */
+  (() => {
+    const links = $("#navLinks"); if (!links) return;
+    const ICO = { "features.html": "bolt", "notes.html": "note", "tour.html": "play", "roadmap.html": "map", "download.html": "download" };
+    $$("a", links).forEach((a) => {
+      const i = ICO[a.getAttribute("href")];
+      if (i && !a.querySelector(".nl__ico")) a.insertAdjacentHTML("afterbegin", `<span class="nl__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${i}"/></svg></span>`);
+      if (a.pathname === location.pathname || (a.getAttribute("href") === "index.html" && /\/$/.test(location.pathname))) a.classList.add("is-active");
+    });
+    links.insertAdjacentHTML("beforeend", `<div class="nl__foot">
+      <a href="profile.html" class="nl__chip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="ft_profile">${T("Your profile", "Ваш профиль", "Ваш профіль")}</span></a>
+      <a href="https://github.com/${REPO}" class="nl__chip" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+    </div>`);
+  })();
+
   /* ---------- nav ---------- */
   const nav = $("#nav"), burger = $("#burger");
   let lastY = 0, travel = 0;
@@ -83,7 +98,8 @@
     else if (travel > 60) nav.classList.add("is-hidden");
     lastY = y;
   }, { passive: true });
-  const setMenu = (open) => { nav.classList.toggle("is-open", open); burger.setAttribute("aria-expanded", String(open)); };
+  const setMenu = (open) => { nav.classList.toggle("is-open", open); burger.setAttribute("aria-expanded", String(open)); document.documentElement.classList.toggle("menu-open", open); };
+  document.addEventListener("click", (e) => { if (nav.classList.contains("is-open") && !e.target.closest("#nav")) setMenu(false); });
   burger.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
   $$(".nav__links a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   let closeClip = () => {};
@@ -354,14 +370,20 @@
     set("#relPillText", (el) => { el.textContent = T(`${nm} is out`, `Вышла ${nm}`, `Вийшла ${nm}`); });
   }
   applyRelease();
-  const cached = (() => { try { const c = JSON.parse(sessionStorage.getItem("reicod-rel")); return c && Date.now() - c.at < 3600e3 ? c.rel : null; } catch { return null; } })();
+  // always ask GitHub for the newest release, so a new version is on the site the moment it's published;
+  // the last answer (kept for 10 minutes) only fills the page in while that request is on its way
+  const cached = (() => { try { const c = JSON.parse(sessionStorage.getItem("reicod-rel2")); return c && Date.now() - c.at < 600e3 ? c.rel : null; } catch { return null; } })();
   if (cached) { rel = cached; applyRelease(); }
-  else fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+  const pick = (j) => {
+    const setup = (j.assets || []).find((a) => /setup.*\.exe$/i.test(a.name)), zip = (j.assets || []).find((a) => /portable.*\.zip$/i.test(a.name));
+    return setup && zip ? { tag: j.tag_name, name: j.name, setup: setup.name, setupSize: setup.size, zip: zip.name, zipSize: zip.size } : null;
+  };
+  // the newest non-draft, non-prerelease release that already has both files uploaded
+  fetch(`https://api.github.com/repos/${REPO}/releases?per_page=6`).then((r) => (r.ok ? r.json() : null)).then((list) => {
+    const j = (list || []).filter((x) => !x.draft && !x.prerelease).map(pick).find(Boolean);
     if (!j) return;
-    const setup = j.assets.find((a) => /setup.*\.exe$/i.test(a.name)), zip = j.assets.find((a) => /portable.*\.zip$/i.test(a.name));
-    if (!setup || !zip) return;
-    rel = { tag: j.tag_name, name: j.name, setup: setup.name, setupSize: setup.size, zip: zip.name, zipSize: zip.size };
-    try { sessionStorage.setItem("reicod-rel", JSON.stringify({ at: Date.now(), rel })); } catch { /* ignore */ }
+    rel = j;
+    try { sessionStorage.setItem("reicod-rel2", JSON.stringify({ at: Date.now(), rel })); } catch { /* ignore */ }
     applyRelease();
   }).catch(() => {});
 

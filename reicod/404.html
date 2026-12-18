@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>(() => { let t; try { t = localStorage.getItem("reicod-theme"); } catch {} document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); try { if (!sessionStorage.getItem("rc-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) { sessionStorage.setItem("rc-intro", "1"); document.documentElement.classList.add("intro"); } } catch {} })();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found · ReiCod</title>
+  <meta name="description" content="This page doesn't exist on the ReiCod site.">
+  <meta name="robots" content="noindex">
+  <meta name="title-ru" content="Страница не найдена · ReiCod">
+  <meta name="description-ru" content="Такой страницы на сайте ReiCod нет.">
+  <meta name="title-uk" content="Сторінку не знайдено · ReiCod">
+  <meta name="description-uk" content="Такої сторінки на сайті ReiCod немає.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta property="og:title" content="Page not found · ReiCod">
+  <meta property="og:description" content="Download ReiCod for Windows: installer or portable zip.">
+  <meta property="og:image" content="https://senzukisu.github.io/reicod/assets/editor.webp">
+  <meta property="og:url" content="https://senzukisu.github.io/reicod/404.html">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="download">
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="./" aria-label="ReiCod, home" data-i18n-attr="aria-label:a_home">
+      <img src="assets/icon-256.png" alt="" width="30" height="30">
+      <span>ReiCod</span>
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Pages" data-i18n-attr="aria-label:a_sections">
+      <a href="features.html" data-i18n="n_feat">Features</a>
+      <a href="notes.html" data-i18n="n_notes">Notes</a>
+      <a href="tour.html" data-i18n="n_tour">Tour</a>
+      <a href="roadmap.html" data-i18n="n_road">Roadmap</a>
+      <a href="download.html" data-i18n="n_dl" >Download</a>
+    </nav>
+    <div class="nav__tools">
+      <div class="auth-slot" id="authSlot"></div>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch theme" data-i18n-attr="aria-label:a_theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="lang" id="langBtn" type="button" aria-label="Switch language" data-i18n-attr="aria-label:a_lang"><span data-l="en">EN</span><span data-l="ru">RU</span><span data-l="uk">UK</span></button>
+      <a class="icon-btn nav__gh" href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener" aria-label="ReiCod on GitHub" data-i18n-attr="aria-label:a_gh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>
+      </a>
+      <button class="icon-btn burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks" data-i18n-attr="aria-label:a_menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="nf">
+    <div class="nf__glow" aria-hidden="true"></div>
+    <section class="nf__wrap">
+      <p class="nf__code" aria-hidden="true"><span>4</span><span class="nf__zero">0</span><span>4</span></p>
+      <h1 data-i18n="e4_h">This page didn't compile</h1>
+      <p class="nf__lead" data-i18n="e4_p">The link is broken or the page moved. Everything else on the site is where you left it.</p>
+
+      <div class="nf__term" role="img" aria-label="Compiler error: page not found" data-i18n-attr="aria-label:e4_aria">
+        <div class="nf__bar"><i></i><i></i><i></i><span>cargo run --site</span></div>
+<pre><code><b class="e">error[E0404]</b><b>: <span data-i18n="e4_err">no page named</span> `<span id="nfName">page</span>`</b>
+ <b class="g">--></b> <span id="nfPath">/reicod/page</span>
+  <b class="g">|</b>
+<b class="g">1 |</b> senzukisu.github.io<span id="nfFull">/reicod/page</span>
+  <b class="g">|</b> <span id="nfPad"></span><b class="e" id="nfCaret">^^^^</b> <b class="e" data-i18n="e4_here">not found here</b>
+  <b class="g">|</b>
+<b class="h">help</b>: <span id="nfHelp" data-i18n="e4_help">try one of the pages below</span><span class="nf__cur"></span></code></pre>
+      </div>
+
+      <div class="nf__cta">
+        <a class="btn btn--primary btn--lg" id="nfBest" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg><span data-i18n="e4_home">Back to the home page</span></a>
+        <button class="btn btn--ghost btn--lg" type="button" id="nfBack"><span data-i18n="e4_back">Go back</span></button>
+      </div>
+
+      <nav class="nf__links" aria-label="Pages" data-i18n-attr="aria-label:a_sections">
+        <a href="features.html"><span class="nl__i"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span><b data-i18n="n_feat">Features</b><small data-i18n="e4_l1">Everything it can do</small></a>
+        <a href="notes.html"><span class="nl__i"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span><b data-i18n="n_notes">Notes</b><small data-i18n="e4_l2">Wiki links next to code</small></a>
+        <a href="tour.html"><span class="nl__i"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span><b data-i18n="n_tour">Tour</b><small data-i18n="e4_l3">Screens and a short clip</small></a>
+        <a href="roadmap.html"><span class="nl__i"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span><b data-i18n="n_road">Roadmap</b><small data-i18n="e4_l4">What comes next</small></a>
+        <a href="download.html"><span class="nl__i"><svg viewBox="0 0 24 24"><use href="#i-download"/></svg></span><b data-i18n="n_dl">Download</b><small data-i18n="e4_l5">The latest version, free</small></a>
+        <a href="profile.html"><span class="nl__i"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><b data-i18n="ft_profile">Your profile</b><small data-i18n="e4_l6">Stats and published notes</small></a>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <a href="./" class="foot__logo"><img src="assets/icon-256.png" alt="" width="34" height="34"><b>ReiCod</b></a>
+        <p data-i18n="ft_tag">Your code and the notes about it, in one fast window.</p>
+      </div>
+      <div class="foot__col">
+        <b data-i18n="ft_product">Product</b>
+        <a href="features.html" data-i18n="n_feat">Features</a>
+        <a href="notes.html" data-i18n="n_notes">Notes</a>
+        <a href="tour.html" data-i18n="n_tour">Tour</a>
+        <a href="roadmap.html" data-i18n="n_road">Roadmap</a>
+        <a href="download.html" data-i18n="n_dl">Download</a>
+      </div>
+      <div class="foot__col">
+        <b data-i18n="ft_project">Project</b>
+        <a href="https://github.com/senzukisu/reicod" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/senzukisu/reicod/releases" target="_blank" rel="noopener" data-i18n="ft_rel">Releases</a>
+        <a href="https://github.com/senzukisu/reicod/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="ft_log">Changelog</a>
+        <a href="https://github.com/senzukisu/reicod/issues/new/choose" target="_blank" rel="noopener" data-i18n="ft_bug">Report a bug or idea</a>
+      </div>
+      <div class="foot__col">
+        <b data-i18n="ft_you">You</b>
+        <a href="profile.html" data-i18n="ft_profile">Your profile</a>
+        <a href="../" data-i18n="ft_me">More from Senzuki</a>
+      </div>
+    </div>
+    <p class="foot__small" data-i18n="ft_small">MIT licensed · JetBrains Mono under the SIL Open Font License · made with 🦀</p>
+  </footer>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-zip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M11 3v2m0 2v2m0 2v2m-1 2h2v3h-2z"/></g></symbol>
+      <symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10M18 9c0 5-7 4-11 8"/></g></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></g></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></g></symbol>
+      <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m5 0h5"/></g></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></g></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></g></symbol>
+      <symbol id="i-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9 7a3 3 0 0 1 6 0M12 11v9M3 13h4M17 13h4M4 7l3 2M20 7l-3 2M4 20l3-2M20 20l-3-2"/></g></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-linecap="round" stroke-width="3"/></g></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h6l2 2h10v11H3z"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></g></symbol>
+      <symbol id="i-gutter" viewBox="0 0 24 24"><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M5 4v5" stroke="#a1c181"/><path d="M5 12v3" stroke="#74ade8"/><path d="M4 19h3" stroke="#e06c75"/><path d="M11 6h9M11 13h6M11 19h8" stroke="currentColor" stroke-width="2"/></g></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></g></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></g></symbol>
+    </defs>
+  </svg>
+
+  <script src="i18n.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script src="nf.js"></script>
+</body>
+</html>

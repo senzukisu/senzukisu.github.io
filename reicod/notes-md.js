@@ -1,12 +1,15 @@
 /* Published ReiCod notes: GitHub gists marked with #reicod.
  *
  * How the app publishes a note (this is the whole contract):
- *   - a PUBLIC gist (settings sync uses a secret one, which never shows here)
+ *   - a secret gist: link-only, not listed anywhere (public ones from older
+ *     ReiCod versions still work). Settings sync uses a secret gist described
+ *     exactly "ReiCod settings", with no #reicod, so it never counts as a note
  *   - its description contains "#reicod"; the rest of it is the title,
  *     e.g. "Borrow checker cheatsheet #reicod"
  *   - one or more .md files; [[Other note]] links point at other files
  *     of the same gist (by file name without .md)
- * Then it opens at  note.html?g=<gist id>  and lists on the author's profile.
+ * Then it opens at  note.html?g=<gist id>. Notes aren't listed on profiles: the profile
+ * only remembers, on the owner's own device, the notes they opened there.
  *
  * A small, safe Markdown renderer: everything is escaped first, then only
  * a known set of tags is put back.
@@ -14,7 +17,7 @@
 (() => {
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const MARK = /#reicod\b/i;
-  const isNote = (g) => g && g.public !== false && MARK.test(g.description || "") && Object.keys(g.files || {}).some((f) => /\.(md|markdown)$/i.test(f));
+  const isNote = (g) => g && MARK.test(g.description || "") && Object.keys(g.files || {}).some((f) => /\.(md|markdown)$/i.test(f));
   const titleOf = (g) => {
     const t = (g.description || "").replace(MARK, "").trim();
     if (t) return t;
@@ -127,5 +130,16 @@
     return el;
   }
 
-  window.ReiNotes = { render, full, isNote, titleOf, esc };
+  const SEEN = "reicod-notes-seen";
+  const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch { return []; } };
+  function remember(g) {
+    if (!g || !g.owner) return;
+    const list = seen().filter((n) => n.id !== g.id);
+    list.unshift({ id: g.id, title: titleOf(g), owner: String(g.owner.login || "").toLowerCase(), at: g.updated_at, files: Object.keys(g.files || {}).filter((f) => /\.(md|markdown)$/i.test(f)).length, seen: Date.now() });
+    try { localStorage.setItem(SEEN, JSON.stringify(list.slice(0, 60))); } catch { /* full */ }
+  }
+  function forget(id) { try { localStorage.setItem(SEEN, JSON.stringify(seen().filter((n) => n.id !== id))); } catch { /* ignore */ } }
+  const mine = (login) => seen().filter((n) => n.owner === String(login || "").toLowerCase());
+
+  window.ReiNotes = { render, full, isNote, titleOf, esc, remember, forget, mine };
 })();

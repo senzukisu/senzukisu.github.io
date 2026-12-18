@@ -72,6 +72,8 @@
     return ru() ? `${y} ${plural(y, "год", "года", "лет")}` : uk() ? `${y} ${plural(y, "рік", "роки", "років")}` : `${y} year${y === 1 ? "" : "s"}`;
   }
 
+  // for profile-look.js: whose profile is on screen, and is it yours
+  window.rcProfile = { badges: [], current: () => (isPublic() ? pub : auth.profile), mine: () => !isPublic() && !!auth.profile };
   function render(p) {
     const open = isPublic();
     if (open) p = pub;
@@ -88,6 +90,7 @@
       document.title = `${p.name || p.login} · ReiCod`;
     }
     if (!p) return;
+    document.dispatchEvent(new CustomEvent("rc:profile", { detail: p }));
     $("#pAvatar").src = auth.sized(p.avatar, 264);
     $("#pName").textContent = p.name || p.login;
     $("#pLogin").textContent = `@${p.login}`;
@@ -96,24 +99,37 @@
     $("#pBio").textContent = p.bio || "";
     $("#pBio").hidden = !p.bio;
     const facts = [p.location, p.company, p.blog && p.blog.replace(/^https?:\/\//, "")].filter(Boolean);
-    $("#pFacts").textContent = facts.join(" · ");
-    $("#pFacts").hidden = !facts.length;
+    // a row of small facts under the login, so the header never looks empty
+    const chip = (ico, t) => `<span class="fact"><span aria-hidden="true">${ico}</span>${escH(t)}</span>`;
+    $("#pFacts").innerHTML = [
+      ...facts.map((f) => chip("📍", f)),
+      chip("📅", T(`on GitHub since ${new Date(p.since).getFullYear()}`, `на GitHub с ${new Date(p.since).getFullYear()}`, `на GitHub з ${new Date(p.since).getFullYear()}`)),
+      chip("📦", ru() ? `${p.repos} ${plural(p.repos, "репозиторий", "репозитория", "репозиториев")}` : uk() ? `${p.repos} ${plural(p.repos, "репозиторій", "репозиторії", "репозиторіїв")}` : `${p.repos} repo${p.repos === 1 ? "" : "s"}`),
+      `<span class="fact fact--lang" id="pTopLang" hidden></span>`,
+    ].join("");
+    $("#pFacts").hidden = false;
     const stats = [
       [num(p.repos), T("public repos", "публичных репозиториев", "публічних репозиторіїв")],
       [num(p.followers), T("followers", "подписчиков", "підписників")],
       [num(p.following), T("following", "подписок", "підписок")],
       [years(p.since), T(`on GitHub, since ${date(p.since, { year: "numeric", month: "long" })}`, `на GitHub, с ${new Date(p.since).getFullYear()} года`, `на GitHub, з ${new Date(p.since).getFullYear()} року`)],
     ];
-    $("#pStats").innerHTML = stats.map(([v, l], i) => `<div class="stat" style="--i:${i}"><b>${v}</b><span>${l}</span></div>`).join("");
+    const SI = [
+      ["var(--blue)", '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>'],
+      ["var(--purple)", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M19 20a6 6 0 0 0-3-5.2"/>'],
+      ["var(--green)", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+      ["var(--orange, #f0a35e)", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    ];
+    $("#pStats").innerHTML = stats.map(([v, l], i) => `<div class="stat" style="--i:${i};--c:${SI[i][0]}"><span class="stat__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SI[i][1]}</g></svg></span><b>${v}</b><span>${l}</span></div>`).join("");
     countUp("#pStats b");
     if (open) {
       $("#pFine").textContent = T("Everything here comes from public GitHub data and is read right in your browser.", "Всё здесь — публичные данные GitHub, они читаются прямо в вашем браузере.", "Усе тут — публічні дані GitHub, вони читаються просто у вашому браузері.");
       return;
     }
     $("#pFine").textContent = T(
-      `Signed in until ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod reads only your public GitHub profile and keeps nothing on a server.`,
-      `Вход действует до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читает только ваш публичный профиль GitHub и ничего не хранит на сервере.`,
-      `Вхід діє до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читає лише ваш публічний профіль GitHub і нічого не зберігає на сервері.`,
+      `Signed in until ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod reads only your public GitHub profile. The server keeps just your profile look and when you last signed in.`,
+      `Вход действует до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читает только ваш публичный профиль GitHub. На сервере хранится лишь оформление профиля и время последнего входа.`,
+      `Вхід діє до ${date(p.exp, { day: "numeric", month: "long" })}. ReiCod читає лише ваш публічний профіль GitHub. На сервері зберігається тільки оформлення профілю й час останнього входу.`,
     );
   }
   /* ---------- insights from public GitHub data (read in this browser, cached for an hour) ---------- */
@@ -142,17 +158,7 @@
     let d = null;
     try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3600e3) d = c.d; } catch { /* ignore */ }
     if (!d) d = await fresh(login, key);
-    // notes and who may see them are fetched every time: a note published a minute ago should be here
-    const [notes, prefs] = await Promise.all([notesOf(login).catch(() => d.notes || []), prefsOf(login)]);
-    return { ...d, notes, prefs };
-  }
-  async function notesOf(login) {
-    const gists = await gh(`https://api.github.com/users/${login}/gists?per_page=100`);
-    return gists.filter(ReiNotes.isNote).map((g) => ({ id: g.id, title: ReiNotes.titleOf(g), files: Object.keys(g.files).filter((f) => /\.(md|markdown)$/i.test(f)).length, at: g.updated_at }));
-  }
-  async function prefsOf(login) {
-    try { const r = await fetch(`${auth.api}/prefs?u=${encodeURIComponent(login.toLowerCase())}`); if (r.ok) return await r.json(); } catch { /* offline */ }
-    return { notes: "hidden", show: [] };
+    return d;
   }
   async function fresh(login, key) {
     const repos = (await gh(`https://api.github.com/users/${login}/repos?per_page=100&sort=pushed`)).filter((r) => !r.fork);
@@ -172,13 +178,13 @@
 
   function drawInsights(p) {
     if (!data) return;
-    drawNotes(p);
     const { repos, events } = data;
 
     // languages: by number of your own repos
     const counts = {};
     repos.forEach((r) => { if (r.lang) counts[r.lang] = (counts[r.lang] || 0) + 1; });
     const langs = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    { const tl = $("#pTopLang"); if (tl && langs[0]) { tl.hidden = false; tl.innerHTML = `<i style="background:${LCOL[langs[0][0]] || "var(--acc, var(--blue))"}"></i>${escH(T(`mostly ${langs[0][0]}`, `чаще всего ${langs[0][0]}`, `найчастіше ${langs[0][0]}`))}`; } }
     const total = langs.reduce((a, [, n]) => a + n, 0) || 1;
     const top = langs.slice(0, 6), rest = langs.slice(6).reduce((a, [, n]) => a + n, 0);
     const parts = rest ? [...top, [T("Other", "Другие", "Інші"), rest]] : top;
@@ -248,6 +254,9 @@
       ["🏛", ["Veteran", "Ветеран", "Ветеран"], ["On GitHub for 5+ years", "На GitHub 5+ лет", "На GitHub 5+ років"], yearsOn >= 5],
       ["🧭", ["Explorer", "Исследователь", "Дослідник"], ["20+ public repositories", "20+ публичных репозиториев", "20+ публічних репозиторіїв"], repos.length >= 20],
     ];
+    const BID = ["early","rust","poly","star","roll","ship","vet","expl"];
+    window.rcProfile.badges = B.map((b, i) => ({ id: BID[i], ico: b[0], name: b[1], got: !!b[3] }));
+    document.dispatchEvent(new CustomEvent("rc:badges"));
     $("#piBadges").innerHTML = B.map(([ico, name, why, got], i) => `<div class="badge${got ? " is-got" : ""}" style="--d:${i * 60}ms" title="${escH(T(...why))}"><span>${ico}</span><b>${T(...name)}</b><small>${T(...why)}</small></div>`).join("");
 
     // top repositories: stars first, then most recently pushed
@@ -263,82 +272,51 @@
     if (document.querySelector(".pic--act.is-in")) countUp("#piStreak b");
   }
 
-  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></svg>';
-  const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></g></svg>';
-  const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></g></svg>';
-  const shown = (n, pr) => pr.notes === "all" || (pr.notes === "some" && pr.show.includes(n.id));
-  let saving = null;
+  const ICON = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+  const I_LINK = ICON('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>');
+  const I_SHARE = ICON('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>');
+  const I_X = ICON('<path d="M18 6 6 18M6 6l12 12"/>');
+  const noteUrl = (id) => new URL(`note.html?g=${id}`, location.href).href;
 
+  // notes are secret gists now: nobody can list them, so the owner sees the ones
+  // they opened in this browser, and visitors see nothing at all
   function drawNotes(p) {
-    const all = data.notes || [], mine = !isPublic(), pr = data.prefs || { notes: "hidden", show: [] };
-    const card = $(".pic--notes");
-    const list = mine ? all : all.filter((n) => shown(n, pr));
-    // visitors don't see the card at all when nothing is open to them
-    card.hidden = !mine && !list.length;
-    $("#piVis").hidden = !mine;
-    if (mine) {
-      $("#piVis").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vis === pr.notes)));
-      const open = all.filter((n) => shown(n, pr)).length;
-      $("#piVisNote").textContent = pr.notes === "hidden" ? T("Only you see your notes here. Links to a note still open for anyone who has them.", "Свои заметки здесь видите только вы. Ссылка на заметку всё равно откроется у того, у кого она есть.", "Свої нотатки тут бачите лише ви. Посилання на нотатку все одно відкриється в того, хто його має.")
-        : pr.notes === "all" ? T("Everyone who opens your profile sees all your published notes.", "Все, кто откроет ваш профиль, видят все опубликованные заметки.", "Усі, хто відкриє ваш профіль, бачать усі опубліковані нотатки.")
-        : T(`Visitors see ${open} of ${all.length}. Tap the eye to show or hide a note.`, `Гости видят ${open} из ${all.length}. Нажмите на глаз, чтобы показать или скрыть заметку.`, `Гості бачать ${open} з ${all.length}. Натисніть на око, щоб показати або приховати нотатку.`);
-    }
+    const card = $("#piNotesCard");
+    if (isPublic() || !p) { card.hidden = true; return; }
+    card.hidden = false;
+    const list = ReiNotes.mine(p.login);
+    const nf = (k) => (ru() ? plural(k, "заметка", "заметки", "заметок") : uk() ? plural(k, "нотатка", "нотатки", "нотаток") : "notes");
     $("#piNotes").innerHTML = list.length
-      ? list.slice(0, mine ? 30 : 12).map((n, i) => {
-          const on = shown(n, pr);
-          return `<div class="pnote${mine && !on ? " is-private" : ""}" style="--d:${i * 60}ms">
+      ? list.slice(0, 24).map((n, i) => `<div class="pnote" style="--d:${i * 50}ms">
           <a class="pnote__link" href="note.html?g=${encodeURIComponent(n.id)}">
             <span class="pnote__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-note"/></svg></span>
             <span class="pnote__t">${escH(n.title)}</span>
-            <span class="pnote__m">${mine ? `<b class="pnote__vis">${on ? T("public", "видна всем", "видно всім") : T("only you", "только вы", "лише ви")}</b> · ` : ""}${n.files > 1 ? `${n.files} ${ru() ? plural(n.files, "заметка", "заметки", "заметок") : uk() ? plural(n.files, "нотатка", "нотатки", "нотаток") : "notes"} · ` : ""}${ago(n.at)}</span></a>
+            <span class="pnote__m">${n.files > 1 ? `${n.files} ${nf(n.files)} · ` : ""}${T("updated", "обновлена", "оновлено")} ${ago(n.at)}</span>
+          </a>
           <div class="pnote__btns">
-            ${mine && pr.notes === "some" ? `<button class="pnote__btn pnote__eye" type="button" data-eye="${escH(n.id)}" aria-pressed="${on}" title="${on ? T("Hide from visitors", "Скрыть от гостей", "Приховати від гостей") : T("Show to visitors", "Показать гостям", "Показати гостям")}" aria-label="${on ? T("Hide from visitors", "Скрыть от гостей", "Приховати від гостей") : T("Show to visitors", "Показать гостям", "Показати гостям")}">${on ? EYE : EYE_OFF}</button>` : ""}
-            <button class="pnote__btn pnote__share" type="button" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Share this note", "Поделиться заметкой", "Поділитися нотаткою")}" aria-label="${T("Share this note", "Поделиться заметкой", "Поділитися нотаткою")}">${SHARE}</button>
+            <button class="pnote__btn" type="button" data-act="copy" data-note="${escH(n.id)}" title="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}" aria-label="${T("Copy the link", "Скопировать ссылку", "Скопіювати посилання")}">${I_LINK}</button>
+            <button class="pnote__btn" type="button" data-act="share" data-note="${escH(n.id)}" data-title="${escH(n.title)}" title="${T("Share", "Поделиться", "Поділитися")}" aria-label="${T("Share", "Поделиться", "Поділитися")}">${I_SHARE}</button>
+            <button class="pnote__btn pnote__btn--x" type="button" data-act="forget" data-note="${escH(n.id)}" title="${T("Remove from this list", "Убрать из списка", "Прибрати зі списку")}" aria-label="${T("Remove from this list", "Убрать из списка", "Прибрати зі списку")}">${I_X}</button>
           </div>
-        </div>`; }).join("")
-      : `<p class="pnotes__empty">${T("Nothing published yet. In ReiCod, open a note and choose <b>File → Publish the note on the website</b>. A note published a moment ago can take a minute to appear.", "Пока ничего не опубликовано. В ReiCod откройте заметку и выберите <b>Файл → Опубликовать заметку на сайте</b>. Только что опубликованная заметка может появиться через минуту.", "Поки нічого не опубліковано. У ReiCod відкрийте нотатку й оберіть <b>Файл → Опублікувати нотатку на сайті</b>. Щойно опублікована нотатка може з’явитися за хвилину.")}</p>`;
+        </div>`).join("")
+      : `<div class="pnotes__empty"><b>${T("Nothing here yet", "Пока пусто", "Поки порожньо")}</b><span>${T("Publish a note in ReiCod and it opens in this browser. From then on it's listed here, with its link one click away.", "Опубликуйте заметку в ReiCod, и она откроется в этом браузере. После этого она появится здесь, а её ссылка будет в один клик.", "Опублікуйте нотатку в ReiCod, і вона відкриється в цьому браузері. Після цього вона з’явиться тут, а її посилання буде в один клік.")}</span></div>`;
   }
-
-  async function savePrefs(next) {
-    const before = data.prefs;
-    data.prefs = next; drawNotes(auth.profile);
-    const msg = $("#piVisErr"); msg.hidden = true;
-    clearTimeout(saving);
-    saving = setTimeout(async () => {
-      try {
-        const r = await fetch(`${auth.api}/prefs`, { method: "POST", headers: { Authorization: `Bearer ${auth.token()}`, "Content-Type": "application/json" }, body: JSON.stringify({ notes: next.notes, show: next.show }) });
-        if (r.status === 401) { auth.signOut(); return; }
-        if (!r.ok) throw new Error(String(r.status));
-      } catch {
-        data.prefs = before; drawNotes(auth.profile);
-        msg.hidden = false; msg.textContent = T("Couldn't save that. Check your connection and try again.", "Не получилось сохранить. Проверьте соединение и попробуйте ещё раз.", "Не вдалося зберегти. Перевірте з’єднання і спробуйте ще раз.");
-      }
-    }, 350);
+  function tip(b, text) {
+    b.classList.add("is-copied"); b.dataset.tip = text;
+    setTimeout(() => { b.classList.remove("is-copied"); delete b.dataset.tip; }, 1400);
   }
-  $("#piVis").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-vis]"); if (!b || !data || isPublic()) return;
-    const pr = data.prefs || { notes: "hidden", show: [] };
-    if (pr.notes === b.dataset.vis) return;
-    // switching to "some" starts from what was visible a moment ago
-    const show = b.dataset.vis === "some" && pr.notes === "all" ? (data.notes || []).map((n) => n.id) : pr.show;
-    savePrefs({ notes: b.dataset.vis, show });
-  });
-  $("#piNotes").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-eye]"); if (!b || !data || isPublic()) return;
-    const pr = data.prefs, id = b.dataset.eye;
-    savePrefs({ notes: "some", show: pr.show.includes(id) ? pr.show.filter((x) => x !== id) : [...pr.show, id] });
-  });
   $("#piNotes").addEventListener("click", async (e) => {
-    const b = e.target.closest(".pnote__share"); if (!b) return;
-    const url = new URL(`note.html?g=${b.dataset.note}`, location.href).href;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const id = b.dataset.note, url = noteUrl(id);
+    if (b.dataset.act === "forget") { ReiNotes.forget(id); drawNotes(auth.profile); return; }
+    if (b.dataset.act === "share" && navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: b.dataset.title, url }); return; } catch (er) { if (er && er.name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(url); } catch { return; }
-    b.classList.add("is-copied"); b.dataset.tip = T("Link copied", "Ссылка скопирована", "Посилання скопійовано");
-    setTimeout(() => { b.classList.remove("is-copied"); delete b.dataset.tip; }, 1400);
+    tip(b, T("Link copied", "Ссылка скопирована", "Посилання скопійовано"));
   });
   async function insights(p) {
+    drawNotes(p);
     if (!p || loadedFor === p.login) { drawInsights(p); return; }
     loadedFor = p.login;
     $("#piErr").hidden = true;
