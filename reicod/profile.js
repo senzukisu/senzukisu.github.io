@@ -156,9 +156,10 @@
   }
   async function load(login) {
     const key = `reicod-insights-${login}`;
-    let d = null;
-    try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.at < 3600e3) d = c.d; } catch { /* ignore */ }
-    if (!d) d = await fresh(login, key);
+    let d = null, old = null;
+    try { const c = JSON.parse(localStorage.getItem(key)); if (c) { old = c.d; if (Date.now() - c.at < 3600e3) d = c.d; } } catch { /* ignore */ }
+    // if GitHub says "slow down", show the last copy we had instead of nothing
+    if (!d) { try { d = await fresh(login, key); } catch (e) { if (old) return old; throw e; } }
     return d;
   }
   async function fresh(login, key) {
@@ -372,6 +373,11 @@
     try { data = await load(p.login); drawInsights(p); }
     catch (e) {
       loadedFor = null;
+      // badges that don't need GitHub data still show up
+      if (!(window.rcProfile.badges || []).length) {
+        window.rcProfile.badges = [{ id: "early", ico: "🌱", name: ["Early adopter", "Ранний пользователь", "Ранній користувач"], why: ["Signed in while ReiCod was 0.3", "Вошли, когда ReiCod был версии 0.3", "Увійшли, коли ReiCod був версії 0.3"], got: true }];
+        document.dispatchEvent(new CustomEvent("rc:badges"));
+      }
       $("#piErr").hidden = false;
       $("#piErr").textContent = e.message === "limit"
         ? T("GitHub asked us to slow down. Your stats will be back within the hour.", "GitHub попросил притормозить. Статистика вернётся в течение часа.", "GitHub попросив пригальмувати. Статистика повернеться протягом години.")

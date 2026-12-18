@@ -101,10 +101,18 @@
     if ((A && !force) || loading) { drawAdmin(); return; }
     loading = true; drawAdmin();
     const t0 = performance.now();
+    // GitHub allows 60 requests an hour without a token: keep its answers for 10 minutes
+    const ghc = async (u) => {
+      const k = `rc-gh-${u}`;
+      try { const c = JSON.parse(sessionStorage.getItem(k)); if (c && Date.now() - c.at < 600e3) return c.d; } catch { /* ignore */ }
+      const r = await fetch(u); if (!r.ok) throw new Error(String(r.status));
+      const d = await r.json(); try { sessionStorage.setItem(k, JSON.stringify({ at: Date.now(), d })); } catch { /* full */ }
+      return d;
+    };
     const [a, rel, repo, rate] = await Promise.all([
       fetch(`${auth.api}/admin`, { headers: { Authorization: `Bearer ${auth.token()}` } }).then(async (r) => (r.ok ? r.json() : { error: r.status })).catch(() => ({ error: "net" })),
-      fetch("https://api.github.com/repos/senzukisu/reicod/releases?per_page=30").then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      fetch("https://api.github.com/repos/senzukisu/reicod").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ghc("https://api.github.com/repos/senzukisu/reicod/releases?per_page=30").catch(() => []),
+      ghc("https://api.github.com/repos/senzukisu/reicod").catch(() => null),
       fetch("https://api.github.com/rate_limit").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
     if (a && a.error === 401) { auth.signOut(); return; }

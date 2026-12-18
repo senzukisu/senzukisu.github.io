@@ -34,9 +34,9 @@
     ["plain", ["Simple", "Простая", "Проста"]],
   ];
   const FRAMES = [
-    ["none", ["None", "Нет", "Немає"]], ["double", ["Double", "Двойная", "Подвійна"]], ["dashed", ["Dashed", "Пунктир", "Пунктир"]],
+    ["none", ["Ring only", "Только обводка", "Лише обводка"]], ["double", ["Double", "Двойная", "Подвійна"]], ["dashed", ["Orbit", "Орбита", "Орбіта"]],
     ["neon", ["Neon", "Неон", "Неон"]], ["gold", ["Gold", "Золото", "Золото"]], ["pixel", ["Pixel", "Пиксели", "Пікселі"]],
-    ["petals", ["Petals", "Лепестки", "Пелюстки"]], ["gear", ["Gear", "Шестерня", "Шестерня"]],
+    ["petals", ["Beads", "Бусины", "Намистини"]], ["gear", ["Gear", "Шестерня", "Шестерня"]],
   ];
   const EMOJI = ["🦀", "☕", "🌙", "🔥", "🎧", "🚀", "🧠", "🌱", "🎮", "📚", "✨", "💤"];
   const DEF = { accent: "blue", banner: "aurora", ring: "spin", frame: "none", font: "sans", cards: "solid", corners: "round", emoji: "", status: "", pins: ["all"], hide: [], about: "", links: [] };

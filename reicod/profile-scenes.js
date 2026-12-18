@@ -15,27 +15,23 @@
   function flow() {
     const W = 1000, bx = 810, by = 165, R = 50, ang = 0.34, ca = Math.cos(ang), sa = Math.sin(ang);
     const lines = [];
-    for (let k = -76; k <= 76; k++) {
-      const v0 = k * 6.4; const segs = [[]];
-      for (let u = -900; u <= 900; u += 6) {
-        // a stream line of flow around a cylinder: v(1 - R²/r²) = v0
-        let v = v0 || (u < 0 ? 0.01 : -0.01);
-        for (let it = 0; it < 8; it++) { const r2 = u * u + v * v; v = r2 > R * R * 1.03 ? v0 / (1 - (R * R) / r2) : Math.sign(v || 1) * R * 1.03; }
-        // behind the ball the lines melt into a soft wake that fades downstream
-        const behind = u > 0 ? Math.min(1, u / 90) * Math.exp(-u / 600) : 0, near = Math.exp(-(v0 * v0) / 12000);
-        v += behind * near * (Math.sin(u / 16 + v0 / 7) * 11 + Math.sin(u / 7 + v0 / 4) * 3);
-        const x = bx + u * ca - v * sa, y = by + u * sa + v * ca;
-        if (x > -40 && x < W + 40 && y > -40 && y < H + 40) segs[segs.length - 1].push([x, y]); else if (segs[segs.length - 1].length) segs.push([]);
+    // straight bands that drift in long slow waves; each point is pushed out from the ball
+    // with r' = sqrt(r² + R²·1.4): lines bend smoothly around it and never cross each other
+    const step = 7.2;
+    for (let k = -64; k < 64; k++) {
+      const pts = [];
+      for (let u = -900; u <= 900; u += 8) {
+        const v0 = (k + 0.5) * step + Math.sin(u / 170 + k * 0.05) * 9 + Math.sin(u / 61 + k * 0.11) * 2.5;
+        const r = Math.hypot(u, v0), f = Math.sqrt(r * r + R * R * 1.4) / r;
+        const uu = u * f, vv = v0 * f;
+        const x = bx + uu * ca - vv * sa, y = by + uu * sa + vv * ca;
+        pts.push([x, y]);
       }
-      let d = "";
-      // smooth each visible piece into quadratic curves
-      for (const pts of segs) {
-        if (pts.length < 3) continue;
-        d += `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-        for (let i = 1; i < pts.length - 1; i++) d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1)} ${((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1)}`;
-      }
-      if (!d) continue;
-      lines.push(`<path d="${d}" stroke="url(#flLine)" stroke-width="${(k & 1 ? 2.2 : 1.1).toFixed(1)}" opacity="${k & 1 ? 0.95 : 0.55}"/>`);
+      const vis = pts.filter(([x, y]) => x > -60 && x < W + 60 && y > -60 && y < H + 60);
+      if (vis.length < 3) continue;
+      let d = `M${vis[0][0].toFixed(1)} ${vis[0][1].toFixed(1)}`;
+      for (let i = 1; i < vis.length - 1; i++) d += `Q${vis[i][0].toFixed(1)} ${vis[i][1].toFixed(1)} ${((vis[i][0] + vis[i + 1][0]) / 2).toFixed(1)} ${((vis[i][1] + vis[i + 1][1]) / 2).toFixed(1)}`;
+      lines.push(`<path d="${d}" stroke="url(#flLine)" stroke-width="${k & 1 ? 2.4 : 1.2}" opacity="${k & 1 ? 0.9 : 0.5}"/>`);
     }
     const tx0 = bx - 560 * ca, ty0 = by - 560 * sa - 4;
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
@@ -53,12 +49,11 @@
         <g class="fl__lines" fill="none">${lines.join("")}</g>
         <circle cx="${bx}" cy="${by}" r="${R * 2.6}" fill="url(#flGlow)"/>
         <path class="fl__trail" d="M${tx0.toFixed(0)} ${ty0.toFixed(0)} L${bx - 34} ${by - 14}" stroke="url(#flTrail)"/>
-        <path class="fl__melt" d="M${bx + 10} ${by + R - 6} C ${bx + 34} ${by + 84}, ${bx} ${by + 110}, ${bx + 38} ${by + 140} S ${bx + 76} ${by + 180}, ${bx + 100} ${by + 220}" stroke="url(#flTrail)"/>
+        <path class="fl__melt" d="M${bx + 22} ${by + 44} C ${bx + 60} ${by + 90}, ${bx + 70} ${by + 130}, ${bx + 120} ${by + 210}" stroke="url(#flTrail)" opacity=".85"/>
         <ellipse cx="${bx + 16}" cy="${by + R - 2}" rx="${R + 24}" ry="11" fill="#08030f" opacity=".55"/>
         <g class="fl__ball"><circle cx="${bx}" cy="${by}" r="${R}" fill="url(#flChrome)"/>
           <g clip-path="url(#flClip)"><rect x="${bx - R}" y="${by - R}" width="${2 * R}" height="${2 * R}" fill="url(#flRefl)"/>
-            <path d="M${bx - R} ${by + 8} Q ${bx} ${by + 22} ${bx + R} ${by + 6}" stroke="#ff4d6d" stroke-width="3" fill="none" opacity=".75"/>
-            <path d="M${bx - R} ${by + 16} Q ${bx} ${by + 30} ${bx + R} ${by + 14} M${bx - R} ${by + 24} Q ${bx} ${by + 38} ${bx + R} ${by + 22}" stroke="#c9a8ff" stroke-width="1.4" fill="none" opacity=".5"/></g>
+            <path d="M${bx - R} ${by + 14} Q ${bx} ${by + 26} ${bx + R} ${by + 12}" stroke="#ff6b88" stroke-width="1.5" fill="none" opacity=".45"/></g>
           <ellipse cx="${bx - 17}" cy="${by - 21}" rx="15" ry="8" fill="#fff" opacity=".92" transform="rotate(-32 ${bx - 17} ${by - 21})"/><circle cx="${bx + 22}" cy="${by - 27}" r="3" fill="#fff" opacity=".75"/></g>
         <rect width="${W}" height="${H}" fill="url(#flVig)"/><rect width="${W}" height="${H}" filter="url(#flGrain)" opacity=".45"/></svg>`;
   }

@@ -2185,26 +2185,41 @@ html[lang="uk"] .mn-new::after { content: "нова"; }
 .me__card:is([data-banner="flow"], [data-banner="dunes"]) .me__actions .btn--ghost { background: rgba(16, 9, 16, .6); }
 .me__card:is([data-banner="flow"], [data-banner="dunes"]) .me__avatar { box-shadow: 0 0 0 6px rgba(16, 9, 16, .35), 0 18px 50px rgba(0, 0, 0, .35); }
 @media (max-width: 760px) { .me__status { border-left: 0 !important; padding: 0; } }
-/* avatar frames */
-.me__avatar::after, .frm__pv::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; pointer-events: none; --f: var(--acc, var(--blue)); }
-.frm__pv { position: relative; display: block; width: 34px; height: 34px; margin: 6px auto 8px; border-radius: 50%; background: linear-gradient(135deg, var(--surface-2), var(--line-2)); }
-.frm__pv::after { inset: -6px; }
-:is(.me__card[data-frame="double"] .me__avatar, .frm__pv[data-frame="double"])::after { border: 4px double var(--f); }
-:is(.me__card[data-frame="dashed"] .me__avatar, .frm__pv[data-frame="dashed"])::after { border: 2px dashed var(--f); }
-:is(.me__card[data-frame="neon"] .me__avatar, .frm__pv[data-frame="neon"])::after { border: 2px solid var(--f); box-shadow: 0 0 10px var(--f), inset 0 0 10px var(--f), 0 0 26px color-mix(in srgb, var(--f) 50%, transparent); }
-:is(.me__card[data-frame="gold"] .me__avatar, .frm__pv[data-frame="gold"])::after { padding: 4px; background: conic-gradient(#fff3c4, #c9962e, #ffe08a, #8a5a12, #ffe9a8, #c9962e, #fff3c4);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-:is(.me__card[data-frame="pixel"] .me__avatar, .frm__pv[data-frame="pixel"])::after { border-radius: 14%; border: 4px solid var(--f); clip-path: polygon(0 12%, 4% 12%, 4% 4%, 12% 4%, 12% 0, 88% 0, 88% 4%, 96% 4%, 96% 12%, 100% 12%, 100% 88%, 96% 88%, 96% 96%, 88% 96%, 88% 100%, 12% 100%, 12% 96%, 4% 96%, 4% 88%, 0 88%); }
-:is(.me__card[data-frame="petals"] .me__avatar, .frm__pv[data-frame="petals"])::after { background: repeating-conic-gradient(var(--f) 0 9deg, color-mix(in srgb, var(--f) 40%, #fff) 9deg 13deg, transparent 13deg 30deg);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }
-:is(.me__card[data-frame="gear"] .me__avatar, .frm__pv[data-frame="gear"])::after { background: repeating-conic-gradient(var(--f) 0 9deg, transparent 9deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); box-shadow: inset 0 0 0 4px var(--f); }
-.frm__pv[data-frame]::after { --f: var(--acc, var(--blue)); }
-.frm__pv:is([data-frame="petals"], [data-frame="gear"])::after { -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); box-shadow: none; }
+/* avatar frames: a chosen frame replaces the spinning ring */
+.me__card:not([data-frame="none"]) .me__avatar { background: none !important; box-shadow: none !important; animation: none !important; padding: 6px; }
+.me__card:not([data-frame="none"]) .me__avatar img { animation: none !important; border: 0; }
+.me__avatar::after, .frm__pv::after { content: none; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; --f: var(--acc, var(--blue)); }
+.frm__pv { position: relative; display: block; width: 34px; height: 34px; margin: 6px auto 8px; border-radius: 50%; background: linear-gradient(135deg, var(--surface-2), var(--line-2)); box-shadow: inset 0 0 0 4px var(--surface); }
+.frm__pv[data-frame="none"]::after { content: ""; inset: -3px; background: conic-gradient(var(--f), color-mix(in srgb, var(--f) 40%, var(--purple)), var(--f)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); }
+/* double: two thin rings */
+:is(.me__card[data-frame="double"] .me__avatar, .frm__pv[data-frame="double"])::after { content: ""; box-shadow: 0 0 0 2px var(--f), 0 0 0 6px transparent, 0 0 0 8px color-mix(in srgb, var(--f) 55%, transparent); inset: 1px; }
+/* orbit: a dashed ring that slowly turns */
+:is(.me__card[data-frame="dashed"] .me__avatar, .frm__pv[data-frame="dashed"])::after { content: ""; inset: -4px; border: 2.5px dashed var(--f); animation: spin 24s linear infinite; }
+/* neon: a bright tube with a soft glow */
+:is(.me__card[data-frame="neon"] .me__avatar, .frm__pv[data-frame="neon"])::after { content: ""; inset: 0; border: 3px solid color-mix(in srgb, var(--f) 40%, #fff); box-shadow: 0 0 6px var(--f), 0 0 18px var(--f), inset 0 0 8px var(--f); animation: neonHum 3s ease-in-out infinite; }
+@keyframes neonHum { 50% { box-shadow: 0 0 4px var(--f), 0 0 12px var(--f), inset 0 0 5px var(--f); } }
+/* gold: a polished metal band */
+:is(.me__card[data-frame="gold"] .me__avatar, .frm__pv[data-frame="gold"])::after { content: ""; inset: -2px; background: conic-gradient(from 200deg, #fff6d0, #d9a640, #8a5a12, #f3cf73, #fff1b8, #b07a22, #fff6d0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .4)); }
+.frm__pv[data-frame="gold"]::after { -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 4px)); }
+/* pixel: a stepped square frame, the photo goes square too */
+.me__card[data-frame="pixel"] .me__avatar img, .frm__pv[data-frame="pixel"] { border-radius: 12% !important; }
+:is(.me__card[data-frame="pixel"] .me__avatar, .frm__pv[data-frame="pixel"])::after { content: ""; inset: 0; border-radius: 0; border: 5px solid var(--f);
+  clip-path: polygon(0 10px, 5px 10px, 5px 5px, 10px 5px, 10px 0, calc(100% - 10px) 0, calc(100% - 10px) 5px, calc(100% - 5px) 5px, calc(100% - 5px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 5px) calc(100% - 10px), calc(100% - 5px) calc(100% - 5px), calc(100% - 10px) calc(100% - 5px), calc(100% - 10px) 100%, 10px 100%, 10px calc(100% - 5px), 5px calc(100% - 5px), 5px calc(100% - 10px), 0 calc(100% - 10px)); }
+.frm__pv[data-frame="pixel"]::after { inset: -4px; border-width: 3px; }
+/* dots: a ring of beads */
+:is(.me__card[data-frame="petals"] .me__avatar, .frm__pv[data-frame="petals"])::after { content: ""; inset: -6px; background: radial-gradient(circle, var(--f) 0 3px, transparent 3.5px) 50% 0 / 100% 100%;
+  -webkit-mask: repeating-conic-gradient(#000 0 4deg, transparent 4deg 15deg), radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 7px)); -webkit-mask-composite: source-in; mask: repeating-conic-gradient(#000 0 4deg, transparent 4deg 15deg) intersect, radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 7px)); background: var(--f); border-radius: 50%; }
+/* gear: teeth around a solid band, turning slowly */
+:is(.me__card[data-frame="gear"] .me__avatar, .frm__pv[data-frame="gear"])::after { content: ""; inset: -7px; background: radial-gradient(closest-side, transparent calc(100% - 13px), var(--f) calc(100% - 13px) calc(100% - 7px), transparent calc(100% - 7px)), repeating-conic-gradient(var(--f) 0 7deg, transparent 7deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 13px)); mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 13px)); animation: spin 30s linear infinite; }
+.frm__pv[data-frame="gear"]::after { inset: -4px; background: radial-gradient(closest-side, transparent calc(100% - 7px), var(--f) calc(100% - 7px) calc(100% - 4px), transparent calc(100% - 4px)), repeating-conic-gradient(var(--f) 0 12deg, transparent 12deg 24deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 7px)); mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 7px)); }
 .look__frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 .frm { padding: 6px 4px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 .74rem Inter, sans-serif; cursor: pointer; transition: border-color .2s, color .2s, transform .25s var(--ease); }
 .frm:hover { transform: translateY(-2px); color: var(--text); }
 .frm.is-on { color: var(--text); border-color: var(--acc, var(--blue)); background: color-mix(in srgb, var(--acc, var(--blue)) 10%, var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .me__avatar::after { animation: none !important; } }
 /* scene classes for the new drawings */
 .fl__a { fill: none; stroke: #b48ae6; stroke-width: 2.6; }
 .fl__b { fill: none; stroke: #1e1030; stroke-width: 3.2; }
