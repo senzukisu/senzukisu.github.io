@@ -2379,3 +2379,31 @@ html[lang="uk"] .mn-new::after { content: "нова"; }
 .heatbox .heat__meta span { min-width: 0; }
 .heatbox .heat__meta b { font-size: clamp(1.1rem, 1.5vw, 1.4rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 960px) and (min-width: 641px) { .heatbox .heat__meta b { font-size: 1.15rem; } }
+
+/* add a published note by its link */
+.pnadd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.pnadd input { flex: 1 1 240px; min-width: 0; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); font: 500 .9rem Inter, sans-serif; outline: none; }
+.pnadd input:focus { border-color: var(--acc, var(--blue)); }
+.pnadd__msg { flex: 1 1 100%; color: var(--muted); font-size: .84rem; min-height: 1em; }
+.pnadd[hidden] { display: none; }
+
+/* the notice strip takes its own space under the menu instead of covering the page */
+body.has-notice #main { margin-top: var(--notice-h, 0px); transition: margin-top .25s var(--ease); }
+/* admin news list on phones: title on top, buttons on their own row */
+@media (max-width: 640px) {
+  .nwl__i { grid-template-columns: 56px minmax(0, 1fr); }
+  .nwl__i img, .nwl__ph { width: 56px; height: 40px; }
+  .nwl__i .adm__acts { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+  .nwl__t b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .adm__row { flex-wrap: wrap; gap: 10px; }
+  .adm__row .adm__tools { flex-wrap: wrap; }
+}
+/* the add-a-note form sits inside the card like the list above it */
+.pic--notes .pnadd { margin: 0; padding: 14px 24px 22px; gap: 10px; }
+.pic--notes .pnadd input { height: 42px; padding: 0 14px; }
+.pic--notes .pnadd .btn { height: 42px; padding: 0 18px; }
+@media (max-width: 640px) { .pic--notes .pnadd { padding: 12px 12px 16px; } }
+/* name badges: the hint opens below, so the sticky menu never covers it */
+.mb__tip { bottom: auto; top: calc(100% + 10px); transform: translate(-50%, -6px); z-index: 60; }
+.mb__tip::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--line-2); }
+.mb:hover .mb__tip, .mb:focus-visible .mb__tip { transform: translate(-50%, 0); }

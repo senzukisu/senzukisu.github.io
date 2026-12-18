@@ -271,6 +271,7 @@
       ["🧭", ["Explorer", "Исследователь", "Дослідник"], ["20+ public repositories", "20+ публичных репозиториев", "20+ публічних репозиторіїв"], repos.length >= 20],
     ];
     const BID = ["early","rust","poly","star","roll","ship","vet","expl"];
+    if (isAdminLogin(p)) { B.unshift(ADMIN_B); BID.unshift("admin"); }
     window.rcProfile.badges = B.map((b, i) => ({ id: BID[i], ico: b[0], name: b[1], why: b[2], got: !!b[3] }));
     document.dispatchEvent(new CustomEvent("rc:badges"));
     $("#piBadges").innerHTML = B.map(([ico, name, why, got], i) => `<div class="badge${got ? " is-got" : ""}" style="--d:${i * 60}ms" title="${escH(T(...why))}"><span>${ico}</span><b>${T(...name)}</b><small>${T(...why)}</small></div>`).join("");
@@ -280,6 +281,8 @@
     if (document.querySelector(".pic--act.is-in")) countUp("#piStreak b");
   }
 
+const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod and this site", "Создатель ReiCod и администратор сайта", "Творець ReiCod і адміністратор сайту"], true];
+  const isAdminLogin = (p) => p && (p.id === 204467243 || String(p.login || "").toLowerCase() === "senzukisu");
   /* ---------- repositories: pinned ones first; the owner sees them all and can pin up to 6 ---------- */
   let allRepos = [];
   const lookNow = () => (window.rcLook && window.rcLook.get()) || {};
@@ -326,16 +329,42 @@
   // notes are secret gists: the owner picks which ones the profile lists; nothing else is shown
   const I_EYE = ICON('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
   const I_EYE_OFF = ICON('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
+  // the owner's notes list lives on the server too, so it's the same on the phone and the PC
+  let synced = [], syncedFor = "", pushing = false, syncing = false;
+  const mergeNotes = (a, b) => { const out = [...a]; b.forEach((n) => { if (!out.some((x) => x.id === n.id)) out.push(n); }); return out; };
+  async function syncNotes(p, force) {
+    if (!auth.token() || syncing || (!force && syncedFor === p.login)) return;
+    syncing = true;
+    try {
+      const r = await fetch(`${auth.api}/mynotes`, { headers: { Authorization: `Bearer ${auth.token()}` } });
+      if (!r.ok) return;
+      synced = await r.json(); syncedFor = p.login;
+      const local = ReiNotes.mine(p.login), missing = local.filter((n) => !synced.some((x) => x.id === n.id));
+      if (missing.length) await pushNotes(mergeNotes(local, synced));
+      drawNotes(p);
+    } catch { /* offline: the local list still works, and we try again on the next redraw */ } finally { syncing = false; }
+  }
+  async function pushNotes(list) {
+    if (pushing) return; pushing = true;
+    try {
+      const r = await fetch(`${auth.api}/mynotes`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.token()}` },
+        body: JSON.stringify({ notes: list.map((n) => ({ id: n.id, title: n.title, files: n.files || 1, at: n.at || "" })) }) });
+      if (r.ok) synced = await r.json();
+    } catch { /* try again next time */ } finally { pushing = false; }
+  }
   function drawNotes(p) {
     const card = $("#piNotesCard");
     if (!p) { card.hidden = true; return; }
     const mine = !isPublic(), shared = (lookNow().notes || []);
-    const local = mine ? ReiNotes.mine(p.login) : [];
+    const local = mine ? mergeNotes(ReiNotes.mine(p.login), synced) : [];
+    if (mine) syncNotes(p);
     const list = mine ? [...local, ...shared.filter((s) => !local.some((n) => n.id === s.id))] : shared;
     card.hidden = !mine && !list.length;
     card.classList.toggle("is-guest", !mine);
     $("#pnH").textContent = mine ? T("Your published notes", "Ваши опубликованные заметки", "Ваші опубліковані нотатки") : T("Notes", "Заметки", "Нотатки");
-    $("#pnP").textContent = mine
+    $("#pnP").textContent = mine && !list.length
+      ? T("Notes you publish from ReiCod are secret links, so the site can't find them by itself. Open one in this browser or paste its link below.", "Заметки из ReiCod публикуются секретными ссылками, поэтому сайт не может найти их сам. Откройте заметку в этом браузере или вставьте её ссылку ниже.", "Нотатки з ReiCod публікуються секретними посиланнями, тож сайт не може знайти їх сам. Відкрийте нотатку в цьому браузері або вставте її посилання нижче.")
+      : mine
       ? T(`Tap the eye to list a note on your profile. Visitors see ${shared.length} of ${list.length}; the rest stay private links.`, `Нажмите на глаз, чтобы показать заметку в профиле. Гости видят ${shared.length} из ${list.length}, остальные остаются приватными ссылками.`, `Натисніть на око, щоб показати нотатку в профілі. Гості бачать ${shared.length} з ${list.length}, решта лишаються приватними посиланнями.`)
       : T(`Notes @${p.login} chose to share, written in ReiCod.`, `Заметки, которыми @${p.login} поделился. Написаны в ReiCod.`, `Нотатки, якими @${p.login} поділився. Написані в ReiCod.`);
     const nf = (k) => (ru() ? plural(k, "заметка", "заметки", "заметок") : uk() ? plural(k, "нотатка", "нотатки", "нотаток") : "notes");
@@ -355,10 +384,41 @@
           </div>
         </div>`;
       }).join("")
-      : `<div class="pnotes__empty"><b>${T("Nothing here yet", "Пока пусто", "Поки порожньо")}</b><span>${T("Publish a note in ReiCod and it opens in this browser. From then on it's listed here, and you choose whether visitors see it.", "Опубликуйте заметку в ReiCod, и она откроется в этом браузере. После этого она появится здесь, и вы решите, видят ли её гости.", "Опублікуйте нотатку в ReiCod, і вона відкриється в цьому браузері. Після цього вона з’явиться тут, і ви вирішите, чи бачать її гості.")}</span></div>`;
+      : `<div class="pnotes__empty"><b>${T("Nothing here yet", "Пока пусто", "Поки порожньо")}</b><span>${T("In ReiCod, publish a note and copy its link, then paste it below.", "В ReiCod опубликуйте заметку и скопируйте её ссылку, затем вставьте её ниже.", "У ReiCod опублікуйте нотатку й скопіюйте її посилання, потім вставте його нижче.")}</span></div>`;
+    // owner: add a published note by its link (they're secret gists, so we can't list them)
+    let add = $("#pnAdd");
+    if (mine && !add) {
+      add = document.createElement("form"); add.id = "pnAdd"; add.className = "pnadd";
+      $("#piNotes").after(add);
+    }
+    if (add) {
+      add.hidden = !mine;
+      if (mine) add.innerHTML = `<input name="l" type="text" inputmode="url" autocomplete="off" placeholder="${T("Paste a note link or gist ID", "Вставьте ссылку на заметку или ID gist", "Вставте посилання на нотатку або ID gist")}" aria-label="${T("Note link", "Ссылка на заметку", "Посилання на нотатку")}">
+        <button class="btn btn--ghost btn--sm" type="submit">${T("Add", "Добавить", "Додати")}</button><span class="pnadd__msg" role="status"></span>`;
+    }
     const k = $("#tabNoteN"); if (k) k.textContent = (mine ? list.length : shared.length) || "";
     const tb = $('[data-go="notes"]'); if (tb) { tb.hidden = !mine && !shared.length; if (window.rcTabs) window.rcTabs.refresh(); }
   }
+  document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "pnAdd") return;
+    e.preventDefault();
+    const f = e.target, msg = $(".pnadd__msg", f), raw = String(new FormData(f).get("l") || "").trim();
+    const m = raw.match(/[0-9a-f]{20,40}/i);
+    if (!m) { msg.textContent = T("That doesn't look like a note link.", "Это не похоже на ссылку на заметку.", "Це не схоже на посилання на нотатку."); return; }
+    msg.textContent = T("Checking…", "Проверяю…", "Перевіряю…");
+    try {
+      const r = await fetch(`https://api.github.com/gists/${m[0]}`);
+      if (r.status === 404) throw new Error(T("No note with that link.", "Заметки с такой ссылкой нет.", "Нотатки з таким посиланням немає."));
+      if (!r.ok) throw new Error(T("GitHub isn't answering right now. Try again later.", "GitHub сейчас не отвечает. Попробуйте позже.", "GitHub зараз не відповідає. Спробуйте пізніше."));
+      const g = await r.json();
+      if (!ReiNotes.isNote(g)) throw new Error(T("This gist isn't a ReiCod note.", "Этот gist не заметка ReiCod.", "Цей gist не нотатка ReiCod."));
+      if (!g.owner || g.owner.login.toLowerCase() !== auth.profile.login.toLowerCase()) throw new Error(T("This note belongs to someone else.", "Эта заметка чужая.", "Ця нотатка чужа."));
+      ReiNotes.remember(g);
+      await pushNotes(mergeNotes(ReiNotes.mine(auth.profile.login), synced));
+      drawNotes(auth.profile);
+      const m2 = $("#pnAdd .pnadd__msg"); if (m2) m2.textContent = T("Added. Tap the eye to show it on your profile.", "Добавлена. Нажмите на глаз, чтобы показать её в профиле.", "Додано. Натисніть на око, щоб показати її в профілі.");
+    } catch (err) { msg.textContent = err.message; }
+  });
   function tip(b, text) {
     b.classList.add("is-copied"); b.dataset.tip = text;
     setTimeout(() => { b.classList.remove("is-copied"); delete b.dataset.tip; }, 1400);
@@ -368,7 +428,7 @@
     const id = b.dataset.note, url = noteUrl(id);
     if (b.dataset.act === "eye") {
       const shared = lookNow().notes || [];
-      const n = ReiNotes.mine(auth.profile.login).find((x) => x.id === id) || shared.find((x) => x.id === id);
+      const n = ReiNotes.mine(auth.profile.login).find((x) => x.id === id) || synced.find((x) => x.id === id) || shared.find((x) => x.id === id);
       const next = shared.some((s) => s.id === id) ? shared.filter((s) => s.id !== id) : [...shared, { id, title: n.title, files: n.files || 1, at: n.at || "" }].slice(0, 30);
       window.rcLook.patch({ notes: next });
       return;
@@ -389,7 +449,7 @@
       loadedFor = null;
       // badges that don't need GitHub data still show up
       if (!(window.rcProfile.badges || []).length) {
-        window.rcProfile.badges = [{ id: "early", ico: "🌱", name: ["Early adopter", "Ранний пользователь", "Ранній користувач"], why: ["Signed in while ReiCod was 0.3", "Вошли, когда ReiCod был версии 0.3", "Увійшли, коли ReiCod був версії 0.3"], got: true }];
+        window.rcProfile.badges = [...(isAdminLogin(p) ? [{ id: "admin", ico: ADMIN_B[0], name: ADMIN_B[1], why: ADMIN_B[2], got: true }] : []), { id: "early", ico: "🌱", name: ["Early adopter", "Ранний пользователь", "Ранній користувач"], why: ["Signed in while ReiCod was 0.3", "Вошли, когда ReiCod был версии 0.3", "Увійшли, коли ReiCod був версії 0.3"], got: true }];
         document.dispatchEvent(new CustomEvent("rc:badges"));
       }
       $("#piErr").hidden = false;

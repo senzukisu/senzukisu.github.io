@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /reicod/note.html
+Disallow: /reicod/profile.html
+
+Sitemap: https://senzukisu.github.io/sitemap.xml
