@@ -13,15 +13,23 @@
   const mins = (md) => Math.max(1, Math.round(plain(md).split(" ").length / 200));
   const isAdmin = () => { try { const s = window.rcAuth && window.rcAuth.profile; return !!s && String(s.id) === "204467243"; } catch { return false; } };
   let posts = null, tag = "all";
+  // the post in the site's language when there is a translation, otherwise the original
+  const site = () => (window.rcLang ? window.rcLang.get() : "en");
+  const view = (p) => {
+    const l = site(), x = l !== (p.lang || "en") && p.tr && p.tr[l];
+    return x ? { ...p, title: x.title || p.title, body: x.body || p.body, shownLang: l } : { ...p, shownLang: p.lang || "en" };
+  };
+  const LNAME = { en: ["English", "английском", "англійською"], ru: ["Russian", "русском", "російською"], uk: ["Ukrainian", "украинском", "українською"] };
+  const origTag = (p) => (p.shownLang !== site() ? `<b class="ntag ntag--orig" title="${esc(T("Not translated yet", "Перевода пока нет", "Перекладу поки немає"))}">${esc(T(`In ${LNAME[p.shownLang][0]}`, `На ${LNAME[p.shownLang][1]}`, `${LNAME[p.shownLang][2][0].toUpperCase()}${LNAME[p.shownLang][2].slice(1)}`))}</b>` : "");
 
-  const card = (p, i) => `<a class="ncard${p.pinned ? " is-pinned" : ""}${p.cover ? "" : " no-cover"}" href="news.html?p=${encodeURIComponent(p.id)}" style="--d:${Math.min(i, 8) * 60}ms">
+  const card = (p0, i) => { const p = view(p0); return `<a class="ncard${p.pinned ? " is-pinned" : ""}${p.cover ? "" : " no-cover"}" href="news.html?p=${encodeURIComponent(p.id)}" style="--d:${Math.min(i, 8) * 60}ms">
       ${p.cover ? `<span class="ncard__img"><img src="${esc(p.cover)}" alt="" loading="lazy"></span>` : `<span class="ncard__img ncard__img--none" data-tag="${esc(p.tag)}"><i>${(TAGS[p.tag] || TAGS.news)[3]}</i></span>`}
       <span class="ncard__body">
-        <span class="ncard__meta"><b class="ntag" data-tag="${esc(p.tag)}">${esc(tagName(p.tag))}</b>${p.pinned ? `<b class="ntag ntag--pin">📌 ${T("Pinned", "Закреплено", "Закріплено")}</b>` : ""}<span>${date(p.at)}</span></span>
+        <span class="ncard__meta"><b class="ntag" data-tag="${esc(p.tag)}">${esc(tagName(p.tag))}</b>${p.pinned ? `<b class="ntag ntag--pin">📌 ${T("Pinned", "Закреплено", "Закріплено")}</b>` : ""}${origTag(p)}<span>${date(p.at)}</span></span>
         <b class="ncard__t">${esc(p.title)}</b>
         <span class="ncard__x">${esc(plain(p.body).slice(0, 180))}${plain(p.body).length > 180 ? "…" : ""}</span>
         <span class="ncard__more">${T("Read", "Читать", "Читати")} · ${mins(p.body)} ${T("min", "мин", "хв")} →</span>
-      </span></a>`;
+      </span></a>`; };
 
   function drawList() {
     const grid = $("#newsGrid");
@@ -41,21 +49,27 @@
     if (window.hljs) el.querySelectorAll("pre code").forEach((c) => window.hljs.highlightElement(c));
   }
 
-  const metaHtml = (p) => `<b class="ntag" data-tag="${esc(p.tag)}">${esc(tagName(p.tag))}</b>${p.pinned ? `<b class="ntag ntag--pin">📌</b>` : ""}<span>${date(p.at)}</span><span>${mins(p.body)} ${T("min read", "мин чтения", "хв читання")}</span>${p.edited ? `<span title="${date(p.edited)}">${T("edited", "изменено", "змінено")}</span>` : ""}`;
+  const metaHtml = (p) => `<b class="ntag" data-tag="${esc(p.tag)}">${esc(tagName(p.tag))}</b>${p.pinned ? `<b class="ntag ntag--pin">📌</b>` : ""}${origTag(p)}<span>${date(p.at)}</span><span>${mins(p.body)} ${T("min read", "мин чтения", "хв читання")}</span>${p.edited ? `<span title="${date(p.edited)}">${T("edited", "изменено", "змінено")}</span>` : ""}`;
+  // title, meta and text in the site's language (or the original); runs again on a language switch
+  async function drawPost(p0) {
+    const p = view(p0);
+    document.title = `${p.title} · ReiCod`;
+    $("#postTitle").textContent = p.title;
+    $("#post").lang = p.shownLang;
+    drawMeta(p);
+    await md($("#postBody"), p.body || "");
+  }
   async function openPost(id) {
     $("#newsList").hidden = true; $("#post").hidden = false;
     let p = posts && posts.find((x) => x.id === id);
     if (!p) { const r = await fetch(`${API}/posts?id=${encodeURIComponent(id)}`).catch(() => null); p = r && r.ok ? await r.json() : null; }
     if (!p) { $("#postTitle").textContent = T("This post is gone", "Этой новости больше нет", "Цієї новини більше немає"); $("#postBody").textContent = ""; return; }
-    document.title = `${p.title} · ReiCod`;
-    $("#postTitle").textContent = p.title;
-    current = p; drawMeta(p);
+    current = p; await drawPost(p);
     const c = $("#postCover"); if (p.cover) { c.src = p.cover; c.hidden = false; } else c.hidden = true;
-    await md($("#postBody"), p.body || "");
     const e = $("#postEdit"); if (isAdmin()) { e.hidden = false; e.href = `profile.html#admin/news/${encodeURIComponent(p.id)}`; }
     $("#postShare").onclick = async () => {
       const url = location.href;
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: p.title, url }); return; } catch { return; } }
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: view(p).title, url }); return; } catch { return; } }
       try { await navigator.clipboard.writeText(url); } catch { /* old browser */ }
       const b = $("#postShare span"), was = b.textContent; b.textContent = T("Link copied", "Ссылка скопирована", "Посилання скопійовано");
       setTimeout(() => { b.textContent = was; }, 1600);
@@ -73,6 +87,6 @@
   // switching the language redraws whatever is open: the list, or the tag, date and reading time of a post
   let current = null;
   const drawMeta = (p) => { $("#postMeta").innerHTML = metaHtml(p); };
-  document.addEventListener("rc:lang", () => { if (!$("#newsList").hidden) drawList(); else if (current) drawMeta(current); });
+  document.addEventListener("rc:lang", () => { if (!$("#newsList").hidden) drawList(); else if (current) drawPost(current); });
   start();
 })();

@@ -245,12 +245,18 @@
   function viewNews() {
     const posts = A.posts || [];
     if (edit) {
-      const p = edit;
+      const p = edit, cv = p.v[p.cur] || { title: "", body: "" };
+      const LN = { en: "EN", ru: "RU", uk: "UK" };
       return `<article class="adm__card nwe">
         <div class="adm__row"><h3>${p.id ? T("Edit post", "Редактирование", "Редагування") : T("New post", "Новая запись", "Новий запис")}</h3>
           <button class="btn btn--ghost btn--sm" type="button" data-adm="newsback">← ${T("All posts", "Все записи", "Усі записи")}</button></div>
         <form class="nwe__form" data-adm="post">
-          <input class="nwe__title" name="title" maxlength="140" required placeholder="${T("Title", "Заголовок", "Заголовок")}" value="${escH(p.title || "")}">
+          <div class="nwe__langs">
+            <div class="nwe__ltabs" role="tablist" aria-label="${T("Language", "Язык", "Мова")}">${NL.map((l) => `<button type="button" role="tab" data-nlang="${l}" aria-selected="${p.cur === l}" class="${hasText(p.v[l]) ? "has-text" : ""}">${LN[l]}${l === p.lang ? ` <small>${T("original", "оригинал", "оригінал")}</small>` : ""}</button>`).join("")}</div>
+            <button type="button" class="btn btn--ghost btn--sm nwe__tr" data-adm="translate">🌐 ${T(`Translate from ${LN[p.lang]}`, `Перевести с ${LN[p.lang]}`, `Перекласти з ${LN[p.lang]}`)}</button>
+          </div>
+          ${p.cur !== p.lang ? `<p class="nwe__lnote">${hasText(p.v[p.cur]) ? T("Check the translation before publishing: it was made by a machine or by you.", "Проверьте перевод перед публикацией.", "Перевірте переклад перед публікацією.") : T(`No ${LN[p.cur]} version yet. Press “Translate” or write it yourself; without it visitors see the original.`, `Версии на ${LN[p.cur]} пока нет. Нажмите «Перевести» или напишите сами; без неё гости увидят оригинал.`, `Версії ${LN[p.cur]} поки немає. Натисніть «Перекласти» або напишіть самі; без неї гості побачать оригінал.`)}</p>` : ""}
+          <input class="nwe__title" name="title" maxlength="140"${p.cur === p.lang ? " required" : ""} placeholder="${T("Title", "Заголовок", "Заголовок")}" value="${escH(cv.title || "")}">
           <div class="nwe__row">
             <label>${T("Kind", "Тип", "Тип")}<select name="tag">${NTAGS.map(([k, n]) => `<option value="${k}"${p.tag === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
             <label class="nwe__chk"><input type="checkbox" name="pinned"${p.pinned ? " checked" : ""}> 📌 ${T("Pinned", "Закрепить", "Закріпити")}</label>
@@ -269,7 +275,7 @@
             <span class="nwe__sp"></span>
             <button type="button" class="nwe__pv${preview ? " is-on" : ""}" data-adm="preview">${preview ? T("Write", "Писать", "Писати") : T("Preview", "Предпросмотр", "Попередній перегляд")}</button>
           </div>
-          <textarea class="nwe__body" name="body" rows="16" maxlength="30000" placeholder="${T("Write in Markdown. Drop or paste a picture to upload it.", "Пишите в Markdown. Перетащите или вставьте картинку, чтобы загрузить её.", "Пишіть у Markdown. Перетягніть або вставте картинку, щоб завантажити її.")}"${preview ? " hidden" : ""}>${escH(p.body || "")}</textarea>
+          <textarea class="nwe__body" name="body" rows="16" maxlength="30000" placeholder="${T("Write in Markdown. Drop or paste a picture to upload it.", "Пишите в Markdown. Перетащите или вставьте картинку, чтобы загрузить её.", "Пишіть у Markdown. Перетягніть або вставте картинку, щоб завантажити її.")}"${preview ? " hidden" : ""}>${escH(cv.body || "")}</textarea>
           <div class="nwe__preview prose"${preview ? "" : " hidden"}></div>
           <div class="nwe__foot"><span class="adm__muted nwe__msg" role="status"></span>
             ${p.id ? `<a class="btn btn--ghost btn--sm" href="news.html?p=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${T("Open", "Открыть", "Відкрити")} ↗</a>` : ""}
@@ -284,7 +290,7 @@
         <button class="btn btn--primary btn--sm" type="button" data-adm="newpost">+ ${T("New post", "Новая запись", "Новий запис")}</button></div></div>
       <div class="nwl">${posts.map((p) => `<div class="nwl__i${p.draft ? " is-draft" : ""}">
         ${p.cover ? `<img src="${escH(p.cover)}" alt="" loading="lazy">` : `<span class="nwl__ph">📰</span>`}
-        <div class="nwl__t"><b>${p.pinned ? "📌 " : ""}${escH(p.title)}</b><small>${escH((NTAGS.find((x) => x[0] === p.tag) || NTAGS[0])[1])} · ${day(p.at)}${p.edited ? ` · ${T("edited", "изменено", "змінено")}` : ""}${p.draft ? ` · <i class="adm__tag">${T("draft", "черновик", "чернетка")}</i>` : ""}</small></div>
+        <div class="nwl__t"><b>${p.pinned ? "📌 " : ""}${escH(p.title)}</b><small>${escH((NTAGS.find((x) => x[0] === p.tag) || NTAGS[0])[1])} · ${day(p.at)}${p.edited ? ` · ${T("edited", "изменено", "змінено")}` : ""}${p.draft ? ` · <i class="adm__tag">${T("draft", "черновик", "чернетка")}</i>` : ""} · ${[p.lang || "en", ...Object.keys(p.tr || {})].map((l) => l.toUpperCase()).join(" ")}</small></div>
         <span class="adm__acts">
           <button type="button" class="adm__act" data-pin="${escH(p.id)}" data-on="${p.pinned ? 1 : 0}" title="${p.pinned ? T("Unpin", "Открепить", "Відкріпити") : T("Pin", "Закрепить", "Закріпити")}">${p.pinned ? T("Unpin", "Открепить", "Відкріпити") : T("Pin", "Закрепить", "Закріпити")}</button>
           <button type="button" class="adm__act" data-edit="${escH(p.id)}">${T("Edit", "Изменить", "Змінити")}</button>
@@ -313,16 +319,33 @@
       <div class="adm__body tab-in">${body}</div>`;
     if (sub === "news" && edit && preview) drawPreview();
   }
+  // a post in up to three languages: the original plus reviewed translations
+  const NL = ["en", "ru", "uk"];
+  const toEdit = (p) => {
+    const lang = p.lang || "en", v = { [lang]: { title: p.title || "", body: p.body || "" } };
+    NL.forEach((l) => { if (l !== lang && p.tr && p.tr[l]) v[l] = { title: p.tr[l].title || "", body: p.tr[l].body || "" }; });
+    return { ...p, lang, cur: lang, v };
+  };
+  const fromEdit = (e) => {
+    const o = e.v[e.lang] || { title: "", body: "" }, tr = {};
+    NL.forEach((l) => { const x = e.v[l]; if (l !== e.lang && x && (x.title.trim() || x.body.trim())) tr[l] = x; });
+    const { v, cur, ...rest } = e;
+    return { ...rest, title: o.title, body: o.body, tr };
+  };
+  const hasText = (x) => !!x && !!(String(x.title || "").trim() || String(x.body || "").trim());
   // keep what's typed in the editor when the panel redraws
   function grab() {
     const f = $('[data-adm="post"]', panel); if (!f || !edit) return;
     const fd = new FormData(f);
-    edit = { ...edit, title: fd.get("title"), tag: fd.get("tag"), cover: fd.get("cover"), pinned: !!fd.get("pinned"), draft: !!fd.get("draft"), body: preview ? edit.body : fd.get("body") };
+    const cur = edit.v[edit.cur] || { title: "", body: "" };
+    edit = { ...edit, tag: fd.get("tag"), cover: fd.get("cover"), pinned: !!fd.get("pinned"), draft: !!fd.get("draft"),
+      v: { ...edit.v, [edit.cur]: { title: String(fd.get("title") || ""), body: preview ? cur.body : String(fd.get("body") || "") } } };
   }
   function drawPreview() {
     const el = $(".nwe__preview", panel); if (!el) return;
     el.innerHTML = "";
-    if (window.ReiNotes) el.append(window.ReiNotes.full(edit.body || "")); else el.textContent = edit.body || "";
+    const b = (edit.v[edit.cur] || {}).body || "";
+    if (window.ReiNotes) el.append(window.ReiNotes.full(b)); else el.textContent = b;
   }
   async function upload(file) {
     if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error(T("PNG, JPG, WebP or GIF only", "Только PNG, JPG, WebP или GIF", "Лише PNG, JPG, WebP або GIF"));
@@ -353,8 +376,30 @@
     const s = e.target.closest("[data-sub]"); if (s) { sub = s.dataset.sub; drawAdmin(); return; }
     if (e.target.closest('[data-adm="reload"]')) { admin(true); return; }
     if (e.target.closest('[data-adm="relall"]')) { relAll = !relAll; drawAdmin(); return; }
-    if (e.target.closest('[data-adm="newpost"]')) { edit = { tag: "news", body: "" }; preview = false; drawAdmin(); $(".nwe__title", panel).focus(); return; }
+    if (e.target.closest('[data-adm="newpost"]')) { const l = window.rcLang ? window.rcLang.get() : "en"; edit = toEdit({ tag: "news", body: "", lang: NL.includes(l) ? l : "en" }); preview = false; drawAdmin(); $(".nwe__title", panel).focus(); return; }
     if (e.target.closest('[data-adm="newsback"]')) { if (!confirm(T("Leave the editor? Unsaved changes will be lost.", "Выйти из редактора? Несохранённое пропадёт.", "Вийти з редактора? Незбережене зникне."))) return; edit = null; drawAdmin(); return; }
+    const lt = e.target.closest("[data-nlang]");
+    if (lt && edit) { grab(); edit.cur = lt.dataset.nlang; drawAdmin(); return; }
+    if (e.target.closest('[data-adm="translate"]') && edit) {
+      grab();
+      const from = edit.lang, src = edit.v[from] || {};
+      if (!hasText(src)) { say(T("Write the original first.", "Сначала напишите оригинал.", "Спершу напишіть оригінал.")); return; }
+      const targets = edit.cur !== from ? [edit.cur] : NL.filter((l) => l !== from);
+      const filled = targets.filter((l) => hasText(edit.v[l]));
+      if (filled.length && !confirm(T(`Replace the ${filled.join(", ").toUpperCase()} text with a new translation?`, `Заменить текст ${filled.join(", ").toUpperCase()} новым переводом?`, `Замінити текст ${filled.join(", ").toUpperCase()} новим перекладом?`))) return;
+      const btn = e.target.closest("button"); btn.disabled = true;
+      (async () => {
+        for (const to of targets) {
+          say(T(`Translating to ${to.toUpperCase()}…`, `Перевожу на ${to.toUpperCase()}…`, `Перекладаю ${to.toUpperCase()}…`));
+          const r = await post({ translate: { from, to, title: src.title, body: src.body } }).catch(() => null);
+          if (!r || !("body" in r)) { btn.disabled = false; say(T("Translation didn't work. Try again later.", "Перевод не удался. Попробуйте позже.", "Переклад не вдався. Спробуйте пізніше.")); return; }
+          edit.v = { ...edit.v, [to]: { title: r.title, body: r.body } };
+        }
+        edit.cur = targets[0]; drawAdmin();
+        say(T("Done. Read it through and fix anything odd, then publish.", "Готово. Прочитайте и поправьте неудачные места, затем опубликуйте.", "Готово. Перечитайте й виправте невдалі місця, потім опублікуйте."));
+      })();
+      return;
+    }
     if (e.target.closest('[data-adm="preview"]')) { grab(); preview = !preview; drawAdmin(); return; }
     if (e.target.closest('[data-adm="nocover"]')) { grab(); edit.cover = ""; drawAdmin(); return; }
     if (e.target.closest('[data-adm="upcover"]')) { fileFor = "cover"; $('[data-adm="file"]', panel).click(); return; }
@@ -371,7 +416,7 @@
       return;
     }
     const pin = e.target.closest("[data-pin]"); if (pin) { act(() => post({ pinPost: pin.dataset.pin, pinned: pin.dataset.on !== "1" })); return; }
-    const ed = e.target.closest("[data-edit]"); if (ed) { edit = { ...(A.posts || []).find((p) => p.id === ed.dataset.edit) }; preview = false; drawAdmin(); return; }
+    const ed = e.target.closest("[data-edit]"); if (ed) { edit = toEdit((A.posts || []).find((p) => p.id === ed.dataset.edit) || {}); preview = false; drawAdmin(); return; }
     const del = e.target.closest("[data-del]");
     if (del) { const p = (A.posts || []).find((x) => x.id === del.dataset.del); if (p && confirm(T(`Delete "${p.title}"? This can't be undone.`, `Удалить «${p.title}»? Это нельзя отменить.`, `Видалити «${p.title}»? Це не можна скасувати.`))) act(() => post({ deletePost: p.id })); return; }
     if (e.target.closest('[data-adm="csv"]')) {
@@ -396,7 +441,8 @@
     if (e.target.dataset.adm === "post") {
       grab();
       if (busy) return; busy = true; say(T("Saving…", "Сохраняю…", "Зберігаю…"));
-      post({ post: edit }).then(async (j) => { busy = false; edit = null; await admin(true); toastAdm(j.post && j.post.draft ? T("Draft saved", "Черновик сохранён", "Чернетку збережено") : T("Published", "Опубликовано", "Опубліковано")); })
+      if (!String((edit.v[edit.lang] || {}).title || "").trim()) { edit.cur = edit.lang; drawAdmin(); say(T("The original needs a title.", "У оригинала должен быть заголовок.", "Оригінал має мати заголовок.")); return; }
+      post({ post: fromEdit(edit) }).then(async (j) => { busy = false; edit = null; await admin(true); toastAdm(j.post && j.post.draft ? T("Draft saved", "Черновик сохранён", "Чернетку збережено") : T("Published", "Опубликовано", "Опубліковано")); })
         .catch(() => { busy = false; say(T("Couldn't save. Try again.", "Не сохранилось. Попробуйте ещё раз.", "Не збереглося. Спробуйте ще раз.")); });
       return;
     }
@@ -424,7 +470,7 @@
   function toastAdm(t) { const el = document.createElement("div"); el.className = "toast is-on"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.classList.remove("is-on"), 2000); setTimeout(() => el.remove(), 2400); }
   // open the editor straight from a post page: profile.html#admin/news/<id>
   const deep = location.hash.match(/^#admin\/news\/(.+)$/);
-  if (deep) { sub = "news"; document.addEventListener("rc:admin-loaded", () => { const p = (A.posts || []).find((x) => x.id === decodeURIComponent(deep[1])); if (p) { edit = { ...p }; drawAdmin(); } }, { once: true }); }
+  if (deep) { sub = "news"; document.addEventListener("rc:admin-loaded", () => { const p = (A.posts || []).find((x) => x.id === decodeURIComponent(deep[1])); if (p) { edit = toEdit(p); drawAdmin(); } }, { once: true }); }
   // the profile may have been drawn before this file loaded
   if (window.rcProfile.current()) requestAnimationFrame(setup);
 })();
