@@ -2430,3 +2430,10 @@ body.has-notice #main { margin-top: calc(var(--notice-h, 0px) + 12px); }
 /* dots between facts only between the ones that are actually shown */
 .me__facts .fact + .fact::before { content: none; }
 .me__facts .fact:not(.is-pubhidden):not([hidden]) ~ .fact:not(.is-pubhidden):not([hidden])::before { content: "·"; margin: 0 9px; color: var(--dim); }
+/* news editor never gets wider than the card, also on phones and with long posts */
+.nwe, .nwe__form, .nwe__form > * { min-width: 0; max-width: 100%; }
+.nwe__form { grid-template-columns: minmax(0, 1fr); }
+.nwe__title, .nwe__body, .nwe__preview, .nwe__coverrow { width: 100%; box-sizing: border-box; }
+.nwe__coverrow { flex-wrap: wrap; } .nwe__coverrow input { flex: 1 1 160px; }
+.nwe__body { overflow-wrap: anywhere; }
+.nwe__preview { overflow-wrap: anywhere; overflow-x: auto; }

@@ -41,6 +41,7 @@
     if (window.hljs) el.querySelectorAll("pre code").forEach((c) => window.hljs.highlightElement(c));
   }
 
+  const metaHtml = (p) => `<b class="ntag" data-tag="${esc(p.tag)}">${esc(tagName(p.tag))}</b>${p.pinned ? `<b class="ntag ntag--pin">📌</b>` : ""}<span>${date(p.at)}</span><span>${mins(p.body)} ${T("min read", "мин чтения", "хв читання")}</span>${p.edited ? `<span title="${date(p.edited)}">${T("edited", "изменено", "змінено")}</span>` : ""}`;
   async function openPost(id) {
     $("#newsList").hidden = true; $("#post").hidden = false;
     let p = posts && posts.find((x) => x.id === id);
@@ -48,7 +49,7 @@
     if (!p) { $("#postTitle").textContent = T("This post is gone", "Этой новости больше нет", "Цієї новини більше немає"); $("#postBody").textContent = ""; return; }
     document.title = `${p.title} · ReiCod`;
     $("#postTitle").textContent = p.title;
-    $("#postMeta").innerHTML = `<b class="ntag" data-tag="${esc(p.tag)}">${esc(tagName(p.tag))}</b>${p.pinned ? `<b class="ntag ntag--pin">📌</b>` : ""}<span>${date(p.at)}</span><span>${mins(p.body)} ${T("min read", "мин чтения", "хв читання")}</span>${p.edited ? `<span title="${date(p.edited)}">${T("edited", "изменено", "змінено")}</span>` : ""}`;
+    current = p; drawMeta(p);
     const c = $("#postCover"); if (p.cover) { c.src = p.cover; c.hidden = false; } else c.hidden = true;
     await md($("#postBody"), p.body || "");
     const e = $("#postEdit"); if (isAdmin()) { e.hidden = false; e.href = `profile.html#admin/news/${encodeURIComponent(p.id)}`; }
@@ -69,6 +70,9 @@
     if (!r || !r.ok) $("#newsGrid").innerHTML = `<p class="news__empty">${T("Couldn't load the news. Try again later.", "Не удалось загрузить новости. Попробуйте позже.", "Не вдалося завантажити новини. Спробуйте пізніше.")}</p>`;
   }
   $("#newsTags").addEventListener("click", (e) => { const b = e.target.closest("[data-tag]"); if (b) { tag = b.dataset.tag; drawList(); } });
-  document.addEventListener("rc:lang", () => { if (!$("#newsList").hidden) drawList(); });
+  // switching the language redraws whatever is open: the list, or the tag, date and reading time of a post
+  let current = null;
+  const drawMeta = (p) => { $("#postMeta").innerHTML = metaHtml(p); };
+  document.addEventListener("rc:lang", () => { if (!$("#newsList").hidden) drawList(); else if (current) drawMeta(current); });
   start();
 })();
