@@ -166,6 +166,8 @@
   function renderFilters() {
     const langs = ["All", ...new Set(repos.map((r) => r.language).filter(Boolean))];
     const box = $("#langFilters");
+    // with a handful of projects in one language there is nothing to filter: it shows up when there is
+    $("#filters").hidden = langs.length <= 2 && repos.length < 7;
     box.innerHTML = langs.map((l) =>
       `<button type="button" class="chip" aria-pressed="${l === filterLang}" data-lang="${esc(l)}">` +
       (l !== "All" ? `<i class="dot" style="--c:${LANG_COLORS[l] || "#bfa47c"}"></i> ` : "") + `${esc(l)}</button>`
@@ -185,9 +187,12 @@
     const dl = r.release ? `<a class="px-btn px-btn--brass" href="${esc(r.url)}/releases/latest" target="_blank" rel="noopener">Download</a>` : "";
     const site = (CFG.websites || {})[r.name.toLowerCase()] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
     const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
+    const pic = (CFG.shots || {})[r.name.toLowerCase()];
+    const shot = pic ? `
+        <a class="shot" href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'} tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" width="960" height="480" loading="lazy"></a>` : "";
     return `
       <article class="card reveal" style="transition-delay:${Math.min(i, 6) * 60}ms">
-        <div class="card__glare"></div>
+        <div class="card__glare"></div>${shot}
         <div class="card__top">
           <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((CFG.names || {})[r.name.toLowerCase()] || r.name)}</a></h3>
           <span class="card__badges">${r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
@@ -265,7 +270,7 @@
   /* ---------- reveal on scroll ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); } });
-  }, { threshold: 0.15 }) : null;
+  }, { threshold: 0.01, rootMargin: "0px 0px 6% 0px" }) : null;
   function observeReveals() {
     $$(".reveal:not(.is-visible)").forEach((el) => (io ? io.observe(el) : el.classList.add("is-visible")));
   }

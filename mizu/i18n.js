@@ -111,6 +111,17 @@
   // strings added when the site was split into pages
   Object.assign(RU, {
  "sc_hint": "Посмотреть всё, что он умеет",
+ "mk_t1": "Музыка",
+ "mk_t2": "Почта",
+ "mk_t3": "Документы",
+ "mk_t4": "Та статья со вторника",
+ "mk_on": "открыта",
+ "mk_zz": "спит",
+ "mk_cut": "заблокировано",
+ "mk_pc": "только на этом ПК", "mk_cr": "Отчёты о сбоях", "mk_tl": "Телеметрия", "mk_no": "нет",
+ "mk_top": "Сверху",
+ "mk_side": "Сбоку",
+ "mk_split": "Два рядом",
  "t1": "Перейти к содержимому",
  "n_feat": "Возможности",
  "n_priv": "Приватность",
@@ -150,7 +161,7 @@
  "ph_q_t": "Полезно <span class=\"grad\">знать.</span>",
  "ph_q_l": "Вопросы, которые правда задают. Не нашли свой? Спросите на GitHub."
 });
-  Object.assign(ATTR_RU, {"a_show": "Все возможности", "a_showimg": "Новая вкладка Mizu", "a_sections": "Разделы", "a_home": "Mizu, на главную", "a_pages": "Страницы"});
+  Object.assign(ATTR_RU, {"a_try": "Попробовать раскладку", "a_col": "Попробовать цвет", "a_show": "Все возможности", "a_showimg": "Новая вкладка Mizu", "a_sections": "Разделы", "a_home": "Mizu, на главную", "a_pages": "Страницы"});
   // every page can carry its own Russian title and description in <meta name="title-ru"> / "description-ru"
   const metaRu = (n) => document.querySelector(`meta[name="${n}"]`)?.content;
   const META = {

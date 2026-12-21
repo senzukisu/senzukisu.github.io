@@ -58,8 +58,8 @@
   /* ---------- reveal ---------- */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((en) => en.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
-  }), { threshold: 0.12 }) : null;
-  $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io ? io.observe(el) : el.classList.add("is-visible"); });
+  }), { threshold: 0.01, rootMargin: "0px 0px 8% 0px" }) : null;
+  $$(".reveal").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 45}ms`; io ? io.observe(el) : el.classList.add("is-visible"); });
 
   /* ---------- water: layered waves + bubbles ---------- */
   function water() {
@@ -195,6 +195,19 @@
     c.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
     c.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
   }));
+
+  /* ---------- home: try a layout and an accent on the little window ---------- */
+  const win = $("#win");
+  if (win) {
+    const pick = (box, fn) => box.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      fn(b);
+    });
+    pick($("#try"), (b) => { win.dataset.lay = b.dataset.lay; });
+    pick($("#tryCol"), (b) => { win.style.setProperty("--ac", b.style.getPropertyValue("--c")); });
+  }
 
   /* ---------- "trackers" counter (a playful estimate) ---------- */
   let blocked = 0;

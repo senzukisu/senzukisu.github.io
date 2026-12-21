@@ -52,6 +52,14 @@ window.SITE_CONFIG = {
     reicod: "reicod/",
   },
 
+  // Screenshot at the top of a repo's card (960x480). No entry = no picture.
+  shots: {
+    reicod: "assets/shots/reicod.webp",
+    mizu: "assets/shots/mizu.webp",
+    kagero: "assets/shots/kagero.webp",
+    kiseki: "assets/shots/kiseki.webp",
+  },
+
   // How a repo's name is written on its card (otherwise the repo name, capitalized)
   names: {
     reicod: "ReiCod",
@@ -70,13 +78,25 @@ window.SITE_CONFIG = {
 
   fallback: [
     {
+      name: "reicod",
+      description:
+        "Fast native code editor in Rust + GPUI, growing into notes that understand your code. Terminal, git, 29 languages.",
+      language: "Rust",
+      stars: 1,
+      forks: 0,
+      release: "v0.4.3",
+      updated: "2026-12-21T12:00:00Z",
+      topics: ["code-editor", "gpui", "markdown", "notes"],
+      homepage: "",
+    },
+    {
       name: "mizu",
       description:
         "Mizu — a fast, privacy-focused Windows browser written in Rust. Built-in ad blocking (uBlock-compatible), password manager, userscripts, Chrome extensions, vertical tabs and signed auto-updates.",
       language: "Rust",
       stars: 4,
       forks: 1,
-      release: "v0.4.2",
+      release: "v0.4.3",
       updated: "2026-12-07T08:14:18Z",
       topics: ["browser", "privacy", "adblock", "rust", "windows", "vertical-tabs"],
       homepage: "https://github.com/senzukisu/mizu/releases/latest",
@@ -91,6 +111,17 @@ window.SITE_CONFIG = {
       release: "v0.4.3",
       updated: "2026-12-08T00:31:36Z",
       topics: ["pixel-art", "sprite-animation", "egui", "gamedev", "rust", "lua"],
+      homepage: "",
+    },
+    {
+      name: "kiseki",
+      description: "Snap Tap (SOCD) for any keyboard, made for VALORANT. Rust, EN/RU, auto-updates.",
+      language: "Rust",
+      stars: 0,
+      forks: 0,
+      release: "v0.1.0",
+      updated: "2026-12-11T12:00:00Z",
+      topics: ["counter-strafe", "egui", "keyboard", "rust"],
       homepage: "",
     },
   ],

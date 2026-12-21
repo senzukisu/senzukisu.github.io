@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <script>/* New Year look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=202612212334">
   <link rel="canonical" href="https://senzukisu.github.io/">
   <meta property="og:site_name" content="Senzuki">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Senzuki", "alternateName": "senzukisu", "url": "https://senzukisu.github.io/", "sameAs": ["https://github.com/senzukisu"], "jobTitle": "Software developer", "knowsAbout": ["Rust", "JavaScript", "Python"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Senzuki", "url": "https://senzukisu.github.io/"}]</script>
@@ -88,6 +88,7 @@
     <section class="section" id="about">
       <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="about.h">About</span></h2>
       <div class="about">
+        <div class="about__left">
         <div class="crt reveal">
           <div class="crt__frame">
             <div class="crt__screen">
@@ -96,6 +97,21 @@
             </div>
             <div class="crt__knobs"><i></i><i></i><i class="led"></i></div>
           </div>
+        </div>
+      <!-- now playing (Spotify via Lanyard / Discord presence) -->
+      <div class="np panel reveal is-idle" id="np" hidden>
+        <button class="np__coverbox" id="npCoverBox" type="button" aria-label="Album cover. Click to change the palette">
+          <canvas class="np__cover" id="npCover" width="32" height="32"></canvas>
+        </button>
+        <div class="np__body">
+          <p class="np__status"><span class="np__dot"></span><span id="npStatus">the gramophone is quiet</span></p>
+          <a class="np__title" id="npTitle" href="#" target="_blank" rel="noopener">nothing playing right now</a>
+          <p class="np__artist" id="npArtist">check back later</p>
+          <div class="np__bar"><span id="npBar"></span></div>
+          <p class="np__time"><span id="npPos">0:00</span><span id="npDur">0:00</span></p>
+        </div>
+        <div class="np__eq" id="npEq" title="click me a few times"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
         </div>
         <div class="about__card panel reveal">
           <p>Hey, I'm Senzuki. I mostly write <b>Rust</b>, <b>JavaScript</b> when the job calls for it, <b>Python</b> for scripts and <b>HTML</b> for sites. I like making Windows apps that open instantly and don't phone home.</p>
@@ -110,21 +126,6 @@
             <li><span class="facts__k">Stars</span><span class="facts__v" id="factStars">—</span></li>
           </ul>
         </div>
-      </div>
-
-      <!-- now playing (Spotify via Lanyard / Discord presence) -->
-      <div class="np panel reveal is-idle" id="np" hidden>
-        <button class="np__coverbox" id="npCoverBox" type="button" aria-label="Album cover. Click to change the palette">
-          <canvas class="np__cover" id="npCover" width="32" height="32"></canvas>
-        </button>
-        <div class="np__body">
-          <p class="np__status"><span class="np__dot"></span><span id="npStatus">the gramophone is quiet</span></p>
-          <a class="np__title" id="npTitle" href="#" target="_blank" rel="noopener">nothing playing right now</a>
-          <p class="np__artist" id="npArtist">check back later</p>
-          <div class="np__bar"><span id="npBar"></span></div>
-          <p class="np__time"><span id="npPos">0:00</span><span id="npDur">0:00</span></p>
-        </div>
-        <div class="np__eq" id="npEq" title="click me a few times"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </section>
 
@@ -177,7 +178,7 @@
     <!-- ===== PROJECTS ===== -->
     <section class="section" id="projects">
       <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="projects.h">Projects</span></h2>
-      <div class="filters reveal">
+      <div class="filters reveal" id="filters" hidden>
         <div class="filters__chips" id="langFilters" role="group" aria-label="Filter by language"></div>
         <label class="search">
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-search"/></svg>
@@ -218,6 +219,14 @@
 
   <footer class="foot">
     <div class="foot__ivy" aria-hidden="true"></div>
+    <div class="skyline" aria-hidden="true"></div>
+    <nav class="foot__links" aria-label="Links">
+      <a href="reicod/">ReiCod</a>
+      <a href="mizu/">Mizu</a>
+      <a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener">Kagero</a>
+      <a href="https://github.com/senzukisu/Kiseki" target="_blank" rel="noopener">Kiseki</a>
+      <a href="https://github.com/senzukisu" target="_blank" rel="noopener">GitHub</a>
+    </nav>
     <p>© <span id="year"></span> Senzuki</p>
     <p class="foot__hint"><button class="hint-btn" id="hintBtn" type="button" aria-controls="eggs" aria-expanded="false">🎁 secrets</button></p>
   </footer>
@@ -275,8 +284,8 @@
     </defs>
   </svg>
 
-  <script src="repos.js"></script>
-  <script src="app.js"></script>
-  <script src="winter.js"></script>
+  <script src="repos.js?v=202612212334"></script>
+  <script src="app.js?v=202612212334"></script>
+  <script src="winter.js?v=202612212334"></script>
 </body>
 </html>
