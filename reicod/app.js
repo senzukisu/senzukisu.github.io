@@ -329,6 +329,14 @@
   box.addEventListener("click", (e) => { if (e.target === box) closeClip(); });
   }
 
+  // the clip on the home page plays right where it is
+  const show30 = $("#showClip");
+  if (show30) $("#showPlay").addEventListener("click", () => {
+    $("#showFrame").classList.add("is-playing"); show30.controls = true; show30.focus();
+    show30.play().catch(() => {});
+  });
+  show30?.addEventListener("ended", () => { show30.controls = false; show30.load(); $("#showFrame").classList.remove("is-playing"); });
+
   /* ---------- note → code wire ---------- */
   const demo = $("#linkDemo");
   if (demo) {

@@ -13,13 +13,13 @@
   <meta name="theme-color" content="#0b0d10">
   <meta property="og:title" content="ReiCod — your code and the notes about it, in one fast window">
   <meta property="og:description" content="ReiCod is a native code editor for Windows, written in Rust and drawn on the GPU, with notes that link up: wiki links, backlinks, tags, a debugger and git at the lines.">
-  <meta property="og:image" content="https://senzukisu.github.io/reicod/assets/editor.webp">
+  <meta property="og:image" content="https://senzukisu.github.io/reicod/assets/share.jpg">
   <meta property="og:url" content="https://senzukisu.github.io/reicod/">
   <link rel="icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=202612212205">
+  <link rel="stylesheet" href="style.css?v=202612212230">
   <link rel="canonical" href="https://senzukisu.github.io/reicod/">
   <meta property="og:site_name" content="ReiCod">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ReiCod", "url": "https://senzukisu.github.io/reicod/", "description": "A native code editor for Windows, written in Rust and drawn on the GPU, with linked notes, git, a terminal and a debugger.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows 10, Windows 11", "image": "https://senzukisu.github.io/reicod/assets/editor.webp", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Senzuki", "alternateName": "senzukisu", "url": "https://senzukisu.github.io/", "sameAs": ["https://github.com/senzukisu"]}, "codeRepository": "https://github.com/senzukisu/reicod"}</script>
@@ -119,6 +119,19 @@
       <div class="marquee__track" id="marquee"></div>
     </div>
 
+    <!-- the promo clip -->
+    <section class="section show" id="clip30">
+      <div class="section__head reveal">
+        <p class="eyebrow" data-i18n="pv_eye">30 seconds</p>
+        <h2 data-i18n="pv_h">See it move</h2>
+        <p data-i18n="pv_p">Typing, linking a note, searching, committing, running the tests. All in the same window.</p>
+      </div>
+      <div class="show__frame reveal" id="showFrame">
+        <video id="showClip" src="assets/promo.mp4" poster="assets/promo-poster.webp" preload="none" playsinline width="1920" height="1080"></video>
+        <button class="show__play" id="showPlay" type="button" aria-label="Play the video" data-i18n-attr="aria-label:pv_play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button>
+      </div>
+    </section>
+
     <!-- ===== NEW IN 0.4 ===== -->
     <section class="section" id="new04">
       <div class="section__head reveal">
@@ -126,36 +139,62 @@
         <h2 data-i18n="nw_h">Find your way between notes and code</h2>
         <p data-i18n="nw_p">Notes link straight into the code, one search covers both, git gets a whole panel, and everything follows you to the next computer.</p>
       </div>
-      <div class="features features--new">
-        <article class="feat reveal" style="--c: var(--purple)">
-          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg></span>
-          <h3 data-i18n="nw1_h">Notes that point into code</h3>
-          <p data-i18n="nw1_p"><code>[[src/parser.rs#parse]]</code> opens the function, <code>[[parser.rs:120]]</code> a line. Symbols are found by name, so the link survives the code moving around.</p>
+      <div class="bento bento--04">
+        <article class="bx bx--w3 reveal" style="--c: var(--purple)">
+          <div class="bx__text">
+            <h3><svg class="bx__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="nw1_h">Notes that point into code</span></h3>
+            <p data-i18n="nw1_p"><code>[[src/parser.rs#parse]]</code> opens the function, <code>[[parser.rs:120]]</code> a line. Symbols are found by name, so the link survives the code moving around.</p>
+          </div>
+          <div class="mk mk-link" aria-hidden="true">
+            <p>Tokens are read in <span class="wl">[[parser.rs#parse]]</span></p>
+            <svg viewBox="0 0 40 46"><path d="M20 2v34m-7-8 7 9 7-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/></svg>
+            <pre><i>119</i><span class="c">// one token at a time</span>
+<b><i>120</i><span class="k">pub fn</span> <span class="f">parse</span>(src: &amp;<span class="t">str</span>) {</b>
+<i>121</i>    <span class="k">let</span> <span class="k">mut</span> p = <span class="t">Parser</span>::<span class="f">new</span>(src);</pre>
+          </div>
         </article>
-        <article class="feat reveal" style="--c: var(--blue)">
-          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg></span>
-          <h3 data-i18n="nw2_h">One search for everything</h3>
-          <p data-i18n="nw2_p"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> searches the whole folder as you type: notes first, then code, grouped by file. Case, whole word and regex.</p>
+        <article class="bx bx--w3 reveal" style="--c: var(--blue)">
+          <div class="bx__text">
+            <h3><svg class="bx__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="nw2_h">One search for everything</span></h3>
+            <p data-i18n="nw2_p"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> searches the whole folder as you type: notes first, then code, grouped by file. Case, whole word and regex.</p>
+          </div>
+          <div class="mk mk-find" aria-hidden="true">
+            <div class="mk-q"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg>backlink<i class="caret"></i></div>
+            <p class="mk-f" style="--d: var(--green)">notes/ideas.md</p>
+            <p class="mk-r is-on">Keep a <mark>backlink</mark> count next to every note</p>
+            <p class="mk-r">Renaming a note fixes each <mark>backlink</mark></p>
+            <p class="mk-f" style="--d: var(--blue)">src/notes.rs</p>
+            <p class="mk-r">pub struct <mark>Backlink</mark>s {</p>
+          </div>
         </article>
-        <article class="feat reveal" style="--c: var(--orange)">
-          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-commit"/></svg></span>
-          <h3 data-i18n="nw3_h">A git panel</h3>
-          <p data-i18n="nw3_p"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>: stage or unstage, commit with <kbd>Enter</kbd>, amend, pull and push, browse the history, and settle conflicts without leaving the editor.</p>
+        <article class="bx bx--w4 reveal" style="--c: var(--orange)">
+          <div class="bx__text">
+            <h3><svg class="bx__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-commit"/></svg><span data-i18n="nw3_h">A git panel</span></h3>
+            <p data-i18n="nw3_p"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>: stage or unstage, commit with <kbd>Enter</kbd>, amend, pull and push, browse the history, and settle conflicts without leaving the editor.</p>
+          </div>
+          <div class="mk mk-git" aria-hidden="true">
+            <div class="mk-git__l"><p><b class="m">M</b>notes.rs</p><p><b class="a">A</b>backlinks.md</p><p><b class="m">M</b>lib.rs</p><p><b class="a">A</b>ideas.md</p><p><b class="m">M</b>Cargo.toml</p></div>
+            <div class="mk-git__r"><div class="mk-msg">Add a backlink index<i class="caret"></i></div><div class="mk-act"><span>↑1 ↓0</span><em>Commit all</em></div></div>
+          </div>
         </article>
-        <article class="feat reveal" style="--c: var(--green)">
-          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-cloud"/></svg></span>
-          <h3 data-i18n="nw4_h">Sync through GitHub</h3>
-          <p data-i18n="nw4_p">Settings travel in a secret gist, notes in your private <code>reicod-notes</code> repository. A new computer starts with yours.</p>
+        <article class="bx bx--w2 reveal" style="--c: var(--yellow)">
+          <div class="bx__text">
+            <h3><svg class="bx__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg><span data-i18n="nw6_h">Minimap and scrollbars</span></h3>
+            <p data-i18n="nw6_p">The whole file in tiny colored text on the right, scrollbars both ways with git changes and find results marked. Scrolling glides now.</p>
+          </div>
+          <div class="mk mk-map" aria-hidden="true"><div class="mk-map__code"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mk-map__mini"><span style="padding-left:0px"><i style="width:11px;background:var(--yellow)"></i><i style="width:20px;background:var(--green)"></i></span><span style="padding-left:0px"><i style="width:10px;background:var(--purple)"></i></span><span style="padding-left:18px"><i style="width:17px;background:var(--purple)"></i><i style="width:15px;background:var(--muted)"></i><i style="width:25px;background:var(--teal)"></i></span><span></span><span style="padding-left:9px"><i style="width:8px;background:var(--yellow)"></i></span><span style="padding-left:9px"><i style="width:14px;background:var(--blue)"></i><i style="width:17px;background:var(--teal)"></i></span><span style="padding-left:27px"><i style="width:19px;background:var(--purple)"></i><i style="width:27px;background:var(--teal)"></i><i style="width:29px;background:var(--green)"></i></span><span style="padding-left:18px"><i style="width:13px;background:var(--blue)"></i></span><span style="padding-left:18px"><i style="width:10px;background:var(--muted)"></i><i style="width:34px;background:var(--teal)"></i></span><span></span><span style="padding-left:0px"><i style="width:21px;background:var(--muted)"></i><i style="width:17px;background:var(--green)"></i></span><span style="padding-left:18px"><i style="width:15px;background:var(--teal)"></i></span><span style="padding-left:9px"><i style="width:10px;background:var(--purple)"></i></span><span style="padding-left:18px"><i style="width:16px;background:var(--muted)"></i><i style="width:25px;background:var(--yellow)"></i><i style="width:23px;background:var(--yellow)"></i></span><span style="padding-left:9px"><i style="width:29px;background:var(--blue)"></i></span><span style="padding-left:0px"><i style="width:14px;background:var(--yellow)"></i><i style="width:28px;background:var(--green)"></i></span><span style="padding-left:9px"><i style="width:19px;background:var(--green)"></i></span><b></b></div><div class="mk-map__bar"><i style="top:18%;background:var(--green)"></i><i style="top:46%;background:var(--blue)"></i><i style="top:71%;background:var(--yellow)"></i></div></div>
         </article>
-        <article class="feat reveal" style="--c: var(--teal)">
-          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-note"/></svg></span>
-          <h3 data-i18n="nw5_h">Publish a note</h3>
-          <p data-i18n="nw5_p">File → Publish the note on the website turns it into a page with a private link: only people you send it to can open it.</p>
+        <article class="bx bx--w3 bx--slim reveal" style="--c: var(--green)">
+          <div class="bx__text">
+            <h3><svg class="bx__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cloud"/></svg><span data-i18n="nw4_h">Sync through GitHub</span></h3>
+            <p data-i18n="nw4_p">Settings travel in a secret gist, notes in your private <code>reicod-notes</code> repository. A new computer starts with yours.</p>
+          </div>
         </article>
-        <article class="feat reveal" style="--c: var(--yellow)">
-          <span class="feat__ico"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span>
-          <h3 data-i18n="nw6_h">Minimap and scrollbars</h3>
-          <p data-i18n="nw6_p">The whole file in tiny colored text on the right, scrollbars both ways with git changes and find results marked. Scrolling glides now.</p>
+        <article class="bx bx--w3 bx--slim reveal" style="--c: var(--teal)">
+          <div class="bx__text">
+            <h3><svg class="bx__ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-note"/></svg><span data-i18n="nw5_h">Publish a note</span></h3>
+            <p data-i18n="nw5_p">File → Publish the note on the website turns it into a page with a private link: only people you send it to can open it.</p>
+          </div>
         </article>
       </div>
       <p class="new-more reveal"><a href="download.html" data-i18n="nw_more">What else is in 0.4</a> · <span data-i18n="nw_uk">The interface now speaks Ukrainian too.</span></p>
@@ -314,7 +353,7 @@
           <svg class="xcard__go" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
         </a>
         <a class="xcard reveal" href="tour.html" style="--c: var(--blue)">
-          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span><em data-i18n="x_k3">6 screens · 35 s video</em></span>
+          <span class="xcard__top"><span class="xcard__ico"><svg viewBox="0 0 24 24"><use href="#i-play"/></svg></span><em data-i18n="x_k3">6 screens · 30 s video</em></span>
           <b data-i18n="n_tour">Tour</b>
           <span class="xcard__txt" data-i18n="x_3">See it before you download it. Real screenshots straight from the app, no mockups.</span>
           <span class="xcard__pv xcard__pv--shots" aria-hidden="true"><img src="assets/palette.webp" alt="" loading="lazy"><img src="assets/terminal.webp" alt="" loading="lazy"><img src="assets/editor.webp" alt="" loading="lazy"></span>
@@ -400,9 +439,10 @@
     </defs>
   </svg>
 
-  <script src="i18n.js?v=202612212205"></script>
-  <script src="auth.js?v=202612212205"></script>
-  <script src="app.js?v=202612212205"></script>
-  <script src="notice.js?v=202612212205" defer></script>
+  <script src="i18n.js?v=202612212230"></script>
+  <script src="auth.js?v=202612212230"></script>
+  <script src="app.js?v=202612212230"></script>
+  <script src="notice.js?v=202612212230" defer></script>
+  <script src="winter.js?v=202612212230" defer></script>
 </body>
 </html>
