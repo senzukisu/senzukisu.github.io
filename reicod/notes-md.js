@@ -8,8 +8,9 @@
  *     e.g. "Borrow checker cheatsheet #reicod"
  *   - one or more .md files; [[Other note]] links point at other files
  *     of the same gist (by file name without .md)
- * Then it opens at  note.html?g=<gist id>. Notes aren't listed on profiles: the profile
- * only remembers, on the owner's own device, the notes they opened there.
+ * Then it opens at  note.html?g=<gist id>. Notes are link-only: a profile shows visitors
+ * nothing unless the owner turns a note on there. The owner's own list is built from notes
+ * they opened or added by link, and is kept privately by the reicod-auth worker (/mynotes).
  *
  * A small, safe Markdown renderer: everything is escaped first, then only
  * a known set of tags is put back.

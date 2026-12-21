@@ -417,7 +417,7 @@ const ADMIN_B = ["🛡️", ["Admin", "Админ", "Адмін"], ["Runs ReiCod
           </div>
         </div>`;
       }).join("")
-      : `<div class="pnotes__empty"><b>${T("Nothing here yet", "Пока пусто", "Поки порожньо")}</b><span>${T("In ReiCod, publish a note and copy its link, then paste it below.", "В ReiCod опубликуйте заметку и скопируйте её ссылку, затем вставьте её ниже.", "У ReiCod опублікуйте нотатку й скопіюйте її посилання, потім вставте його нижче.")}</span></div>`;
+      : `<div class="pnotes__empty"><b>${T("Nothing here yet", "Пока пусто", "Поки порожньо")}</b><span>${T("In ReiCod: File → Publish the note on the website. It copies a private link; paste it below.", "В ReiCod: Файл → «Опубликовать заметку на сайте». Он скопирует приватную ссылку, вставьте её ниже.", "У ReiCod: Файл → «Опублікувати нотатку на сайті». Він скопіює приватне посилання, вставте його нижче.")}</span></div>`;
     // owner: add a published note by its link (they're secret gists, so we can't list them)
     let add = $("#pnAdd");
     if (mine && !add) {

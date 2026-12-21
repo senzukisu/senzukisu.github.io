@@ -1,6 +1,5 @@
+# note.html and profile.html carry a noindex tag; they must stay crawlable for it to be seen
 User-agent: *
 Allow: /
-Disallow: /reicod/note.html
-Disallow: /reicod/profile.html
 
 Sitemap: https://senzukisu.github.io/sitemap.xml
