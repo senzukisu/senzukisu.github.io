@@ -21,7 +21,7 @@
   addEventListener("resize", fillGarland);
 
   /* ---------- santa hat on the sign ---------- */
-  const board = $(".sign__board");
+  const board = $(".sign__title"); // the S wears it
   if (board) {
     const hat = document.createElement("span");
     hat.className = "sign__hat";

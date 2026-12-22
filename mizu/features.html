@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=202612212334">
+  <link rel="stylesheet" href="style.css?v=202612220228">
   <script>/* holiday look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
   <meta name="title-ru" content="Возможности · Mizu">
   <meta name="description-ru" content="Всё, что умеет Mizu: вертикальные вкладки и дерево вкладок, блокировка рекламы Mizu Shield, пароли, медиапанель, юзерскрипты и расширения Chrome.">
@@ -73,7 +73,7 @@
         <div class="tour__tabs" role="tablist" aria-label="Screenshots" data-i18n-attr="aria-label:a19">
           <button role="tab" aria-selected="true" data-shot="new-tab" data-cap="The new tab page: your tiles, a clock, and a count of what Mizu Shield blocked." data-i18n="t20" data-i18n-attr="data-cap:a21">New tab</button>
           <button role="tab" aria-selected="false" data-shot="vertical-tabs" data-cap="Vertical tabs with a one-row toolbar. Tree tabs, groups and spaces live here too." data-i18n="t22" data-i18n-attr="data-cap:a23">Vertical tabs</button>
-          <button role="tab" aria-selected="false" data-shot="settings" data-cap="Settings that are actually readable. Palettes, accent colours, shortcuts, privacy." data-i18n="t24" data-i18n-attr="data-cap:a25">Settings</button>
+          <button role="tab" aria-selected="false" data-shot="settings" data-cap="Settings you can search. Here is the fingerprinting defence: standard, strict or off." data-i18n="t24" data-i18n-attr="data-cap:a25">Settings</button>
           <button role="tab" aria-selected="false" data-shot="about" data-cap="About Mizu, with the update button that asks before doing anything." data-i18n="t26" data-i18n-attr="data-cap:a27">About</button>
         </div>
         <div class="frame" id="frame">
@@ -90,10 +90,10 @@
         <dl class="inside__list" id="insideList">
           <div><dt data-i18n="t40">Tabs</dt><dd data-i18n="t41">Top strip or sidebar with pinned sites, tree tabs, groups, spaces, split view, sleeping tabs, sessions restored after a crash</dd></div>
           <div><dt data-i18n="t42">Address bar</dt><dd data-i18n="t43">Suggestions from history, bookmarks and open tabs, <code>@keyword</code> engines, a calculator, unit conversion, <code>&gt;</code> quick actions</dd></div>
-          <div><dt data-i18n="t44">Privacy</dt><dd data-i18n="t45">Mizu Shield, third-party cookies blocked, per-site settings, automatic cookie cleanup, Global Privacy Control</dd></div>
+          <div><dt data-i18n="t44">Privacy</dt><dd data-i18n="t45">Mizu Shield, fingerprinting defence with a report of the scripts that try, HTTPS-First, third-party cookies blocked, per-site settings, automatic cookie cleanup, Global Privacy Control</dd></div>
           <div><dt data-i18n="t46">Passwords</dt><dd data-i18n="t47">Saves after you sign in, fills from the address bar, CSV import and export</dd></div>
           <div><dt data-i18n="t48">Music & video</dt><dd data-i18n="t49">A media panel for every playing tab, per-site volume, media keys, picture in picture, open in VLC, mpv, PotPlayer or MPC</dd></div>
-          <div><dt data-i18n="t50">New tab</dt><dd data-i18n="t51">Your own tiles and folders, 13 backgrounds or your own picture, clock, now playing, notes</dd></div>
+          <div><dt data-i18n="t50">New tab</dt><dd data-i18n="t51">Your own tiles and folders, 13 backgrounds or your own picture, clock, now playing, recent tabs, notes</dd></div>
           <div><dt data-i18n="t52">Moving in</dt><dd data-i18n="t53">Import from Chrome, Edge, Brave, Vivaldi, Opera or Firefox</dd></div>
           <div><dt data-i18n="t54">Add-ons</dt><dd data-i18n="t55">Tampermonkey-style userscripts and Chrome Web Store extensions (Manifest V3)</dd></div>
           <div><dt data-i18n="t56">Engine</dt><dd data-i18n="t57">Microsoft Edge WebView2 with current Chromium, H.264, AAC and AV1, hardware decoding. Signed updates that ask first</dd></div>
@@ -159,8 +159,8 @@
   <canvas class="rain" id="rain" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="i18n.js?v=202612212334"></script>
-  <script src="app.js?v=202612212334"></script>
-  <script src="winter.js?v=202612212334"></script>
+  <script src="i18n.js?v=202612220228"></script>
+  <script src="app.js?v=202612220228"></script>
+  <script src="winter.js?v=202612220228"></script>
 </body>
 </html>

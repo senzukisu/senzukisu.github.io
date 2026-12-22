@@ -55,7 +55,7 @@ window.SITE_CONFIG = {
   // Screenshot at the top of a repo's card (960x480). No entry = no picture.
   shots: {
     reicod: "assets/shots/reicod.webp",
-    mizu: "assets/shots/mizu.webp",
+    mizu: "assets/shots/mizu.webp?v=2",
     kagero: "assets/shots/kagero.webp",
     kiseki: "assets/shots/kiseki.webp",
   },

@@ -196,6 +196,21 @@
     c.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
   }));
 
+  /* ---------- home: promo video ---------- */
+  const promo = $("#promoVid");
+  if (promo) {
+    const box = $("#promoBox");
+    const play = () => { box.classList.add("is-on"); promo.controls = true; promo.play().catch(() => {}); promo.focus({ preventScroll: true }); };
+    $("#promoPlay").addEventListener("click", play);
+    $("#promoLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      play();
+    });
+    // back to the poster when it's over
+    promo.addEventListener("ended", () => { if (document.fullscreenElement) document.exitFullscreen(); promo.controls = false; promo.load(); box.classList.remove("is-on"); });
+  }
+
   /* ---------- home: try a layout and an accent on the little window ---------- */
   const win = $("#win");
   if (win) {

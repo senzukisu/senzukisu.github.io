@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <script>/* New Year look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
-  <link rel="stylesheet" href="style.css?v=202612212334">
+  <link rel="stylesheet" href="style.css?v=202612220228">
   <link rel="canonical" href="https://senzukisu.github.io/">
   <meta property="og:site_name" content="Senzuki">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Senzuki", "alternateName": "senzukisu", "url": "https://senzukisu.github.io/", "sameAs": ["https://github.com/senzukisu"], "jobTitle": "Software developer", "knowsAbout": ["Rust", "JavaScript", "Python"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Senzuki", "url": "https://senzukisu.github.io/"}]</script>
@@ -62,10 +62,9 @@
 
       <div class="hero__content">
         <div class="sign" id="sign">
-          <div class="sign__rod" aria-hidden="true"><i></i><i></i></div>
           <div class="sign__swing">
-          <span class="sign__chain sign__chain--l"></span>
-          <span class="sign__chain sign__chain--r"></span>
+          <span class="sign__chain sign__chain--l" aria-hidden="true"></span>
+          <span class="sign__chain sign__chain--r" aria-hidden="true"></span>
           <div class="sign__board">
             <svg class="gear gear--a" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-gear"/></svg>
             <h1 class="sign__title">Senzuki</h1>
@@ -284,8 +283,8 @@
     </defs>
   </svg>
 
-  <script src="repos.js?v=202612212334"></script>
-  <script src="app.js?v=202612212334"></script>
-  <script src="winter.js?v=202612212334"></script>
+  <script src="repos.js?v=202612220228"></script>
+  <script src="app.js?v=202612220228"></script>
+  <script src="winter.js?v=202612220228"></script>
 </body>
 </html>
