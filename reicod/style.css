@@ -2836,11 +2836,14 @@ html:not([lang="ru"]) .hero__title { font-size: clamp(2.1rem, 3.75vw, 3.6rem); }
 .ncard__x { font-size: .98rem; line-height: 1.6; }
 .ncard__foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; color: var(--dim); font-size: .88rem; }
 .ncard:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-.ncard--lead { grid-template: 1fr / minmax(0, 1.5fr) minmax(0, 1fr); border-radius: 22px; }
-.ncard--lead .ncard__img { aspect-ratio: 16 / 9; height: 100%; }
-.ncard--lead .ncard__body { align-content: center; grid-template-rows: none; gap: 18px; padding: 36px 40px; }
-.ncard--lead .ncard__t { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.18; letter-spacing: -.02em; }
-.ncard--lead .ncard__x { font-size: 1.05rem; }
+.ncard--lead { grid-template: 1fr / minmax(0, 1.6fr) minmax(0, 1fr); border-radius: 22px; }
+.ncard--lead .ncard__img { position: relative; aspect-ratio: auto; min-width: 0; }
+.ncard--lead .ncard__img::before { content: ""; display: block; padding-top: 56.25%; }
+.ncard--lead .ncard__img > img { position: absolute; inset: 0; }
+.ncard--lead .ncard__img--none::before { grid-area: 1 / 1; width: 100%; } .ncard--lead .ncard__img--none > svg { grid-area: 1 / 1; }
+.ncard--lead .ncard__body { align-content: center; grid-template-rows: none; gap: 16px; padding: 28px 36px; }
+.ncard--lead .ncard__t { font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.2; letter-spacing: -.02em; }
+.ncard--lead .ncard__x { font-size: 1.02rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .ntag { padding: 4px 11px; font-size: .8rem; }
 .nw-sk--lead { height: 400px; border-radius: 22px; }
 .nrel { margin-top: 72px; }
@@ -2877,7 +2880,7 @@ html:not([lang="ru"]) .hero__title { font-size: clamp(2.1rem, 3.75vw, 3.6rem); }
 .post__foot { gap: 12px; margin-top: 48px; padding-top: 28px; } .post__foot .btn { min-height: 44px; }
 .post__more { margin-top: 72px; } .post__more h2 { margin: 0 0 22px; font-size: 1.5rem; }
 @media (max-width: 960px) {
-  .ncard--lead { grid-template: auto 1fr / minmax(0, 1fr); } .ncard--lead .ncard__img { height: auto; } .ncard--lead .ncard__body { padding: 28px; }
+  .ncard--lead { grid-template: auto 1fr / minmax(0, 1fr); } .ncard--lead .ncard__body { padding: 28px; }
   .post.has-toc { max-width: 780px; } .post.has-toc .post__cols { grid-template-columns: minmax(0, 1fr); } .post__toc { display: none; }
 }
 @media (max-width: 640px) {
