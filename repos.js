@@ -28,7 +28,7 @@ window.SITE_CONFIG = {
   languages: ["Rust", "JavaScript", "Python", "HTML"],
 
   autoPublic: true,
-  exclude: ["senzukisu", "senzukisu.github.io", "mizu-site", "reicod-site"],
+  exclude: ["senzukisu", "senzukisu.github.io", "mizu-site", "reicod-site", "kagero-site"],
   pinned: ["reicod", "mizu", "kagero", "kiseki"],
   // these get a small "✎ ReiCod" mark: written in ReiCod
   madeWithReiCod: ["reicod", "mizu", "kagero", "kiseki"],
@@ -50,13 +50,14 @@ window.SITE_CONFIG = {
   websites: {
     mizu: "mizu/",
     reicod: "reicod/",
+    kagero: "kagero/",
   },
 
   // Screenshot at the top of a repo's card (960x480). No entry = no picture.
   shots: {
     reicod: "assets/shots/reicod.webp",
     mizu: "assets/shots/mizu.webp?v=2",
-    kagero: "assets/shots/kagero.webp",
+    kagero: "assets/shots/kagero.webp?v=2",
     kiseki: "assets/shots/kiseki.webp",
   },
 
@@ -108,8 +109,8 @@ window.SITE_CONFIG = {
       language: "Rust",
       stars: 4,
       forks: 0,
-      release: "v0.4.3",
-      updated: "2026-12-08T00:31:36Z",
+      release: "v0.4.5",
+      updated: "2026-12-22T13:33:47Z",
       topics: ["pixel-art", "sprite-animation", "egui", "gamedev", "rust", "lua"],
       homepage: "",
     },
