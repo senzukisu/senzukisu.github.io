@@ -20,9 +20,13 @@
     ["ocean", ["Moonlit sea", "Лунное море", "Місячне море"]],
     ["night", ["Night city", "Ночной город", "Нічне місто"]],
     ["peaks", ["Dusk peaks", "Закат в горах", "Захід у горах"]],
+    ["forest", ["Misty forest", "Туманный лес", "Туманний ліс"]],
+    ["sakura", ["Cherry blossom", "Сакура", "Сакура"]],
+    ["winter", ["Winter cabin", "Зимний домик", "Зимова хатинка"]],
+    ["space", ["Ringed planet", "Планета", "Планета"]],
     ["waves", ["Waves", "Волны", "Хвилі"]],
     ["stars", ["Stars", "Звёзды", "Зорі"]],
-    ["grid", ["Grid", "Сетка", "Сітка"]],
+    ["grid", ["Dots", "Точки", "Крапки"]],
     ["plain", ["Plain", "Без фона", "Без тла"]],
   ];
   const FONTS = [
@@ -39,7 +43,7 @@
   const OLD_FONT = { round: "wide", serif: "elegant", mono: "techno" };
   const OLD_FRAME = { double: "moon", dashed: "orbit", neon: "hud", gold: "laurel", pixel: "crystal", petals: "sakura", gear: "clockwork" };
   const modern = (L) => ({ ...L, font: OLD_FONT[L.font] || L.font, frame: OLD_FRAME[L.frame] || L.frame });
-  const CARDS = [["solid", ["Solid", "Плотные", "Щільні"]], ["glass", ["Glass", "Стекло", "Скло"]], ["outline", ["Outline", "Контур", "Контур"]]];
+  const CARDS = [["solid", ["Solid", "Плотные", "Щільні"], ["Calm, easy to read", "Спокойные, легко читать", "Спокійні, легко читати"]], ["glass", ["Glass", "Стекло", "Скло"], ["The background shows through", "Просвечивает фон", "Просвічує фон"]], ["outline", ["Outline", "Контур", "Контур"], ["Only a thin line", "Только тонкая линия", "Лише тонка лінія"]]];
   const CORNERS = [["round", ["Round", "Круглые", "Круглі"]], ["soft", ["Soft", "Мягкие", "М’які"]], ["sharp", ["Sharp", "Острые", "Гострі"]]];
   const RINGS = [
     ["spin", ["Spinning", "Вращается", "Обертається"]],
@@ -104,7 +108,7 @@
     card.dataset.banner = L.banner;
     card.dataset.ring = L.ring; drawFrame(L.frame);
     me.dataset.font = L.font; me.dataset.cards = L.cards; me.dataset.corners = L.corners;
-    // drawn scenes for the Currents and Sand room backgrounds
+    // the drawn background
     const sc = $(".scene", card), want = window.rcScenes && window.rcScenes[L.banner] ? L.banner : "";
     if (sc && sc.dataset.kind !== want) sc.remove();
     if (want && !$(".scene", card)) { card.insertAdjacentHTML("afterbegin", window.rcScenes[want]()); $(".scene", card).dataset.kind = want; }
@@ -201,12 +205,12 @@
         </fieldset>
         <fieldset class="look__f" data-g="look">
           <legend>${T("Cards and corners", "Карточки и углы", "Картки й кути")}</legend>
-          <div class="look__chips">${CARDS.map(([k, n]) => `<button type="button" class="chip${d.cards === k ? " is-on" : ""}" data-cards="${k}" aria-pressed="${d.cards === k}">${T(...n)}</button>`).join("")}</div>
-          <div class="look__chips look__chips--gap">${CORNERS.map(([k, n]) => `<button type="button" class="chip${d.corners === k ? " is-on" : ""}" data-corners="${k}" aria-pressed="${d.corners === k}"><i class="cn cn--${k}"></i>${T(...n)}</button>`).join("")}</div>
+          <div class="lkt lkt--cards" role="group" aria-label="${T("Cards", "Карточки", "Картки")}">${CARDS.map(([k, n, x]) => `<button type="button" class="lkt__b" data-cards="${k}" aria-pressed="${d.cards === k}"><span class="lkt__pic"><i class="lkt__card lkt__card--${k}"><u></u><s></s><s></s></i></span><b>${T(...n)}</b><small>${T(...x)}</small></button>`).join("")}</div>
+          <div class="lkt lkt--corners" role="group" aria-label="${T("Corners", "Углы", "Кути")}">${CORNERS.map(([k, n]) => `<button type="button" class="lkt__b" data-corners="${k}" aria-pressed="${d.corners === k}"><i class="lkt__cn lkt__cn--${k}"></i><b>${T(...n)}</b></button>`).join("")}</div>
         </fieldset>
         <fieldset class="look__f look__f--wide" data-g="head">
           <legend>${T("Header background", "Фон шапки", "Тло шапки")}</legend>
-          <div class="look__banners">${BANNERS.map(([k, n]) => `<button type="button" class="bn${d.banner === k ? " is-on" : ""}" data-banner="${k}" aria-pressed="${d.banner === k}"><span class="bn__pv" data-banner="${k}"></span><b>${T(...n)}</b></button>`).join("")}</div>
+          <div class="look__banners">${BANNERS.map(([k, n]) => `<button type="button" class="bn${d.banner === k ? " is-on" : ""}" data-banner="${k}" aria-pressed="${d.banner === k}">${k !== "plain" && window.rcSceneThumb ? `<img class="bn__pv" data-thumb="${k}" src="${window.rcSceneThumb(k, ACCENTS[d.accent] || ACCENTS.blue)}" alt="">` : `<span class="bn__pv" data-banner="${k}"></span>`}<b>${T(...n)}</b></button>`).join("")}</div>
         </fieldset>
         <fieldset class="look__f look__f--wide" data-g="head">
           <legend>${T("Status", "Статус", "Статус")}</legend>
@@ -322,7 +326,8 @@
       t.parentElement.querySelectorAll(`[data-${attr}]`).forEach((b) => { b.classList.toggle("is-on", b === t); b.setAttribute("aria-pressed", String(b === t)); });
       return true;
     };
-    if (pick("accent", "accent") || pick("banner", "banner") || pick("ring", "ring") || pick("frame", "frame") || pick("font", "font") || pick("cards", "cards") || pick("corners", "corners")) return;
+    if (pick("accent", "accent")) { $$("[data-thumb]", t.closest(".look") || document).forEach((x) => { x.src = window.rcSceneThumb(x.dataset.thumb, ACCENTS[draft.accent]); }); return; }
+    if ( pick("banner", "banner") || pick("ring", "ring") || pick("frame", "frame") || pick("font", "font") || pick("cards", "cards") || pick("corners", "corners")) return;
     if ("pins" in t.dataset) {
       const v = t.dataset.pins;
       let pins = (draft.pins || []).filter((x) => x !== "all");

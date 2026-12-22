@@ -3,7 +3,12 @@
    synth  — a striped sun sinking behind a glowing grid
    ocean  — a moon path on a night sea
    night  — a quiet city under a big moon
-   peaks  — layered mountains at dusk */
+   peaks  — layered mountains at dusk
+   forest — pines in the mist with fireflies
+   sakura — a cherry branch over a far mountain
+   winter — a lit cabin in the snow
+   space  — a ringed planet
+   aurora, waves, stars, grid — drawn in the accent colour of the profile */
 (() => {
   "use strict";
   const H = 360;
@@ -60,7 +65,7 @@
 
   /* ---------- Synth sunset: a striped sun over a glowing grid ---------- */
   function synth() {
-    const W = 1000, grid = [];
+    seed = 23; const W = 1000, grid = [];
     for (let i = 0; i < 14; i++) { const y = 230 + Math.pow(i / 13, 1.8) * 140; grid.push(`<path d="M0 ${y.toFixed(1)}H${W}"/>`); }
     for (let i = -30; i <= 20; i++) grid.push(`<path d="M${760 + i * 14} 230 L${760 + i * 120} ${H + 10}"/>`);
     const cut = [...Array(7)].map((_, i) => `<rect x="640" y="${(150 + i * 12 + i * i * 0.8).toFixed(0)}" width="240" height="${(2 + i * 1.3).toFixed(1)}" fill="#1a0b2e"/>`).join("");
@@ -83,7 +88,7 @@
 
   /* ---------- Moonlit sea ---------- */
   function ocean() {
-    const W = 1000, waves = [];
+    seed = 31; const W = 1000, waves = [];
     for (let i = 0; i < 22; i++) {
       const y = 210 + Math.pow(i / 21, 1.4) * 150, amp = 2 + i * 0.45, len = 40 + i * 6;
       let d = `M-20 ${y.toFixed(1)}`; for (let x = -20; x < W + 40; x += len) d += ` q ${len / 4} ${-amp} ${len / 2} 0 t ${len / 2} 0`;
@@ -98,9 +103,9 @@
         </defs>
         <rect width="${W}" height="${H}" fill="url(#ocSky)"/>
         <g fill="#fff" class="nt__stars">${[...Array(70)].map(() => `<circle cx="${(rnd() * W).toFixed(0)}" cy="${(rnd() * 180).toFixed(0)}" r="${(rnd() * 1.2 + 0.3).toFixed(1)}" style="--d:${(rnd() * 4).toFixed(1)}s"/>`).join("")}</g>
-        <circle cx="830" cy="100" r="130" fill="url(#ocHalo)"/><circle cx="830" cy="100" r="40" fill="#fff6dc"/>
+        <circle cx="830" cy="146" r="130" fill="url(#ocHalo)"/><circle cx="830" cy="146" r="34" fill="#fff6dc"/>
         <rect y="210" width="${W}" height="${H - 210}" fill="url(#ocSea)"/>
-        <path class="oc__path" d="M800 212 H860 L940 ${H} H730Z" fill="url(#ocPath)" opacity=".5"/>
+        <g class="oc__path" fill="#fff6dc">${[...Array(26)].map((_, i) => { const y = 214 + Math.pow(i / 25, 1.3) * 140, w = (14 + i * 3.4) * (0.55 + rnd() * 0.9), x = 830 + (rnd() - 0.5) * (8 + i * 2.2); return `<rect x="${(x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(1.6 + i * 0.11).toFixed(1)}" rx="1.5" opacity="${(0.85 - i * 0.026).toFixed(2)}"/>`; }).join("")}</g>
         <g class="oc__waves" fill="none" stroke="#9cc8ee" stroke-width="1.2">${waves.join("")}</g>
         <rect width="${W}" height="${H}" filter="url(#ocGrain)" opacity=".5"/></svg>`;
   }
@@ -119,9 +124,9 @@
           <radialGradient id="ntHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".35"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>
         </defs>
         <rect width="${W}" height="${H}" fill="url(#ntSky)"/><g class="nt__stars" fill="#fff">${stars}</g>
-        <circle cx="830" cy="110" r="140" fill="url(#ntHalo)"/><circle cx="830" cy="110" r="48" fill="url(#ntMoon)"/>
-        <g fill="#d9ccb2" opacity=".5"><circle cx="816" cy="98" r="8"/><circle cx="843" cy="126" r="5"/><circle cx="850" cy="92" r="4"/></g>
-        ${city(300, 40, 120, "#232548", false)}${city(330, 30, 150, "#121330", true)}
+        <circle cx="830" cy="150" r="140" fill="url(#ntHalo)"/><circle cx="830" cy="150" r="40" fill="url(#ntMoon)"/>
+        <g fill="#d9ccb2" opacity=".5"><circle cx="818" cy="140" r="7"/><circle cx="841" cy="164" r="4.500"/><circle cx="846" cy="136" r="3.500"/></g>
+        ${city(300, 20, 90, "#232548", false)}${city(330, 30, 128, "#121330", true)}
         <rect y="330" width="${W}" height="40" fill="#0a0b1e"/>
         <rect width="${W}" height="${H}" filter="url(#ntGrain)" opacity=".5"/></svg>`;
   }
@@ -141,6 +146,95 @@
         <rect width="${W}" height="${H}" filter="url(#pkGrain)" opacity=".5"/></svg>`;
   }
 
-  const make = { flow, synth, ocean, night, peaks };
-  window.rcScenes = Object.fromEntries(Object.entries(make).map(([k, f]) => [k, () => `<div class="scene scene--${k}" aria-hidden="true">${f()}</div>`]));
+  /* ---------- shared bits for the newer scenes ---------- */
+  const W = 1000;
+  const svg = (defs, body) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${defs}</defs>${body}</svg>`;
+  const vert = (id, ...st) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${st.map(([o, c, a]) => `<stop offset="${o}" style="stop-color:${c}"${a === undefined ? "" : ` stop-opacity="${a}"`}/>`).join("")}</linearGradient>`;
+  const glow = (id, c, a) => `<radialGradient id="${id}"><stop offset="0" style="stop-color:${c}" stop-opacity="${a}"/><stop offset="1" style="stop-color:${c}" stop-opacity="0"/></radialGradient>`;
+  const sky = (n, h, max = 1.3) => `<g class="nt__stars" fill="#fff">${[...Array(n)].map(() => `<circle cx="${(rnd() * W).toFixed(0)}" cy="${(rnd() * h).toFixed(0)}" r="${(rnd() * max + 0.3).toFixed(1)}" opacity="${(0.35 + rnd() * 0.65).toFixed(2)}" style="--d:${(rnd() * 4).toFixed(1)}s"/>`).join("")}</g>`;
+  // smooth hills: points joined with soft curves, closed at the bottom
+  const hill = (base, amp, len, ph, fill, extra = "") => { let d = `M-20 ${H}`; for (let x = -20; x <= W + 20; x += 20) d += `L${x} ${(base + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.43) + ph * 2.3) * amp * 0.35).toFixed(1)}`; return `<path d="${d}V${H}Z" style="fill:${fill}" ${extra}/>`; };
+  const pine = (x, y, h) => { let d = ""; for (let i = 0; i < 4; i++) { const t = y - h + (h * 0.21) * i, w = h * (0.1 + i * 0.058), b = t + h * 0.36; d += `M${x.toFixed(1)} ${t.toFixed(1)}L${(x + w).toFixed(1)} ${b.toFixed(1)}L${(x - w).toFixed(1)} ${b.toFixed(1)}Z`; } return `${d}M${(x - h * 0.02).toFixed(1)} ${(y - h * 0.08).toFixed(1)}h${(h * 0.04).toFixed(1)}v${(h * 0.12).toFixed(1)}h${(-h * 0.04).toFixed(1)}Z`; };
+  const wood = (y, wob, hmin, hmax, gap, fill) => { let d = ""; for (let x = -10; x < W + 20; x += gap * (0.55 + rnd() * 0.9)) d += pine(x, y + Math.sin(x / 130) * wob + rnd() * 6, hmin + rnd() * (hmax - hmin)); return `<path d="${d}" fill="${fill}"/>`; };
+
+  /* ---------- Aurora: curtains of light in the accent colour ---------- */
+  function aurora() {
+    seed = 41;
+    const curtain = (base, amp, len, ph, h, grad, o) => { let s = ""; for (let x = -10; x < W + 10; x += 7) { const y = base + Math.sin(x / len + ph) * amp + Math.sin(x / (len * 0.31) + ph) * amp * 0.22, hh = h * (0.62 + 0.38 * Math.sin(x / 47 + ph * 3) * Math.sin(x / 19 + ph)), a = o * (0.55 + 0.45 * Math.sin(x / 83 + ph * 2)) * (0.8 + rnd() * 0.2); s += `<rect x="${x}" y="${(y - hh).toFixed(1)}" width="7.600" height="${hh.toFixed(1)}" fill="url(#${grad})" opacity="${Math.max(0.05, a).toFixed(2)}"/>`; } return `<g>${s}</g>`; };
+    return svg(vert("auSky", [0, "#050912"], [0.7, "#0c1626"], [1, "#14263a"]) + vert("auA", [0, "var(--acc)", 0], [0.7, "var(--acc)", 0.55], [0.95, "color-mix(in srgb, var(--acc) 55%, #fff)", 0.95], [1, "var(--acc)", 0]) + vert("auB", [0, "#a06bff", 0], [0.75, "color-mix(in srgb, var(--acc) 45%, #a06bff)", 0.5], [1, "var(--acc)", 0]),
+      `<rect width="${W}" height="${H}" fill="url(#auSky)"/>${sky(110, 240)}${curtain(176, 26, 150, 0.6, 170, "auB", 0.8)}${curtain(214, 30, 190, 2.1, 150, "auA", 0.9)}${curtain(240, 18, 120, 4.2, 90, "auA", 0.5)}${hill(268, 10, 120, 1, "#0a1320")}${wood(284, 8, 26, 52, 17, "#060b13")}<rect y="282" width="${W}" height="80" fill="#060b13"/>`);
+  }
+
+  /* ---------- Waves: soft layers of the accent colour ---------- */
+  function waves() {
+    const l = [...Array(7)].map((_, i) => hill(104 + i * 31, 25 - i * 1.5, 140 - i * 7, i * 1.25 + 0.4, `color-mix(in srgb, var(--acc) ${64 - i * 8}%, #0b1020)`, `class="wv__l" data-i="${i}"`)).join("");
+    return svg(vert("wvSky", [0, "color-mix(in srgb, var(--acc) 85%, #fff)"], [1, "color-mix(in srgb, var(--acc) 60%, #0b1020)"]) + glow("wvSun", "#fff", 0.8),
+      `<rect width="${W}" height="${H}" fill="url(#wvSky)"/><circle cx="770" cy="112" r="120" fill="url(#wvSun)"/><circle cx="770" cy="112" r="24" fill="#fff" opacity=".9"/>${l}`);
+  }
+
+  /* ---------- Stars: the Milky Way ---------- */
+  function stars() {
+    seed = 77; const g = () => (rnd() + rnd() + rnd() - 1.5) / 1.5, band = [];
+    for (let i = 0; i < 420; i++) { const x = rnd() * W, y = 250 - x * 0.16 + g() * 72; band.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(0.3 + rnd() * rnd() * 1.5).toFixed(1)}" opacity="${(0.3 + rnd() * 0.7).toFixed(2)}"/>`); }
+    const big = [[180, 128], [420, 250], [610, 108], [735, 205], [905, 122]].map(([x, y], i) => `<path d="M${x} ${y - 9}Q${x} ${y} ${x + 9} ${y}Q${x} ${y} ${x} ${y + 9}Q${x} ${y} ${x - 9} ${y}Q${x} ${y} ${x} ${y - 9}Z" style="--d:${i * 0.7}s"/>`).join("");
+    return svg(vert("stSky", [0, "#04060e"], [1, "color-mix(in srgb, var(--acc) 16%, #070a16)"]) + glow("stHaze", "var(--acc)", 0.42) + glow("stCore", "color-mix(in srgb, var(--acc) 40%, #fff)", 0.3),
+      `<rect width="${W}" height="${H}" fill="url(#stSky)"/><g transform="rotate(-9 500 170)"><ellipse cx="520" cy="175" rx="640" ry="95" fill="url(#stHaze)"/><ellipse cx="640" cy="172" rx="330" ry="44" fill="url(#stCore)"/><ellipse cx="560" cy="186" rx="380" ry="13" fill="#04060e" opacity=".32"/></g>${sky(120, H)}<g fill="#fff">${band.join("")}</g><g class="nt__stars" fill="#fff">${big}</g><path class="st__fall" d="M300 96l-96 34" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".7"/>`);
+  }
+
+  /* ---------- Grid: a field of dots with a wave running through ---------- */
+  function grid() {
+    const d = [];
+    for (let y = 9; y < H; y += 18) for (let x = 9; x < W; x += 18) { const r = 1.1 + 5.6 * Math.pow(0.5 + 0.5 * Math.sin(x / 95 + Math.sin(y / 62) * 1.5 - y / 120), 2.2) * (0.35 + 0.65 * x / W); d.push(`<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" opacity="${(0.3 + r / 9).toFixed(2)}"/>`); }
+    return svg(`<linearGradient id="gdBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f18"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--acc) 26%, #0b0f18)"/></linearGradient>`, `<rect width="${W}" height="${H}" fill="url(#gdBg)"/><g style="fill:var(--acc)">${d.join("")}</g>`);
+  }
+
+  /* ---------- Forest in the mist ---------- */
+  function forest() {
+    seed = 19;
+    const mist = (y, o) => `<rect y="${y}" width="${W}" height="90" fill="url(#frMist)" opacity="${o}"/>`;
+    const fly = [...Array(26)].map(() => { const x = rnd() * W, y = 170 + rnd() * 120; return `<g style="--d:${(rnd() * 5).toFixed(1)}s"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="8" fill="url(#frFly)"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1.700" fill="#fff6c0"/></g>`; }).join("");
+    return svg(vert("frSky", [0, "#0d2b33"], [0.5, "#2c6a66"], [1, "#8fc4a4"]) + vert("frMist", [0, "#bfe3cc", 0], [0.6, "#bfe3cc", 0.6], [1, "#bfe3cc", 0]) + glow("frMoon", "#f4ffe8", 0.75) + glow("frFly", "#ffe98a", 0.8),
+      `<rect width="${W}" height="${H}" fill="url(#frSky)"/><circle cx="780" cy="128" r="120" fill="url(#frMoon)"/><circle cx="780" cy="128" r="28" fill="#f7ffee"/>${wood(214, 16, 50, 92, 21, "#4f8c80")}${mist(160, 0.75)}${wood(254, 14, 70, 124, 27, "#24605a")}${mist(205, 0.6)}${wood(304, 12, 90, 158, 40, "#123c3d")}${mist(262, 0.28)}${wood(352, 8, 84, 150, 58, "#071f24")}<g class="nt__stars">${fly}</g>`);
+  }
+
+  /* ---------- Cherry blossom ---------- */
+  function sakura() {
+    seed = 61;
+    const bloom = (x, y, r, c) => `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${(rnd() * 72).toFixed(0)}) scale(${(r / 10).toFixed(2)})">${[0, 72, 144, 216, 288].map((a) => `<path d="M0 0C-6-4-5-11-1.500-11.500L0-10L1.500-11.500C5-11 6-4 0 0Z" transform="rotate(${a})" fill="${c}"/>`).join("")}<circle r="2" fill="#c93f6d"/></g>`;
+    const pts = [[985, 118], [930, 110], [872, 128], [816, 124], [762, 142], [706, 144], [655, 162], [905, 158], [850, 176], [792, 186], [890, 92], [842, 88], [745, 112], [690, 118]], fl = [];
+    pts.forEach(([x, y]) => { for (let i = 0; i < 6; i++) fl.push(bloom(x + (rnd() - 0.5) * 52, y + (rnd() - 0.5) * 36, 8 + rnd() * 6, ["#ffd9e5", "#ffb9d0", "#ff9dbd"][Math.floor(rnd() * 3)])); });
+    const petals = [...Array(26)].map(() => `<ellipse cx="${(rnd() * W).toFixed(0)}" cy="${(80 + rnd() * 230).toFixed(0)}" rx="5" ry="2.600" transform="rotate(${(rnd() * 180).toFixed(0)} ${0} ${0}) translate(0 0)" fill="#ffc4d6" opacity="${(0.5 + rnd() * 0.5).toFixed(2)}"/>`.replace(/cx="(\d+)" cy="(\d+)"(.*?)rotate\((\d+) 0 0\) translate\(0 0\)/, 'cx="$1" cy="$2"$3rotate($4 $1 $2)')).join("");
+    return svg(vert("skSky", [0, "#5a4a8c"], [0.45, "#d987ad"], [0.8, "#ffd0c2"], [1, "#ffe6d2"]) + glow("skSun", "#fff2dc", 0.85) + vert("skMt", [0, "#7d6aa8"], [1, "#c99cc0"]),
+      `<rect width="${W}" height="${H}" fill="url(#skSky)"/><circle cx="350" cy="176" r="130" fill="url(#skSun)"/><circle cx="350" cy="176" r="36" fill="#fff4e2"/><path d="M190 286Q330 246 408 172Q428 152 446 152H484Q502 152 522 172Q600 246 740 286V360H190Z" fill="url(#skMt)"/><path d="M408 172Q428 152 446 152H484Q502 152 522 172L540 190L516 183L500 198L482 184L464 202L446 185L428 196L414 182L392 188Z" fill="#fff" opacity=".9"/>${hill(276, 9, 130, 0.5, "#a56f9c")}${hill(304, 9, 90, 2, "#6b4474")}<g fill="none" stroke="#3b2438" stroke-linecap="round" stroke-linejoin="round"><path d="M1010 84Q930 104 880 122T760 142T640 166" stroke-width="9"/><path d="M930 106Q880 92 830 86" stroke-width="5"/><path d="M880 124Q850 168 780 190" stroke-width="5"/><path d="M790 138Q742 112 684 116" stroke-width="4"/></g>${fl.join("")}<g class="sk__petals">${petals}</g>`);
+  }
+
+  /* ---------- A cabin in the snow ---------- */
+  function winter() {
+    seed = 87;
+    const snow = [...Array(110)].map(() => `<circle cx="${(rnd() * W).toFixed(0)}" cy="${(rnd() * H).toFixed(0)}" r="${(0.8 + rnd() * 2).toFixed(1)}" opacity="${(0.35 + rnd() * 0.6).toFixed(2)}"/>`).join("");
+    const cabin = `<g transform="translate(735 178)"><ellipse cx="40" cy="62" rx="130" ry="46" fill="url(#wnWarm)"/><rect x="60" y="-12" width="13" height="26" fill="#3b2a3a"/><rect x="58" y="-15" width="17" height="6" rx="2" fill="#f3f8ff"/><path class="wn__smoke" d="M67-20c-8-9 8-15 0-25s6-14 0-24" fill="none" stroke="#dfe8f5" stroke-width="5" stroke-linecap="round" opacity=".35"/><path d="M6 32H84V74H6Z" fill="#5a3a35"/><path d="M6 42H84M6 52H84M6 62H84" stroke="#452b2a" stroke-width="1.500"/><path d="M-6 36L45 0L96 36L90 42L45 11L0 42Z" fill="#f3f8ff"/><path d="M6 38L45 11L84 38Z" fill="#6d463d"/><rect x="16" y="44" width="19" height="17" fill="#ffd77a"/><path d="M25.500 44V61M16 52.500H35" stroke="#5a3a35" stroke-width="2"/><rect x="55" y="44" width="16" height="30" rx="1" fill="#3f2726"/><circle cx="67" cy="60" r="1.300" fill="#ffd77a"/></g>`;
+    return svg(vert("wnSky", [0, "#101a3c"], [0.6, "#35508a"], [1, "#9db6dc"]) + glow("wnWarm", "#ffc866", 0.5) + glow("wnMoon", "#eaf2ff", 0.6),
+      `<rect width="${W}" height="${H}" fill="url(#wnSky)"/>${sky(80, 180)}<circle cx="420" cy="122" r="90" fill="url(#wnMoon)"/><circle cx="420" cy="122" r="22" fill="#f5f9ff"/><path d="M-10 262L90 176L150 214L250 146L330 206L420 168L520 226L640 158L740 214L850 150L1010 246V360H-10Z" fill="#6f8bbd"/><path d="M250 146L278 167L262 172L248 164L232 172L224 165ZM640 158L668 175L650 181L636 173L620 180L610 175ZM850 150L882 169L864 175L848 166L832 174L822 168Z" fill="#eef4ff"/>${wood(244, 6, 26, 50, 22, "#3f5c8f")}${hill(246, 8, 170, 2.4, "#c9d8ef")}${cabin}${`<path d="${pine(690, 262, 92)}${pine(862, 262, 104)}${pine(905, 270, 76)}${pine(560, 268, 70)}" fill="#1f3558"/>`}${hill(274, 10, 210, 0.4, "#e6eefa")}${hill(314, 10, 150, 3, "#fbfdff")}<g class="wn__snow" fill="#fff">${snow}</g>`);
+  }
+
+  /* ---------- A ringed planet ---------- */
+  function space() {
+    seed = 53; const px = 760, py = 178, r = 66, ring = (k) => `<path d="M${px - 128} ${py}A128 30 0 0 ${k} ${px + 128} ${py}" fill="none" stroke="url(#spRing)" stroke-width="13"/><path d="M${px - 104} ${py}A104 22 0 0 ${k} ${px + 104} ${py}" fill="none" stroke="#ffe3c0" stroke-width="3" opacity=".55"/>`;
+    return svg(`<linearGradient id="spBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0a1f"/><stop offset=".55" stop-color="#1c1240"/><stop offset="1" stop-color="#3a1748"/></linearGradient><linearGradient id="spBall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#f08a5d"/><stop offset="1" stop-color="#7a2f63"/></linearGradient><linearGradient id="spRing" x1="0" x2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".5" stop-color="#e79ac0"/><stop offset="1" stop-color="#9a7be0"/></linearGradient><linearGradient id="spShade" x1=".2" y1=".1" x2=".9" y2=".9"><stop offset=".45" stop-color="#12061f" stop-opacity="0"/><stop offset="1" stop-color="#12061f" stop-opacity=".75"/></linearGradient><clipPath id="spClip"><circle cx="${px}" cy="${py}" r="${r}"/></clipPath>` + glow("spNebA", "#7a4be0", 0.5) + glow("spNebB", "#e0559a", 0.38) + glow("spHalo", "#ffb98a", 0.35),
+      `<rect width="${W}" height="${H}" fill="url(#spBg)"/><ellipse cx="300" cy="120" rx="360" ry="130" fill="url(#spNebA)"/><ellipse cx="560" cy="270" rx="380" ry="120" fill="url(#spNebB)"/>${sky(190, H, 1.4)}<circle cx="${px}" cy="${py}" r="150" fill="url(#spHalo)"/><g transform="rotate(-16 ${px} ${py})">${ring(1)}<circle cx="${px}" cy="${py}" r="${r}" fill="url(#spBall)"/><g clip-path="url(#spClip)"><path d="M${px - 80} ${py - 34}q80 18 160 0v12q-80 18-160 0ZM${px - 80} ${py + 4}q80 20 160 0v18q-80 20-160 0ZM${px - 80} ${py + 40}q80 16 160 0v8q-80 16-160 0Z" fill="#fff0d6" opacity=".22"/><rect x="${px - r}" y="${py - r}" width="${2 * r}" height="${2 * r}" fill="url(#spShade)"/></g>${ring(0)}</g><circle cx="560" cy="120" r="13" fill="#d8cdf0"/><path d="M560 107a13 13 0 0 1 0 26a17 17 0 0 0 0-26Z" fill="#3a2a5c" opacity=".6"/><g fill="#b9add6" opacity=".7"><circle cx="555" cy="116" r="2.500"/><circle cx="559" cy="126" r="1.800"/></g>`);
+  }
+
+  const make = { aurora, flow, synth, ocean, night, peaks, forest, sakura, winter, space, waves, stars, grid };
+  // every copy gets its own ids, so two scenes on a page never share a gradient
+  let copy = 0;
+  const own = (s) => { const n = ++copy; return s.replace(/id="([a-zA-Z]+)"/g, `id="$1-${n}"`).replace(/url\(#([a-zA-Z]+)\)/g, `url(#$1-${n})`); };
+  window.rcScenes = Object.fromEntries(Object.entries(make).map(([k, f]) => [k, () => `<div class="scene scene--${k}" aria-hidden="true">${own(f())}</div>`]));
+  // small still pictures for lists: plain images, so a page full of them costs nothing
+  const thumbs = new Map();
+  window.rcSceneThumb = (k, acc = "#7cb7ff") => {
+    if (!make[k]) return "";
+    const id = `${k}|${make[k]().includes("var(--acc)") ? acc : ""}`;
+    if (!thumbs.has(id)) thumbs.set(id, `data:image/svg+xml,${encodeURIComponent(make[k]().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="180" ').replace(/<rect[^>]*filter="url[^>]*\/>/g, "").replaceAll("var(--acc)", acc))}`);
+    return thumbs.get(id);
+  };
 })();
