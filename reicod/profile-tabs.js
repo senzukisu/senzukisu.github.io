@@ -86,13 +86,13 @@
   const post = (body) => fetch(`${auth.api}/admin`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.token()}` }, body: JSON.stringify(body) })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   const SUBS = [
-    ["home", ["Overview", "Обзор", "Огляд"], "📊"],
-    ["users", ["People", "Люди", "Люди"], "👥"],
-    ["looks", ["Profiles", "Профили", "Профілі"], "🎨"],
-    ["bans", ["Bans", "Баны", "Бани"], "⛔"],
-    ["news", ["News", "Новости", "Новини"], "📰"],
-    ["notice", ["Notice", "Объявление", "Оголошення"], "📣"],
-    ["releases", ["Releases", "Релизы", "Релізи"], "📦"],
+    ["home", ["Overview", "Обзор", "Огляд"], '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'],
+    ["users", ["People", "Люди", "Люди"], '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'],
+    ["looks", ["Profiles", "Профили", "Профілі"], '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.4"/><path d="M5.5 17a3.6 3.6 0 0 1 7 0M15 10h3M15 14h3"/>'],
+    ["bans", ["Bans", "Баны", "Бани"], '<circle cx="12" cy="12" r="9"/><path d="M5.8 5.8l12.4 12.4"/>'],
+    ["news", ["News", "Новости", "Новини"], '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 13h6"/>'],
+    ["notice", ["Notice", "Объявление", "Оголошення"], '<path d="M4 10v4h3l8 4.5v-13L7 10zM18.5 9.5a4 4 0 0 1 0 5"/>'],
+    ["releases", ["Releases", "Релизы", "Релізи"], '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'],
   ];
 
   async function admin(force) {
@@ -120,8 +120,9 @@
     document.dispatchEvent(new Event("rc:admin-loaded"));
   }
 
-  const kpi = (ico, c, v, l) => `<div class="adm__kpi" style="--c:${c}"><span>${ico}</span><b>${v}</b><small>${l}</small></div>`;
-  const userCell = (login, avatar) => `<a href="profile.html?u=${encodeURIComponent(login)}" class="adm__user"><img src="${escH(avatar ? `${avatar}${avatar.includes("?") ? "&" : "?"}s=48` : `https://github.com/${encodeURIComponent(login)}.png?size=48`)}" alt="" width="24" height="24" loading="lazy">@${escH(login)}</a>`;
+  const icon = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`;
+  const kpi = (ico, c, v, l) => `<div class="adm__kpi" style="--c:${c}"><span>${icon(ico)}</span><b>${v}</b><small>${l}</small></div>`;
+  const userCell = (login, avatar) => `<a href="profile.html?u=${encodeURIComponent(login)}" class="adm__user"><img src="${escH(avatar ? `${avatar}${avatar.includes("?") ? "&" : "?"}s=80` : `https://github.com/${encodeURIComponent(login)}.png?size=80`)}" alt="" width="36" height="36" loading="lazy">@${escH(login)}</a>`;
   const empty = (t) => `<p class="adm__muted adm__empty">${t}</p>`;
 
   function viewHome(users, dl, total) {
@@ -132,17 +133,17 @@
     const per = days.map((d) => users.filter((u) => u.last >= d && u.last < d + 864e5).length), top = Math.max(1, ...per);
     return `
       <div class="adm__kpis">
-        ${kpi("👥", "var(--blue)", num(A.total), T("people signed in", "человек входили", "людей входили"))}
-        ${kpi("⚡", "var(--green)", num(week), T("active this week", "активны за неделю", "активні за тиждень"))}
-        ${kpi("☀️", "#f0c05e", num(today), T("seen today", "заходили сегодня", "заходили сьогодні"))}
-        ${kpi("🎨", "var(--purple)", num((A.looks || []).length), T("customised profiles", "оформили профиль", "оформили профіль"))}
-        ${kpi("⬇️", "#f39a5b", num(total), T("downloads", "скачиваний", "завантажень"))}
-        ${kpi("⭐", "#f2716b", num(repo.stargazers_count), T("stars on reicod", "звёзд у reicod", "зірок у reicod"))}
+        ${kpi('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>', "var(--blue)", num(A.total), T("people signed in", "человек входили", "людей входили"))}
+        ${kpi('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', "var(--green)", num(week), T("active this week", "активны за неделю", "активні за тиждень"))}
+        ${kpi('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>', "#f0c05e", num(today), T("seen today", "заходили сегодня", "заходили сьогодні"))}
+        ${kpi('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.4"/><path d="M5.5 17a3.6 3.6 0 0 1 7 0M15 10h3M15 14h3"/>', "var(--purple)", num((A.looks || []).length), T("customised profiles", "оформили профиль", "оформили профіль"))}
+        ${kpi('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', "#f39a5b", num(total), T("downloads", "скачиваний", "завантажень"))}
+        ${kpi('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/>', "#f2716b", num(repo.stargazers_count), T("stars on reicod", "звёзд у reicod", "зірок у reicod"))}
       </div>
       <div class="adm__grid">
         <article class="adm__card">
           <h3>${T("Last visits, 14 days", "Последние визиты, 14 дней", "Останні візити, 14 днів")}</h3>
-          <div class="adm__spark">${per.map((n, i) => `<i style="--h:${(n / top) * 100}%;--d:${i * 30}ms" title="${new Date(days[i]).toLocaleDateString(window.rcLang.locale(), { day: "numeric", month: "short" })}: ${n}"><b>${n || ""}</b></i>`).join("")}</div>
+          <div class="adm__spark">${per.map((n, i) => `<i style="--h:${(n / top) * 100}%;--d:${i * 30}ms" title="${new Date(days[i]).toLocaleDateString(window.rcLang.locale(), { day: "numeric", month: "short" })}: ${n}"><b>${n || ""}</b><small>${new Date(days[i]).getDate()}</small></i>`).join("")}</div>
         </article>
         <article class="adm__card">
           <h3>${T("Health", "Состояние", "Стан")}</h3>
@@ -181,14 +182,16 @@
       </div></article>`;
   }
 
+  const acc = (k) => (window.rcLook && window.rcLook.accents[k]) || "#7cb7ff";
   function viewLooks() {
     const looks = (A.looks || []).filter((l) => !lookFilter || [l.login, l.status, l.about, l.banner, l.accent].join(" ").toLowerCase().includes(lookFilter));
     return `<article class="adm__card">
       <div class="adm__row"><h3>${T("Customised profiles", "Оформленные профили", "Оформлені профілі")} <em>${num((A.looks || []).length)}</em></h3>
         <input class="adm__search" type="search" placeholder="${T("Login, status, about…", "Логин, статус, о себе…", "Логін, статус, про себе…")}" value="${escH(lookFilter)}" data-adm="lookfilter"></div>
       <p class="adm__muted">${T("Clear a look if a status or about text breaks the rules. The person can set it again; ban them to stop that.", "Сбросьте оформление, если статус или «о себе» нарушает правила. Человек сможет настроить его снова, чтобы запретить, дайте бан.", "Скиньте оформлення, якщо статус або «про себе» порушує правила. Людина зможе налаштувати його знову, щоб заборонити, дайте бан.")}</p>
-      <div class="adm__looks">${looks.map((l) => `<div class="adm__look" style="--c:${{ blue: "#7cb7ff", purple: "#b18cff", green: "#5fd38d", teal: "#4fd1c5", gold: "#f0c05e", orange: "#f39a5b", pink: "#f27ab8", red: "#f2716b" }[l.accent] || "#7cb7ff"}">
-        <div class="adm__lookhead">${userCell(l.login, "")}<span class="adm__chip">${escH(l.banner || "aurora")}</span>${l.at ? `<small>${ago(l.at)}</small>` : ""}</div>
+      <div class="adm__looks">${looks.map((l) => `<div class="adm__look" style="--c:${acc(l.accent)};--acc:${acc(l.accent)}">
+        <span class="adm__cover bn__pv" data-banner="${escH(l.banner || "aurora")}"></span>
+        <div class="adm__lookhead">${userCell(l.login, "")}${l.at ? `<small>${ago(l.at)}</small>` : ""}</div>
         <p class="adm__st">${escH(l.emoji || "")} ${escH(l.status || T("no status", "без статуса", "без статусу"))}</p>
         ${l.about ? `<p class="adm__about">${escH(l.about)}</p>` : ""}
         ${(l.links || []).length ? `<p class="adm__muted">${l.links.map((x) => escH(x)).join(" · ")}</p>` : ""}
@@ -302,7 +305,7 @@
   function drawAdmin() {
     if (loading || !A) { panel.innerHTML = `<div class="adm__load"><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>`; return; }
     if (A.error) {
-      panel.innerHTML = `<div class="adm__err">${A.error === 403 ? T("This account isn't the admin.", "Этот аккаунт не администратор.", "Цей акаунт не адміністратор.") : T("Couldn't reach the server.", "Сервер не ответил.", "Сервер не відповів.")}</div>`;
+      panel.innerHTML = `<div class="adm__err">${A.error === 403 ? T("This account isn't the admin.", "Этот аккаунт не администратор.", "Цей акаунт не адміністратор.") : T("Couldn't reach the server.", "Сервер не ответил.", "Сервер не відповів.")}<button class="btn btn--ghost btn--sm" type="button" data-adm="reload">${T("Try again", "Повторить", "Повторити")}</button></div>`;
       return;
     }
     const users = A.users || [];
@@ -315,8 +318,11 @@
         <div><h2>${T("Admin", "Админ-панель", "Адмін-панель")}</h2><p>${T("Only you see this. The server checks every request.", "Это видите только вы. Сервер проверяет каждый запрос.", "Це бачите лише ви. Сервер перевіряє кожен запит.")}</p></div>
         <button class="btn btn--ghost btn--sm" type="button" data-adm="reload">${T("Refresh", "Обновить", "Оновити")}</button>
       </header>
-      <nav class="adm__subs" role="tablist">${SUBS.map(([k, n, ico]) => `<button type="button" role="tab" data-sub="${k}" aria-selected="${sub === k}"><span aria-hidden="true">${ico}</span>${T(...n)}${count[k] ? `<em>${count[k]}</em>` : ""}</button>`).join("")}</nav>
-      <div class="adm__body tab-in">${body}</div>`;
+      <div class="sett adm__sett">
+      <nav class="sett__nav" role="tablist" aria-label="${T("Admin", "Админ-панель", "Адмін-панель")}">${SUBS.map(([k, n, ico]) => `<button type="button" role="tab" data-sub="${k}" aria-selected="${sub === k}">${icon(ico)}<span>${T(...n)}</span>${count[k] ? `<em>${count[k]}</em>` : ""}</button>`).join("")}</nav>
+      <div class="adm__body sett__body tab-in">${body}</div></div>`;
+    const cur = $('[data-sub][aria-selected="true"]', panel), bar = cur.parentElement;
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - 20;
     if (sub === "news" && edit && preview) drawPreview();
   }
   // a post in up to three languages: the original plus reviewed translations
