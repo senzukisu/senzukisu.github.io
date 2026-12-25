@@ -174,6 +174,37 @@
     ).join("");
   }
 
+  /* ---------- "New in 0.4.4": what the latest version brought ----------
+     A line from repos.js wins while its version is the latest. For any other version the server
+     makes one from the release notes, so a new release gets its line without touching the site. */
+  const LATEST_KEY = "szk-latest";
+  let latest = storage.get(LATEST_KEY) || {};
+  const newer = (a, b) => {
+    const [x, y] = [a, b].map((v) => (String(v).match(/\d+/g) || []).map(Number));
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+  };
+  function newsOf(r) {
+    const k = r.name.toLowerCase(), own = (CFG.news || {})[k], l = latest[k];
+    if (l && !r.extra && newer(l.version, r.release)) r.release = l.version; // the repo list may be an hour old
+    if (own && own.version === r.release) return own;
+    if (!l || r.extra || !l.text || l.version !== r.release) return null;
+    return { version: l.version, text: l.text, title: l.first ? `First release, ${l.version.replace(/^v/, "")}` : "", url: `${r.url}/releases/latest` };
+  }
+  async function loadLatest() {
+    if (!CFG.latestApi) return;
+    try {
+      const res = await fetch(CFG.latestApi);
+      const d = res.ok ? await res.json() : null;
+      if (!d || typeof d !== "object" || !Object.keys(d).length) return;
+      const seen = () => JSON.stringify(repos.map((r) => { const n = newsOf(r); return [r.release, n && n.text]; }));
+      const was = seen();
+      latest = d;
+      storage.set(LATEST_KEY, d);
+      if (repos.length && seen() !== was) renderGrid();
+    } catch { /* the cards do without it */ }
+  }
+
   function card(r, i) {
     const color = LANG_COLORS[r.language] || "#bfa47c";
     const topics = (r.topics || []).slice(0, 4).map((t) => `<span>#${esc(t)}</span>`).join("");
@@ -187,8 +218,8 @@
     const dl = r.release ? `<a class="px-btn px-btn--brass" href="${esc(r.url)}/releases/latest" target="_blank" rel="noopener">Download</a>` : "";
     const site = (CFG.websites || {})[r.name.toLowerCase()] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
     const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
-    const n = (CFG.news || {})[r.name.toLowerCase()];
-    const news = n && n.version === r.release ? `<a class="card__new" href="${esc(n.url)}"${/^https?:/.test(n.url) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(n.title || `New in ${n.version.replace(/^v/, "")}`)}</b><span>${esc(n.text)}</span></a>` : "";
+    const n = newsOf(r);
+    const news = n ? `<a class="card__new" href="${esc(n.url)}"${/^https?:/.test(n.url) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(n.title || `New in ${n.version.replace(/^v/, "")}`)}</b><span>${esc(n.text)}</span></a>` : "";
     const pic = (CFG.shots || {})[r.name.toLowerCase()];
     const shot = pic ? `
         <a class="shot" href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'} tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" width="960" height="480" loading="lazy"></a>` : "";
@@ -229,6 +260,7 @@
   }
 
   async function loadProjects() {
+    loadLatest();
     let source = "live";
     try {
       const { list, source: s } = await fetchRepos();

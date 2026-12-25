@@ -61,7 +61,11 @@ window.SITE_CONFIG = {
     kiseki: "assets/shots/kiseki.webp",
   },
 
-  // One line about the latest version. It shows only while that version is the latest one.
+  // One line about the latest version. Nothing to do here for a new release: the server writes the
+  // line from the release notes. To write it yourself, put a hidden line into the release on GitHub:
+  //   <!-- short: Type / to run commands, darken any site. -->
+  // or add it below; it shows only while that version is the latest one.
+  latestApi: "https://reicod-auth.takamaryyui.workers.dev/latest",
   news: {
     reicod: {
       version: "v0.4.3",
