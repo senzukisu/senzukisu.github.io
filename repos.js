@@ -56,9 +56,18 @@ window.SITE_CONFIG = {
   // Screenshot at the top of a repo's card (960x480). No entry = no picture.
   shots: {
     reicod: "assets/shots/reicod.webp",
-    mizu: "assets/shots/mizu.webp?v=2",
+    mizu: "assets/shots/mizu.webp?v=3",
     kagero: "assets/shots/kagero.webp?v=2",
     kiseki: "assets/shots/kiseki.webp",
+  },
+
+  // One line about the latest version. It shows only while that version is the latest one.
+  news: {
+    mizu: {
+      version: "v0.4.4",
+      text: "Type / to run commands, darken sites that have no dark theme, hide anything on a page with a click.",
+      url: "mizu/#commands",
+    },
   },
 
   // How a repo's name is written on its card (otherwise the repo name, capitalized)
@@ -97,8 +106,8 @@ window.SITE_CONFIG = {
       language: "Rust",
       stars: 4,
       forks: 1,
-      release: "v0.4.3",
-      updated: "2026-12-07T08:14:18Z",
+      release: "v0.4.4",
+      updated: "2026-12-25T00:45:13Z",
       topics: ["browser", "privacy", "adblock", "rust", "windows", "vertical-tabs"],
       homepage: "https://github.com/senzukisu/mizu/releases/latest",
     },

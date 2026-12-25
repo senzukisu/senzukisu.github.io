@@ -692,3 +692,8 @@ main { overflow-x: clip; }
 .card__actions .px-btn { padding: 13px 16px; font-size: .66rem; gap: 10px; }
 .card__actions .px-btn svg { flex: none; }
 @media (max-width: 520px) { .card { padding: 20px; } .card__actions { gap: 16px; } .card__actions .px-btn { padding: 13px 14px; } }
+
+/* one line about the latest version */
+.card__new { display: grid; gap: 6px; padding: 14px 16px; color: var(--cream); text-decoration: none; background: rgba(242, 196, 107, .08); box-shadow: inset 4px 0 0 var(--brass); }
+.card__new b { font: 400 .62rem/1.6 "Press Start 2P", monospace; color: var(--brass-hi); }
+.card__new:hover { background: rgba(242, 196, 107, .16); }

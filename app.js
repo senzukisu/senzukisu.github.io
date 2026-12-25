@@ -187,6 +187,8 @@
     const dl = r.release ? `<a class="px-btn px-btn--brass" href="${esc(r.url)}/releases/latest" target="_blank" rel="noopener">Download</a>` : "";
     const site = (CFG.websites || {})[r.name.toLowerCase()] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
     const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
+    const n = (CFG.news || {})[r.name.toLowerCase()];
+    const news = n && n.version === r.release ? `<a class="card__new" href="${esc(n.url)}"><b>New in ${esc(n.version.replace(/^v/, ""))}</b><span>${esc(n.text)}</span></a>` : "";
     const pic = (CFG.shots || {})[r.name.toLowerCase()];
     const shot = pic ? `
         <a class="shot" href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'} tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" width="960" height="480" loading="lazy"></a>` : "";
@@ -197,7 +199,7 @@
           <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((CFG.names || {})[r.name.toLowerCase()] || r.name)}</a></h3>
           <span class="card__badges">${r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
         </div>
-        <p class="card__desc">${esc(r.description) || "<i>No description yet.</i>"}</p>
+        <p class="card__desc">${esc(r.description) || "<i>No description yet.</i>"}</p>${news}
         ${topics ? `<div class="card__topics">${topics}</div>` : ""}
         <div class="card__foot">
           <div class="card__meta">${meta}</div>

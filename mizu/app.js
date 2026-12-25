@@ -2,7 +2,7 @@
   "use strict";
 
   const REPO = "senzukisu/mizu";
-  const FALLBACK = { tag: "v0.4.3", date: "2026-12-08T00:43:49Z", setup: "MizuSetup-0.4.3.exe", setupSize: 12553216, zip: "Mizu-0.4.3-portable-x64.zip" };
+  const FALLBACK = { tag: "v0.4.4", date: "2026-12-25T00:45:13Z", setup: "MizuSetup-0.4.4.exe", setupSize: 12821504, zip: "Mizu-0.4.4-portable-x64.zip" };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143,11 +143,22 @@
   const cap = $("#shotCap");
   const bar = $("#shotProgress");
   let cur = 0, timer = null, start = 0;
+  // some screenshots exist in Russian too
+  const shotOf = (b) => (ruOn() && b.dataset.ru) || b.dataset.shot;
+  function localShots() {
+    $$("img[data-ru]").forEach((im) => {
+      im.dataset.en ||= im.getAttribute("src").match(/assets\/(.+)-\d+\.webp/)[1];
+      const n = ruOn() ? im.dataset.ru : im.dataset.en;
+      if (im.src.includes(`/${n}-1600.`)) return;
+      im.srcset = `assets/${n}-800.webp 800w, assets/${n}-1600.webp 1600w`; im.src = `assets/${n}-1600.webp`;
+    });
+    if (shot && tabs.length && !shot.src.includes(`/${shotOf(tabs[cur])}-1600.`)) { const n = shotOf(tabs[cur]); shot.srcset = `assets/${n}-800.webp 800w, assets/${n}-1600.webp 1600w`; shot.src = `assets/${n}-1600.webp`; }
+  }
   const DUR = 6000;
   function show(i, user) {
     cur = (i + tabs.length) % tabs.length;
     tabs.forEach((b, k) => b.setAttribute("aria-selected", String(k === cur)));
-    const name = tabs[cur].dataset.shot;
+    const name = shotOf(tabs[cur]);
     shot.classList.add("is-fading");
     setTimeout(() => {
       shot.srcset = `assets/${name}-800.webp 800w, assets/${name}-1600.webp 1600w`;
@@ -161,8 +172,9 @@
     if (user) clearInterval(timer), timer = null, bar.style.width = "0";
   }
   tabs.forEach((b, i) => b.addEventListener("click", () => show(i, true)));
+  localShots();
   // preload the other shots
-  tabs.forEach((b) => { const im = new Image(); im.src = `assets/${b.dataset.shot}-${innerWidth > 900 ? 1600 : 800}.webp`; });
+  tabs.forEach((b) => { const im = new Image(); im.src = `assets/${shotOf(b)}-${innerWidth > 900 ? 1600 : 800}.webp`; });
   if (!reduced && $("#frame")) {
     let tourVisible = false;
     new IntersectionObserver((e) => { tourVisible = e[0].isIntersecting; start = performance.now(); }).observe($("#frame"));
@@ -248,6 +260,7 @@
     for (const raw of src.split(/\r?\n/)) {
       const line = raw.trimEnd();
       const li = line.match(/^\s*[-*]\s+(.*)/);
+      if (/^ {2,}\S/.test(raw) && !li && inList) { out = out.replace(/<\/li>$/, ` ${inline(line.trim())}</li>`); continue; }
       if (li) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${inline(li[1])}</li>`; continue; }
       if (inList) { out += "</ul>"; inList = false; }
       const h = line.match(/^(#{1,4})\s+(.*)/);
@@ -258,7 +271,19 @@
     return out;
   }
 
-  let lastRel = null, relOk = true;
+  let lastRel = null, relOk = true, ruNotes = "";
+  // the changelog has a Russian copy in the repository; without it the English notes stay
+  let ruAsked = false;
+  async function loadRuNotes() {
+    if (ruAsked || !ruOn() || !lastRel || !$("#release")) return;
+    ruAsked = true;
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/docs/ru/CHANGELOG.md`);
+      if (!res.ok) return;
+      const part = (await res.text()).split(/^## /m).find((x) => x.startsWith(`[${lastRel.tag.replace(/^v/, "")}]`));
+      if (part) { ruNotes = part.slice(part.indexOf("\n") + 1).trim(); if (ruOn()) renderRelease(lastRel, lastRel.body || ""); }
+    } catch { ruAsked = false; }
+  }
   function applyDownloads(r) {
     lastRel = r;
     const base = `https://github.com/${REPO}/releases/download/${r.tag}/`;
@@ -270,9 +295,10 @@
 
   function renderRelease(r, body) {
     if (!$("#release")) return;
+    if (ruOn() && ruNotes) body = ruNotes; else loadRuNotes();
     const date = new Date(r.date).toLocaleDateString(ruOn() ? "ru-RU" : "en-US", { year: "numeric", month: "long", day: "numeric" });
     $("#relHead").textContent = relOk
-      ? T("Latest release notes, straight from GitHub.", "Свежие заметки к релизу прямо с GitHub. Они на английском.")
+      ? T("Latest release notes, straight from GitHub.", ruNotes ? "Что изменилось в последней версии, прямо с GitHub." : "Свежие заметки к релизу прямо с GitHub. Они на английском.")
       : T("GitHub didn't answer, so here's the short version.", "GitHub не ответил, так что вот короткая версия.");
     $("#release").innerHTML = `
       <div class="release__top"><span class="release__tag">${esc(r.tag)}</span><span class="release__date">${esc(date)}</span></div>
@@ -306,6 +332,50 @@
     }
   }
   loadRelease();
+
+  /* ---------- quick commands: a small working copy ---------- */
+  const demo = $("#demo"), cmdIn = $("#cmdIn"), cmdList = $("#cmdList"), cmdSay = $("#cmdSay");
+  let cmdAt = 0, cmdSaid = null;
+  const flip = (c) => demo.classList.toggle(c);
+  const CMDS = [
+    { n: "darksite", t: ["Dark version of this site", "Тёмная версия этого сайта"], w: "night page ночь затемнить темный", run: () => (flip("is-dark") ? ["The shop has no dark theme. Now it does.", "У магазина нет тёмной темы. Теперь есть."] : ["Back to blinding white.", "Снова ослепительно белый."]) },
+    { n: "block", t: ["Hide an element on this page", "Скрыть элемент на этой странице"], w: "ad banner hide реклама баннер убрать", run: () => (flip("is-noad") ? ["The banner is gone, and it won't be back.", "Баннера больше нет, и он не вернётся."] : ["Fine, here's the banner again. Just for the demo.", "Ладно, вот баннер снова. Только для примера."]) },
+    { n: "mute", t: ["Mute all tabs", "Выключить звук во всех вкладках"], w: "sound silence звук тихо заглушить", run: () => (flip("is-mute") ? ["Quiet in every tab.", "Во всех вкладках тихо."] : ["The radio is back on.", "Радио снова играет."]) },
+    { n: "copy", t: ["Copy a clean link to this page", "Скопировать чистую ссылку на страницу"], w: "url share ссылка адрес", run: () => (demo.classList.add("is-clean"), ["The tracking tail is cut off. Nothing was really copied here.", "Хвост слежки отрезан. На этой странице ничего не копируется по-настоящему."]) },
+    { n: "split", t: ["Split the screen with a new tab", "Разделить экран с новой вкладкой"], w: "side рядом две", run: () => (flip("is-split") ? ["Two pages side by side.", "Две страницы рядом."] : ["One page again.", "Снова одна страница."]) },
+    { n: "zoom 150", t: ["Zoom to 150%", "Масштаб 150%"], w: "size bigger крупнее увеличить", run: () => (flip("is-zoom") ? ["Bigger. In Mizu you can type any number.", "Крупнее. В Mizu можно набрать любое число."] : ["Normal size.", "Обычный размер."]) },
+    { n: "shot", t: ["Save a picture of this page", "Сохранить снимок страницы"], w: "screenshot capture скриншот картинка", run: () => { demo.classList.remove("is-shot"); void demo.offsetWidth; demo.classList.add("is-shot"); return ["Click! Mizu saves a real PNG.", "Щёлк! Mizu сохраняет настоящий PNG."]; } },
+    { n: "light", t: ["Light theme", "Светлая тема"], w: "day день", run: () => (setTheme("light"), ["This one changed the real page.", "А эта сменила тему настоящей страницы."]) },
+    { n: "dark", t: ["Dark theme", "Тёмная тема"], w: "night ночь темная", run: () => (setTheme("dark"), ["This one changed the real page.", "А эта сменила тему настоящей страницы."]) },
+  ];
+  const cmdFound = () => {
+    const q = cmdIn.value.trim().replace(/^[/>]\s*/, "").toLowerCase();
+    if (!q) return CMDS;
+    const rank = (c) => (c.n.startsWith(q) ? 0 : `${c.t.join(" ")} ${c.w}`.toLowerCase().split(/\s+/).some((x) => x.startsWith(q)) || c.t.some((x) => x.toLowerCase().includes(q)) ? 1 : 9);
+    return CMDS.filter((c) => rank(c) < 9).sort((a, b) => rank(a) - rank(b));
+  };
+  function drawCmds() {
+    const list = cmdFound(); cmdAt = Math.min(cmdAt, Math.max(0, list.length - 1));
+    cmdList.innerHTML = list.map((c, i) => `<li role="option" id="cmd${i}" data-cmd="${c.n}" aria-selected="${i === cmdAt}"><span>${tx2(c.t)}</span><code>/${c.n}</code></li>`).join("")
+      || `<li class="cmd__none">${T("Not in this small copy. The real Mizu knows more.", "В этой маленькой копии такого нет. Настоящий Mizu знает больше.")}</li>`;
+    if (list.length) cmdIn.setAttribute("aria-activedescendant", `cmd${cmdAt}`); else cmdIn.removeAttribute("aria-activedescendant");
+    cmdSay.textContent = cmdSaid ? tx2(cmdSaid) : T("Pick a command, or type and press Enter.", "Выберите команду или наберите её и нажмите Enter.");
+  }
+  const tx2 = (p) => T(p[0], p[1]);
+  function runCmd(name) { const c = CMDS.find((x) => x.n === name); if (!c) return; cmdSaid = c.run(); drawCmds(); }
+  if (cmdIn) {
+    cmdIn.addEventListener("input", () => { cmdAt = 0; drawCmds(); });
+    cmdIn.addEventListener("keydown", (e) => {
+      e.stopPropagation(); // typing here doesn't wake the page's secrets
+      const list = cmdFound();
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!list.length) return; e.preventDefault(); cmdAt = (cmdAt + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length; drawCmds(); }
+      else if (e.key === "Enter" && list[cmdAt]) { e.preventDefault(); const n = list[cmdAt].n; cmdIn.value = ""; cmdAt = CMDS.findIndex((c) => c.n === n); runCmd(n); }
+      else if (e.key === "Escape") { cmdIn.value = ""; cmdAt = 0; drawCmds(); }
+    });
+    cmdList.addEventListener("click", (e) => { const li = e.target.closest("[data-cmd]"); if (!li) return; cmdAt = cmdFound().findIndex((c) => c.n === li.dataset.cmd); runCmd(li.dataset.cmd); });
+    drawCmds();
+    document.addEventListener("mizu:lang", drawCmds);
+  }
 
   /* ---------- easter eggs ---------- */
   const toastEl = $("#toast");
@@ -367,6 +437,7 @@
   document.addEventListener("mizu:lang", () => {
     setTheme(document.documentElement.dataset.theme);
     if (lastRel) { applyDownloads(lastRel); renderRelease(lastRel, lastRel.body || ""); }
+    localShots();
     if (tabs.length) { cap.textContent = tabs[cur].dataset.cap; shot.alt = `Mizu: ${tabs[cur].textContent}`; }
     renderEggs();
   });
