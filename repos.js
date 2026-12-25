@@ -63,6 +63,22 @@ window.SITE_CONFIG = {
 
   // One line about the latest version. It shows only while that version is the latest one.
   news: {
+    reicod: {
+      version: "v0.4.3",
+      text: "Search in settings and fonts, one page with everything you changed, a clearer git panel, a smaller installer.",
+      url: "reicod/download.html",
+    },
+    kagero: {
+      version: "v0.4.5",
+      text: "Live thumbnails for every layer, a new look, animated GIF export about 1.5 times as fast.",
+      url: "kagero/download.html",
+    },
+    kiseki: {
+      version: "v0.1.0",
+      title: "First release, 0.1.0",
+      text: "Snap tap for any pair of keys, a profile for each game, a live view of what the game receives.",
+      url: "https://github.com/senzukisu/Kiseki/releases/latest",
+    },
     mizu: {
       version: "v0.4.4",
       text: "Type / to run commands, darken sites that have no dark theme, hide anything on a page with a click.",

@@ -188,7 +188,7 @@
     const site = (CFG.websites || {})[r.name.toLowerCase()] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
     const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
     const n = (CFG.news || {})[r.name.toLowerCase()];
-    const news = n && n.version === r.release ? `<a class="card__new" href="${esc(n.url)}"><b>New in ${esc(n.version.replace(/^v/, ""))}</b><span>${esc(n.text)}</span></a>` : "";
+    const news = n && n.version === r.release ? `<a class="card__new" href="${esc(n.url)}"${/^https?:/.test(n.url) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(n.title || `New in ${n.version.replace(/^v/, "")}`)}</b><span>${esc(n.text)}</span></a>` : "";
     const pic = (CFG.shots || {})[r.name.toLowerCase()];
     const shot = pic ? `
         <a class="shot" href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'} tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" width="960" height="480" loading="lazy"></a>` : "";
