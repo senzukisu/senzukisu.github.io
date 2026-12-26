@@ -19,20 +19,21 @@
   <link rel="icon" href="assets/kagero.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple.png">
   <link rel="preload" href="assets/fonts/KageroPixel.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261222233505">
+  <link rel="stylesheet" href="style.css?v=20261226033549">
   <script>try{var t=localStorage.getItem("kagero-theme");if(/^(ember|sakura|forest|paper)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".menu a, .go a, .brand"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="plugins">
-  <a class="skip" href="#main" data-i18n="t31">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="t32">Skip to content</a>
   <header class="bar" id="bar">
     <a class="brand" href="./" aria-label="Kagero, home" data-i18n-attr="aria-label:t1"><img src="assets/logo.png" alt="" width="32" height="32"><span>Kagero</span></a>
     <nav class="menu" id="menu" aria-label="Pages" data-i18n-attr="aria-label:t2">
-      <a href="features.html" data-i18n="t32">Features</a>
-      <a href="guide.html" data-i18n="t33">Guide</a>
-      <a aria-current="page" href="plugins.html" data-i18n="t34">Plugins & themes</a>
-      <a href="download.html" data-i18n="t35">Download</a>
-      <a href="faq.html" data-i18n="t36">FAQ</a>
+      <a href="features.html" data-i18n="t33">Features</a>
+      <a href="guide.html" data-i18n="t34">Guide</a>
+      <a href="palettes.html" data-i18n="t35">Palettes</a>
+      <a aria-current="page" href="plugins.html" data-i18n="t36">Plugins & themes</a>
+      <a href="download.html" data-i18n="t37">Download</a>
+      <a href="faq.html" data-i18n="t38">FAQ</a>
     </nav>
     <div class="bar__tools">
       <button class="tbtn lang" id="lang" type="button"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
@@ -50,30 +51,30 @@
     </div>
   </header>
   <main id="main">
-<section class="wrap top"><h1 data-i18n="t54">Make it yours</h1><p class="lead" data-i18n="t234">Plugins add commands to the Plugins menu. Themes change the colours. Both are small text files.</p></section>
+<section class="wrap top"><h1 data-i18n="t56">Make it yours</h1><p class="lead" data-i18n="t328">Plugins add commands to the Plugins menu. Themes change the colours. Both are small text files.</p></section>
 <section class="wrap lab">
   <div class="win lab__win"><div class="win__bar"><img src="assets/logo.png" alt="" width="16" height="16"><span>Plugins</span></div>
-    <div class="lab__stage"><canvas id="lab" width="32" height="32" role="img" aria-label="The spirit after the chosen command" data-i18n-attr="aria-label:t232"></canvas></div><p class="lab__msg" id="labMsg" aria-live="polite"></p></div>
-  <div class="lab__cmds"><h2 data-i18n="t235">Run a command</h2><p data-i18n="t236">These are commands from three real plugins, repeated here in the browser. They stack, as they do in the program.</p>
+    <div class="lab__stage"><canvas id="lab" width="32" height="32" role="img" aria-label="The spirit after the chosen command" data-i18n-attr="aria-label:t326"></canvas></div><p class="lab__msg" id="labMsg" aria-live="polite"></p></div>
+  <div class="lab__cmds"><h2 data-i18n="t329">Run a command</h2><p data-i18n="t330">These are commands from three real plugins, repeated here in the browser. They stack, as they do in the program.</p>
     <h3>Example Tools</h3><div class="cmds"><button type="button" data-cmd="invert">Invert Colors</button><button type="button" data-cmd="gray">Grayscale</button><button type="button" data-cmd="outline">Outline with Primary Color</button></div>
     <h3>Pixel Cleanup</h3><div class="cmds"><button type="button" data-cmd="stray">Remove Stray Pixels</button><button type="button" data-cmd="shadow">Drop Shadow</button><button type="button" data-cmd="inner">Inner Outline</button></div>
     <h3>Color Tools</h3><div class="cmds"><button type="button" data-cmd="hue">Shift Hue +30°</button><button type="button" data-cmd="light">Lighten</button><button type="button" data-cmd="dark">Darken</button></div>
-    <button class="btn" type="button" data-cmd="reset" data-i18n="t237">Undo everything</button></div>
+    <button class="btn" type="button" data-cmd="reset" data-i18n="t331">Undo everything</button></div>
 </section>
 <section class="wrap sec two">
-  <div><h2 data-i18n="t238">Install a plugin</h2><ol class="plain">
-    <li data-i18n="t239">Download a ZIP from the <a href="https://github.com/senzukisu/kagero/releases/latest" target="_blank" rel="noopener">latest release</a>: Pixel Cleanup or Color Tools.</li>
-    <li data-i18n="t240">In Kagero open Settings → Plugins → <b>Open Plugins Folder</b> and extract it there.</li>
-    <li data-i18n="t241">Click <b>Reload</b> and turn the plugin on. New plugins always start turned off.</li></ol>
-    <p data-i18n="t242"><b>Example Tools</b> needs no download: click <b>Install Example Plugin</b>.</p></div>
-  <div><h2 data-i18n="t243">What a plugin can't do</h2><ul class="ticks">
-    <li data-i18n="t244">Read or write files, use the network, start programs.</li>
-    <li data-i18n="t245">Take more than 64 MiB of memory or run longer than 20 seconds.</li>
-    <li data-i18n="t246">Freeze the window. Esc stops it.</li>
-    <li data-i18n="t247">Leave a mess: the whole command is one undo step.</li></ul><p data-i18n="t248">Still, turn on only plugins from people you trust.</p></div>
+  <div><h2 data-i18n="t332">Install a plugin</h2><ol class="plain">
+    <li data-i18n="t333">Download a ZIP from the <a href="https://github.com/senzukisu/kagero/releases/latest" target="_blank" rel="noopener">latest release</a>: Pixel Cleanup or Color Tools.</li>
+    <li data-i18n="t334">In Kagero open Settings → Plugins → <b>Open Plugins Folder</b> and extract it there.</li>
+    <li data-i18n="t335">Click <b>Reload</b> and turn the plugin on. New plugins always start turned off.</li></ol>
+    <p data-i18n="t336"><b>Example Tools</b> needs no download: click <b>Install Example Plugin</b>.</p></div>
+  <div><h2 data-i18n="t337">What a plugin can't do</h2><ul class="ticks">
+    <li data-i18n="t338">Read or write files, use the network, start programs.</li>
+    <li data-i18n="t339">Take more than 64 MiB of memory or run longer than 20 seconds.</li>
+    <li data-i18n="t340">Freeze the window. Esc stops it.</li>
+    <li data-i18n="t341">Leave a mess: the whole command is one undo step.</li></ul><p data-i18n="t342">Still, turn on only plugins from people you trust.</p></div>
 </section>
-<section class="wrap sec"><div class="sec__head"><h2 data-i18n="t249">Write one in Lua</h2><p data-i18n="t250">A folder with two files. This one turns every pixel red.</p></div>
-<div class="code2"><div class="win"><div class="win__bar"><span>plugin.json</span><button type="button" class="copy" data-i18n="t251">Copy</button></div><pre><code>{
+<section class="wrap sec"><div class="sec__head"><h2 data-i18n="t343">Write one in Lua</h2><p data-i18n="t344">A folder with two files. This one turns every pixel red.</p></div>
+<div class="code2"><div class="win"><div class="win__bar"><span>plugin.json</span><button type="button" class="copy" data-i18n="t345">Copy</button></div><pre><code>{
   "format": "kagero-plugin",
   "api": 1,
   "id": "yourname.my-plugin",
@@ -82,7 +83,7 @@
   "commands": [
     { "id": "make-red", "title": "Make It Red" }
   ]
-}</code></pre></div><div class="win"><div class="win__bar"><span>main.lua</span><button type="button" class="copy" data-i18n="t251">Copy</button></div><pre><code>local commands = {}
+}</code></pre></div><div class="win"><div class="win__bar"><span>main.lua</span><button type="button" class="copy" data-i18n="t345">Copy</button></div><pre><code>local commands = {}
 
 commands["make-red"] = function()
   for y = 0, kagero.height - 1 do
@@ -97,20 +98,20 @@ commands["make-red"] = function()
 end
 
 return commands</code></pre></div></div>
-<p class="after" data-i18n="t252">The full list of functions is in the <a href="https://github.com/senzukisu/kagero/blob/main/docs/plugins/README.md" target="_blank" rel="noopener">plugin documentation</a>.</p></section>
-<section class="wrap sec" id="themes"><div class="sec__head"><h2 data-i18n="t253">Built-in themes</h2><p data-i18n="t254">Try them on this page.</p></div><div class="themes">
-  <button type="button" class="th" data-set-theme="ember"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Kagero Ember</b><span data-i18n="t85">Dark workshop, warm amber</span></button>
-  <button type="button" class="th" data-set-theme="sakura"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Night Sakura</b><span data-i18n="t86">Dark plum, sakura pink</span></button>
-  <button type="button" class="th" data-set-theme="forest"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Misty Forest</b><span data-i18n="t87">Green-grey, moss</span></button>
-  <button type="button" class="th" data-set-theme="paper"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Paper</b><span data-i18n="t88">Light paper, orange</span></button>
+<p class="after" data-i18n="t346">The full list of functions is in the <a href="https://github.com/senzukisu/kagero/blob/main/docs/plugins/README.md" target="_blank" rel="noopener">plugin documentation</a>.</p></section>
+<section class="wrap sec" id="themes"><div class="sec__head"><h2 data-i18n="t347">Built-in themes</h2><p data-i18n="t348">Try them on this page.</p></div><div class="themes">
+  <button type="button" class="th" data-set-theme="ember"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Kagero Ember</b><span data-i18n="t97">Dark workshop, warm amber</span></button>
+  <button type="button" class="th" data-set-theme="sakura"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Night Sakura</b><span data-i18n="t98">Dark plum, sakura pink</span></button>
+  <button type="button" class="th" data-set-theme="forest"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Misty Forest</b><span data-i18n="t99">Green-grey, moss</span></button>
+  <button type="button" class="th" data-set-theme="paper"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Paper</b><span data-i18n="t100">Light paper, orange</span></button>
 </div>
 </section>
-<section class="wrap sec two" id="own-theme"><div><h2 data-i18n="t255">Your own theme</h2><ol class="plain">
-  <li data-i18n="t256">Open Settings → Themes and click <b>Export…</b> on any theme.</li>
-  <li data-i18n="t257">Change the name and the 17 colours in the JSON file.</li>
-  <li data-i18n="t258">Bring it back with <b>Import Theme…</b> and click <b>Preview</b>.</li></ol>
-  <p data-i18n="t259">Kagero refuses a theme whose text would be too hard to read, and says why.</p></div>
-  <img class="shot" src="assets/shots/settings-themes.webp" width="1033" height="817" loading="lazy" alt="Settings, Themes page" data-i18n-attr="alt:t233"></section>
+<section class="wrap sec two" id="own-theme"><div><h2 data-i18n="t349">Your own theme</h2><ol class="plain">
+  <li data-i18n="t350">Open Settings → Appearance and click <b>Export…</b> on any theme.</li>
+  <li data-i18n="t351">Change the name and the 17 colours in the JSON file.</li>
+  <li data-i18n="t352">Bring it back with <b>Import Theme…</b> and click <b>Preview</b>.</li></ol>
+  <p data-i18n="t353">Kagero refuses a theme whose text would be too hard to read, and says why.</p></div>
+  <img class="shot" src="assets/shots/settings-appearance.webp" width="1058" height="867" loading="lazy" alt="Settings, Appearance page" data-i18n-attr="alt:t327"></section>
 
   </main>
   <footer class="foot">
@@ -118,21 +119,21 @@ return commands</code></pre></div></div>
     <div class="foot__in">
       <div class="foot__about">
         <strong class="px">Kagero <span lang="ja">陽炎</span></strong>
-        <p data-i18n="t94">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
+        <p data-i18n="t106">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
       </div>
       <ul class="foot__links">
-        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t95">Source code</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t96">Report a bug</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t97">Documentation</a></li>
+        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t107">Source code</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t108">Report a bug</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t109">Documentation</a></li>
         <li><a href="https://senzukisu.github.io/">Senzuki</a></li>
         <li><a href="https://senzukisu.github.io/mizu/">Mizu</a></li>
         <li><a href="https://senzukisu.github.io/reicod/">ReiCod</a></li>
       </ul>
-      <p class="foot__fine" data-i18n="t98">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
+      <p class="foot__fine" data-i18n="t110">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
     </div>
   </footer>
-  <script src="data.js?v=20261222233505"></script>
-  <script src="i18n.js?v=20261222233505"></script>
-  <script src="app.js?v=20261222233505"></script>
+  <script src="data.js?v=20261226033549"></script>
+  <script src="i18n.js?v=20261226033549"></script>
+  <script src="app.js?v=20261226033549"></script>
 </body>
 </html>

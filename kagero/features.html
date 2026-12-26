@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Features · Kagero</title>
   <meta name="title-ru" content="Возможности · Kagero">
-  <meta name="description" content="Everything in Kagero 0.4.5: brushes, symmetry, dithering, layers, palettes, frame tags, onion skin, GIF, WebP and sprite sheet export.">
-  <meta name="description-ru" content="Всё, что есть в Kagero 0.4.5: кисти, симметрия, дизеринг, слои, палитры, теги кадров, луковая кожа, экспорт GIF, WebP и спрайт-листов.">
+  <meta name="description" content="Everything in Kagero: brushes, pixel text, pen pressure, symmetry, dithering, layers, palettes, onion skin, GIF, WebP and sprite sheet export.">
+  <meta name="description-ru" content="Всё, что есть в Kagero: кисти, пиксельный текст, нажим пера, симметрия, дизеринг, слои, палитры, луковая кожа, экспорт GIF, WebP и спрайт-листов.">
   <meta name="theme-color" content="#17191f">
   <meta property="og:site_name" content="Kagero">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Features · Kagero">
-  <meta property="og:description" content="Everything in Kagero 0.4.5: brushes, symmetry, dithering, layers, palettes, frame tags, onion skin, GIF, WebP and sprite sheet export.">
+  <meta property="og:description" content="Everything in Kagero: brushes, pixel text, pen pressure, symmetry, dithering, layers, palettes, onion skin, GIF, WebP and sprite sheet export.">
   <meta property="og:image" content="https://senzukisu.github.io/kagero/assets/og.png">
   <meta property="og:url" content="https://senzukisu.github.io/kagero/features.html">
   <meta name="twitter:card" content="summary_large_image">
@@ -19,20 +19,21 @@
   <link rel="icon" href="assets/kagero.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple.png">
   <link rel="preload" href="assets/fonts/KageroPixel.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261222233505">
+  <link rel="stylesheet" href="style.css?v=20261226033549">
   <script>try{var t=localStorage.getItem("kagero-theme");if(/^(ember|sakura|forest|paper)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".menu a, .go a, .brand"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="features">
-  <a class="skip" href="#main" data-i18n="t31">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="t32">Skip to content</a>
   <header class="bar" id="bar">
     <a class="brand" href="./" aria-label="Kagero, home" data-i18n-attr="aria-label:t1"><img src="assets/logo.png" alt="" width="32" height="32"><span>Kagero</span></a>
     <nav class="menu" id="menu" aria-label="Pages" data-i18n-attr="aria-label:t2">
-      <a aria-current="page" href="features.html" data-i18n="t32">Features</a>
-      <a href="guide.html" data-i18n="t33">Guide</a>
-      <a href="plugins.html" data-i18n="t34">Plugins & themes</a>
-      <a href="download.html" data-i18n="t35">Download</a>
-      <a href="faq.html" data-i18n="t36">FAQ</a>
+      <a aria-current="page" href="features.html" data-i18n="t33">Features</a>
+      <a href="guide.html" data-i18n="t34">Guide</a>
+      <a href="palettes.html" data-i18n="t35">Palettes</a>
+      <a href="plugins.html" data-i18n="t36">Plugins & themes</a>
+      <a href="download.html" data-i18n="t37">Download</a>
+      <a href="faq.html" data-i18n="t38">FAQ</a>
     </nav>
     <div class="bar__tools">
       <button class="tbtn lang" id="lang" type="button"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
@@ -50,94 +51,125 @@
     </div>
   </header>
   <main id="main">
-<section class="wrap top"><h1 data-i18n="t105">What's inside</h1><p class="lead" data-i18n="t106">Everything here is in version 0.4.5 and works today. What is still missing is listed at the bottom.</p></section>
+<section class="wrap top"><h1 data-i18n="t119">What's inside</h1><p class="lead" data-i18n="t120">Everything here is in the latest version and works today. What is still missing is listed at the bottom.</p></section>
 <div class="wrap docs">
-  <nav class="side" aria-label="On this page" data-i18n-attr="aria-label:t99">
-    <a href="#draw" data-i18n="t49">Draw</a><a href="#select" data-i18n="t107">Select</a><a href="#layers" data-i18n="t50">Layers</a><a href="#colour" data-i18n="t108">Colour</a><a href="#animate" data-i18n="t51">Animate</a><a href="#export" data-i18n="t53">Export</a><a href="#comfort" data-i18n="t109">Comfort</a><a href="#video" data-i18n="t110">Video</a><a href="#missing" data-i18n="t111">Not yet</a>
+  <nav class="side" aria-label="On this page" data-i18n-attr="aria-label:t111">
+    <a href="#draw" data-i18n="t51">Draw</a><a href="#text" data-i18n="t21">Text</a><a href="#select" data-i18n="t121">Select</a><a href="#layers" data-i18n="t52">Layers</a><a href="#colour" data-i18n="t122">Colour</a><a href="#animate" data-i18n="t53">Animate</a><a href="#export" data-i18n="t55">Export</a><a href="#input" data-i18n="t123">Pen and touch</a><a href="#comfort" data-i18n="t124">Comfort</a><a href="#experiments" data-i18n="t125">Experiments</a><a href="#video" data-i18n="t126">Video</a><a href="#missing" data-i18n="t127">Not yet</a>
   </nav>
   <div class="docs__body">
-    <section id="draw"><h2 data-i18n="t49">Draw</h2>
-      <p data-i18n="t112">Fast strokes are joined into continuous lines, and an amber outline shows exactly which pixels will change.</p>
-      <img class="shot" src="assets/shots/tiled-view.webp" width="1500" height="681" loading="lazy" alt="Tiled view: the picture repeated in a 3 by 3 grid" data-i18n-attr="alt:t100">
+    <section id="draw"><h2 data-i18n="t51">Draw</h2>
+      <p data-i18n="t128">Fast strokes are joined into continuous lines, and an amber outline shows exactly which pixels will change.</p>
+      <img class="shot" src="assets/shots/workspace-map.webp" width="1920" height="1020" loading="lazy" alt="The Kagero window: tools on the left, colours and layers on the right, frames below" data-i18n-attr="alt:t112">
       <dl class="specs">
-        <div><dt data-i18n="t113">Brushes</dt><dd data-i18n="t114">Square, round, or your own shape made from a selection. 1 to 32 px, custom ones up to 64×64.</dd></div>
-        <div><dt data-i18n="t115">Symmetry</dt><dd data-i18n="t116">Mirror left to right, top to bottom, or both at once.</dd></div>
-        <div><dt data-i18n="t117">Dithering</dt><dd data-i18n="t118">25%, checker 50% or 75%. The pattern follows the image grid, so strokes line up.</dd></div>
-        <div><dt data-i18n="t8">Fill</dt><dd data-i18n="t119">With tolerance, for a connected area or every similar pixel, reading one layer or all of them.</dd></div>
-        <div><dt data-i18n="t120">Shapes</dt><dd data-i18n="t121">Line, rectangle, ellipse and polygon, outlined or filled.</dd></div>
-        <div><dt data-i18n="t122">Tiled view</dt><dd data-i18n="t123">Experimental: see how a tile repeats while you draw it.</dd></div>
+        <div><dt data-i18n="t129">Brushes</dt><dd data-i18n="t130">Square, round, or your own shape: select it and press <kbd>Ctrl</kbd> <kbd>B</kbd>. Kagero keeps up to 64 of yours, each up to 64×64 px.</dd></div>
+        <div><dt data-i18n="t131">Symmetry</dt><dd data-i18n="t132">Mirror left to right, top to bottom, or both at once.</dd></div>
+        <div><dt data-i18n="t133">Dithering</dt><dd data-i18n="t134">25%, checker 50% or 75%. The pattern follows the image grid, so strokes line up.</dd></div>
+        <div><dt data-i18n="t8">Fill</dt><dd data-i18n="t135">With tolerance, for a connected area or every similar pixel, reading one layer or all of them.</dd></div>
+        <div><dt data-i18n="t136">Shapes</dt><dd data-i18n="t137">Line, rectangle, ellipse and polygon, outlined or filled.</dd></div>
+        <div><dt data-i18n="t138">Clean thin lines</dt><dd data-i18n="t139">Pixel-perfect mode skips the doubled pixel in corners at 1 px.</dd></div>
+        <div><dt data-i18n="t140">Your own grid</dt><dd data-i18n="t141">Any cell from 2 to 512 px, so 16×16 tiles are easy to see. <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>G</kbd></dd></div>
       </dl></section>
-    <section id="select"><h2 data-i18n="t107">Select</h2>
-      <p data-i18n="t124">Rectangle, lasso and magic wand. Hold Shift to add, Alt to subtract, both to intersect.</p>
-      <img class="shot" src="assets/shots/selection.webp" width="1375" height="700" loading="lazy" alt="Selected flame with a dashed border" data-i18n-attr="alt:t101">
-      <p data-i18n="t125">Move, copy, flip and rotate by 90°. Nudge with the arrow keys by 1 px, or by 10 px with Shift. The status shows the size: here, 28 px in an 8×7 box.</p></section>
-    <section id="layers"><h2 data-i18n="t50">Layers</h2>
-      <div class="duo"><img class="shot" src="assets/shots/side-panel.webp" width="375" height="505" loading="lazy" alt="Colours and layers panel" data-i18n-attr="alt:t102"><ul class="ticks">
-        <li data-i18n="t126">The list of layers is shared by all frames, the picture on each layer is not.</li>
-        <li data-i18n="t127">Opacity never changes the pixels, so 100% always brings them back.</li>
-        <li data-i18n="t128">Alpha lock lets you shade inside a shape without leaving it.</li>
-        <li data-i18n="t129">Merge down works in every frame at once and is one undo step.</li>
-        <li data-i18n="t130">Canvas size and crop with handles.</li></ul></div></section>
-    <section id="colour"><h2 data-i18n="t108">Colour</h2>
-      <p data-i18n="t131">Four palettes are built in. This is the default one, Kagero Ember. Click a colour to copy it.</p>
+    <section id="text"><h2 data-i18n="t21">Text</h2>
+      <p data-i18n="t142">Press <kbd>T</kbd>, click and type. You see real pixels while you write, and you can drag the words where you want them.</p>
+      <img class="shot" src="assets/shots/text-tool.webp" width="1375" height="700" loading="lazy" alt="The Text tool: the word HELLO above the spirit" data-i18n-attr="alt:t113">
+      <dl class="specs">
+        <div><dt data-i18n="t143">Fonts</dt><dd data-i18n="t144">Kagero Pixel, Small and Tiny, all with Latin and Cyrillic letters. Tiny has capitals only. <b>Load Font…</b> takes any .ttf or .otf.</dd></div>
+        <div><dt data-i18n="t145">Outline</dt><dd data-i18n="t146">One pixel around the letters, in the second colour.</dd></div>
+        <div><dt data-i18n="t147">Size</dt><dd data-i18n="t148">Whole-number enlarging, so the letters stay sharp.</dd></div>
+        <div><dt data-i18n="t149">Lines</dt><dd data-i18n="t150">Left, centre or right, with your own spacing between letters and lines.</dd></div>
+      </dl></section>
+    <section id="select"><h2 data-i18n="t121">Select</h2>
+      <p data-i18n="t151">Rectangle, lasso and magic wand. Hold Shift to add, Alt to subtract, both to intersect.</p>
+      <img class="shot" src="assets/shots/selection.webp" width="1375" height="700" loading="lazy" alt="Selected flame with a dashed border" data-i18n-attr="alt:t114">
+      <p data-i18n="t152">Every drawing tool stays inside the selection. Drag any selection, copy it, flip it or rotate it by 90°. The arrow keys nudge it by 1 px, or by 10 px with Shift.</p></section>
+    <section id="layers"><h2 data-i18n="t52">Layers</h2>
+      <div class="duo"><img class="shot" src="assets/shots/side-panel.webp" width="375" height="505" loading="lazy" alt="Colours and layers panel" data-i18n-attr="alt:t115"><ul class="ticks">
+        <li data-i18n="t153">The list of layers is shared by all frames, the picture on each layer is not.</li>
+        <li data-i18n="t154">Opacity never changes the pixels, so 100% always brings them back.</li>
+        <li data-i18n="t155">Alpha lock lets you shade inside a shape without leaving it.</li>
+        <li data-i18n="t156">Merge down works in every frame at once and is one undo step.</li>
+        <li data-i18n="t157">Canvas size and crop with handles.</li></ul></div></section>
+    <section id="colour"><h2 data-i18n="t122">Colour</h2>
+      <p data-i18n="t158">Four palettes are built in. This is the default one, Kagero Ember. Click a colour to copy it.</p>
       <div class="pal" id="pal"></div><p class="fine" id="palMsg" aria-live="polite"></p>
-      <p data-i18n="t132">Import and export palettes as GIMP .gpl or HEX, make one from any image, or convert a drawing to the nearest colours of a palette with a before and after preview.</p></section>
-    <section id="animate"><h2 data-i18n="t51">Animate</h2>
-      <img class="shot shot--flat" src="assets/shots/timeline.webp" width="1920" height="218" loading="lazy" alt="Timeline with two tags, rise and fall, above eight frames" data-i18n-attr="alt:t103">
+      <p data-i18n="t159">There are more on the <a href="palettes.html">palette page</a>: one click and a palette is in Kagero.</p>
+      <p data-i18n="t160">Import and export palettes as GIMP .gpl or HEX, make one from any image, or convert a drawing to the nearest colours of a palette with a before and after preview.</p></section>
+    <section id="animate"><h2 data-i18n="t53">Animate</h2>
+      <img class="shot shot--flat" src="assets/shots/timeline.webp" width="1920" height="218" loading="lazy" alt="Timeline with two tags, rise and fall, above eight frames" data-i18n-attr="alt:t116">
       <dl class="specs">
-        <div><dt data-i18n="t133">Timing</dt><dd data-i18n="t134">Each frame lasts from 10 ms to 60 s. Or preview everything at a fixed 1 to 60 fps.</dd></div>
-        <div><dt data-i18n="t11">Onion skin</dt><dd data-i18n="t135">Warm for the previous frame, cool for the next, 5 to 90% strong. Never saved, never exported.</dd></div>
-        <div><dt data-i18n="t136">Tags</dt><dd data-i18n="t137">Name a range of frames, loop only it, export only it.</dd></div>
-        <div><dt data-i18n="t52">Preview</dt><dd data-i18n="t138">Follows the real clock, so a busy computer doesn't slow it down.</dd></div>
+        <div><dt data-i18n="t161">Timing</dt><dd data-i18n="t162">Each frame lasts from 10 ms to 60 s. Or preview everything at a fixed 1 to 60 fps.</dd></div>
+        <div><dt data-i18n="t11">Onion skin</dt><dd data-i18n="t163">Warm for the previous frame, cool for the next, 5 to 90% strong. Never saved, never exported.</dd></div>
+        <div><dt data-i18n="t164">Tags</dt><dd data-i18n="t165">Name a range of frames, loop only it, export only it.</dd></div>
+        <div><dt data-i18n="t54">Preview</dt><dd data-i18n="t166">Follows the real clock, so a busy computer doesn't slow it down.</dd></div>
       </dl></section>
-    <section id="export"><h2 data-i18n="t53">Export</h2>
-      <p data-i18n="t139">One dialog with three tabs, a live preview and the final size. It works in the background, so you can keep drawing.</p>
-      <div class="scroller"><table class="tbl"><thead><tr><th data-i18n="t140">Format</th><th data-i18n="t141">Transparency</th><th data-i18n="t142">Good for</th></tr></thead><tbody>
-        <tr><td>PNG</td><td data-i18n="t143">Full</td><td data-i18n="t144">Game sprites, anything you'll edit again</td></tr>
-        <tr><td>JPEG</td><td data-i18n="t145">None</td><td data-i18n="t146">Quick previews</td></tr>
-        <tr><td>WebP</td><td data-i18n="t143">Full</td><td data-i18n="t147">The web, usually smaller than PNG</td></tr>
-        <tr><td>GIF</td><td data-i18n="t148">On or off per pixel</td><td data-i18n="t149">Sharing, up to 255 colours</td></tr>
-        <tr><td data-i18n="t150">Animated WebP</td><td data-i18n="t143">Full</td><td data-i18n="t151">Animations without the GIF limits</td></tr>
-        <tr><td data-i18n="t152">Sprite sheet</td><td data-i18n="t143">Full</td><td data-i18n="t153">Strip, grid or packed, with JSON</td></tr></tbody></table></div>
-      <div class="duo duo--even"><img class="shot" src="assets/shots/export-gif.webp" width="933" height="949" loading="lazy" alt="Export dialog, Animation tab" data-i18n-attr="alt:t104"><img class="shot" src="assets/shots/export-sheet.webp" width="965" height="952" loading="lazy" alt="Export dialog, Sprite Sheet tab" data-i18n-attr="alt:t20"></div></section>
-    <section id="comfort"><h2 data-i18n="t109">Comfort</h2><ul class="ticks">
-      <li data-i18n="t154">Autosave, and your work comes back after a crash.</li>
-      <li data-i18n="t155">Every shortcut can be changed, with a search by action or key.</li>
-      <li data-i18n="t156">Pan with two fingers and pinch to zoom on a touchpad.</li>
-      <li data-i18n="t157">Updates are optional and signed. The previous version is kept to go back to.</li>
-      <li data-i18n="t158">Discord status is optional.</li>
-      <li data-i18n="t159">No account, no cloud. Everything works offline.</li></ul></section>
-    <section id="video"><h2 data-i18n="t160">See it in motion</h2><figure class="win promo">
-  <div class="win__bar"><img src="assets/logo.png" alt="" width="16" height="16"><span>kagero-promo.mp4</span><small>0:39</small></div>
+    <section id="export"><h2 data-i18n="t55">Export</h2>
+      <p data-i18n="t167">One window with three tabs. The big preview stays put while you scroll the options, and the final size is always in sight. Export runs in the background, so you can keep drawing.</p>
+      <div class="scroller"><table class="tbl"><thead><tr><th data-i18n="t168">Format</th><th data-i18n="t169">Transparency</th><th data-i18n="t170">Good for</th></tr></thead><tbody>
+        <tr><td>PNG</td><td data-i18n="t171">Full</td><td data-i18n="t172">Game sprites, anything you'll edit again</td></tr>
+        <tr><td>JPEG</td><td data-i18n="t173">None</td><td data-i18n="t174">Quick previews</td></tr>
+        <tr><td>WebP</td><td data-i18n="t171">Full</td><td data-i18n="t175">The web, usually smaller than PNG</td></tr>
+        <tr><td>GIF</td><td data-i18n="t176">On or off per pixel</td><td data-i18n="t177">Sharing, up to 255 colours</td></tr>
+        <tr><td data-i18n="t178">Animated WebP</td><td data-i18n="t171">Full</td><td data-i18n="t179">Animations without the GIF limits</td></tr>
+        <tr><td data-i18n="t180">Sprite sheet</td><td data-i18n="t171">Full</td><td data-i18n="t181">Strip, grid or packed, with JSON</td></tr></tbody></table></div>
+      <div class="duo duo--even"><img class="shot" src="assets/shots/export-gif.webp" width="1008" height="867" loading="lazy" alt="Export dialog, Animation tab" data-i18n-attr="alt:t117"><img class="shot" src="assets/shots/export-sheet.webp" width="1014" height="867" loading="lazy" alt="Export dialog, Sprite Sheet tab" data-i18n-attr="alt:t20"></div></section>
+    <section id="input"><h2 data-i18n="t123">Pen and touch</h2>
+      <dl class="specs">
+        <div><dt data-i18n="t182">Pen pressure</dt><dd data-i18n="t183">A light touch draws a thin line. Works for the Pencil and the Eraser, through Windows Ink.</dd></div>
+        <div><dt data-i18n="t184">Two fingers</dt><dd data-i18n="t185">Move and zoom the canvas, on a touchscreen or a touchpad.</dd></div>
+        <div><dt data-i18n="t186">Taps</dt><dd data-i18n="t187">On a touchscreen, tap with two fingers to undo and with three to redo.</dd></div>
+        <div><dt data-i18n="t188">Resting hand</dt><dd data-i18n="t189">Let only the pen draw, and one finger will move the view.</dd></div>
+      </dl></section>
+    <section id="comfort"><h2 data-i18n="t124">Comfort</h2><ul class="ticks">
+      <li data-i18n="t190">Autosave, and your work comes back after a crash.</li>
+      <li data-i18n="t191">Every shortcut can be changed, with a search by action or key.</li>
+      <li data-i18n="t192">Forgot where something is? <kbd>Ctrl</kbd> <kbd>K</kbd> and a few letters find any command.</li>
+      <li data-i18n="t193">The interface can be 100 to 200% in size, the canvas stays sharp.</li>
+      <li data-i18n="t194">One search field covers all the settings, and every page has its own reset.</li>
+      <li data-i18n="t195">Updates are optional and signed. The previous version is kept to go back to.</li>
+      <li data-i18n="t196">Discord status is optional.</li>
+      <li data-i18n="t197">No account, no cloud. Everything works offline.</li></ul></section>
+    <section id="experiments"><h2 data-i18n="t125">Experiments</h2>
+      <p data-i18n="t198">Still being tested, so all of them start turned off. Your projects are never affected. They live in <b>Settings → Experimental</b>.</p>
+      <img class="shot" src="assets/shots/tiled-view.webp" width="1500" height="681" loading="lazy" alt="Tiled view: the picture repeated in a 3 by 3 grid" data-i18n-attr="alt:t118">
+      <dl class="specs">
+        <div><dt data-i18n="t199">Smooth strokes</dt><dd data-i18n="t200">The brush follows your hand as if on a short string, so lines get calmer.</dd></div>
+        <div><dt data-i18n="t201">Preview window</dt><dd data-i18n="t202">The sprite at 1× to 8× while you work zoomed in.</dd></div>
+        <div><dt data-i18n="t203">Reference picture</dt><dd data-i18n="t204">Any picture beside the canvas. Click it to pick a colour.</dd></div>
+        <div><dt data-i18n="t205">Tiled view</dt><dd data-i18n="t206">See how a tile repeats while you draw it.</dd></div>
+        <div><dt data-i18n="t207">Pixel font</dt><dd data-i18n="t208">Kagero Pixel for the whole interface, like the headings on this site.</dd></div>
+      </dl></section>
+    <section id="video"><h2 data-i18n="t209">See it in motion</h2><figure class="win promo">
+  <div class="win__bar"><img src="assets/logo.png" alt="" width="16" height="16"><span>kagero-promo.mp4</span><small>0:45</small></div>
   <div class="promo__box">
     <video preload="none" playsinline poster="assets/promo.webp" width="1920" height="1080" src="assets/promo.mp4" aria-label="Kagero promo video" data-i18n-attr="aria-label:t16"></video>
-    <button class="promo__play" type="button"><i aria-hidden="true"></i><span data-i18n="t48">Play with sound</span></button>
+    <button class="promo__play" type="button"><i aria-hidden="true"></i><span data-i18n="t50">Play with sound</span></button>
   </div>
   <figcaption class="chap" role="group" aria-label="Jump to a part of the video" data-i18n-attr="aria-label:t17">
-    <button type="button" data-t="5" data-i18n="t49">Draw</button>
-    <button type="button" data-t="14.6" data-i18n="t50">Layers</button>
-    <button type="button" data-t="17" data-i18n="t51">Animate</button>
-    <button type="button" data-t="20.4" data-i18n="t52">Preview</button>
-    <button type="button" data-t="24.2" data-i18n="t53">Export</button>
-    <button type="button" data-t="30" data-i18n="t54">Make it yours</button>
+    <button type="button" data-t="5.5" data-i18n="t51">Draw</button>
+    <button type="button" data-t="14.2" data-i18n="t21">Text</button>
+    <button type="button" data-t="18.4" data-i18n="t52">Layers</button>
+    <button type="button" data-t="20.4" data-i18n="t35">Palettes</button>
+    <button type="button" data-t="22.5" data-i18n="t53">Animate</button>
+    <button type="button" data-t="26" data-i18n="t54">Preview</button>
+    <button type="button" data-t="29.5" data-i18n="t55">Export</button>
+    <button type="button" data-t="35.5" data-i18n="t56">Make it yours</button>
   </figcaption>
 </figure>
 </section>
-    <section id="missing"><h2 data-i18n="t111">Not yet</h2><p data-i18n="t161">Kagero is in beta. These are the known limits and the version that should fix them.</p>
+    <section id="missing"><h2 data-i18n="t127">Not yet</h2><p data-i18n="t210">Kagero is in beta. These are the known limits and the version that should fix them.</p>
       <div class="scroller"><table class="tbl"><tbody>
-        <tr><td data-i18n="t162">Pencil and shapes ignore the selection, only Fill stays inside</td><td>0.5</td></tr>
-        <tr><td data-i18n="t163">Lasso and wand selections move only with the arrow keys</td><td>0.5</td></tr>
-        <tr><td data-i18n="t164">Custom brushes are lost when you close the program</td><td>0.5</td></tr>
-        <tr><td data-i18n="t165">Plugins see only the active layer</td><td>0.8</td></tr>
-        <tr><td data-i18n="t166">2048×2048 px, 64 layers and 1000 frames at most</td><td>0.9</td></tr>
-        <tr><td data-i18n="t167">The interface is in English only</td><td>0.9</td></tr>
-        <tr><td data-i18n="t168">Windows only; Linux comes first, macOS later</td><td>1.0</td></tr></tbody></table></div></section>
+        <tr><td data-i18n="t211">Placed text turns into pixels and can't be edited as text again</td><td data-i18n="t212">no date</td></tr>
+        <tr><td data-i18n="t213">Pen pressure changes the size only, not the opacity</td><td data-i18n="t212">no date</td></tr>
+        <tr><td data-i18n="t214">Plugins see only the active layer</td><td>0.8</td></tr>
+        <tr><td data-i18n="t215">2048×2048 px, 64 layers and 1000 frames at most</td><td>0.9</td></tr>
+        <tr><td data-i18n="t216">The interface is in English only</td><td>0.9</td></tr>
+        <tr><td data-i18n="t217">Windows only; Linux comes first, macOS later</td><td>1.0</td></tr></tbody></table></div></section>
   </div>
 </div>
 <section class="wrap end">
-  <h2 data-i18n="t90">Open a blank 32×32</h2>
-  <p data-i18n="t91">One 10 MB installer. No account, no trial, nothing to pay for later.</p>
-  <div class="acts"><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/download/v0.4.5/kagero-0.4.5-setup.exe" data-i18n="t92">Download for Windows</a><a class="btn" href="guide.html" data-i18n="t93">Make your first animation</a></div>
+  <h2 data-i18n="t102">Open a blank 32×32</h2>
+  <p data-i18n="t103">One 10 MB installer. No account, no trial, nothing to pay for later.</p>
+  <div class="acts"><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest" data-i18n="t104">Download for Windows</a><a class="btn" href="guide.html" data-i18n="t105">Make your first animation</a></div>
 </section>
 
 
@@ -147,21 +179,21 @@
     <div class="foot__in">
       <div class="foot__about">
         <strong class="px">Kagero <span lang="ja">陽炎</span></strong>
-        <p data-i18n="t94">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
+        <p data-i18n="t106">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
       </div>
       <ul class="foot__links">
-        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t95">Source code</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t96">Report a bug</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t97">Documentation</a></li>
+        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t107">Source code</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t108">Report a bug</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t109">Documentation</a></li>
         <li><a href="https://senzukisu.github.io/">Senzuki</a></li>
         <li><a href="https://senzukisu.github.io/mizu/">Mizu</a></li>
         <li><a href="https://senzukisu.github.io/reicod/">ReiCod</a></li>
       </ul>
-      <p class="foot__fine" data-i18n="t98">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
+      <p class="foot__fine" data-i18n="t110">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
     </div>
   </footer>
-  <script src="data.js?v=20261222233505"></script>
-  <script src="i18n.js?v=20261222233505"></script>
-  <script src="app.js?v=20261222233505"></script>
+  <script src="data.js?v=20261226033549"></script>
+  <script src="i18n.js?v=20261226033549"></script>
+  <script src="app.js?v=20261226033549"></script>
 </body>
 </html>

@@ -237,11 +237,18 @@
       if (!r || !r.v) return;
       $$("[data-rel]").forEach(function (n) { var k = n.dataset.rel; if (k === "version") n.textContent = r.v; else if (k === "date") n.textContent = new Date(r.d).toLocaleDateString(tr("en-GB", "ru-RU"), { day: "numeric", month: "long", year: "numeric" }); else if ((k === "setup" || k === "zip") && r[k]) n.href = r[k][0]; else if (k === "setupsize" && r.setup) n.textContent = size(r.setup[1]); else if (k === "zipsize" && r.zip) n.textContent = size(r.zip[1]); });
     }
-    var cur = c && c.v ? c : { v: "0.4.5", d: "2026-12-22T13:33:47Z" }; show(cur); document.addEventListener("kg-lang", function () { show(cur); });
+    var LATEST = "https://github.com/senzukisu/kagero/releases/latest", cur = c && c.v ? c : null;
+    // a stage of the road is done when the latest version has reached it
+    function road(v) { var li = $$(".road [data-v]").filter(function (n) { return +n.dataset.v <= parseFloat(v); }).pop(); $$(".road [data-v]").forEach(function (n) { n.classList.toggle("is-now", n === li); }); }
+    var fill = show; show = function (r) { fill(r); if (r && r.v) road(r.v); };
+    show(cur); document.addEventListener("kg-lang", function () { show(cur); });
     if (c && Date.now() - c.t < 18e5) return;
     fetch("https://api.github.com/repos/senzukisu/kagero/releases/latest").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       var find = function (re) { var a = (j.assets || []).filter(function (a) { return re.test(a.name); })[0]; return a && /^https:\/\/github\.com\/senzukisu\/kagero\//.test(a.browser_download_url) ? [a.browser_download_url, a.size] : null; };
       cur = { t: Date.now(), v: String(j.tag_name).replace(/^v/, ""), d: j.published_at, setup: find(/setup\.exe$/), zip: find(/windows-x64\.zip$/) }; store.set(KEY, JSON.stringify(cur)); show(cur);
-    }).catch(function () {});
+    }).catch(function () { $$("[data-rel=setup],[data-rel=zip]").forEach(function (n) { n.href = LATEST; }); });
   })();
+  // a link to one question opens it
+  function openAt() { var n = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (n && n.tagName === "DETAILS") n.open = true; }
+  addEventListener("hashchange", openAt); openAt();
 })();
