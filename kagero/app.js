@@ -46,6 +46,34 @@
   $$("[data-set-theme]").forEach(function (b) { b.addEventListener("click", function () { root.dataset.theme = b.dataset.setTheme; store.set("kagero-theme", b.dataset.setTheme); readChk(); mark(); onTheme.forEach(function (f) { f(); }); if (b.closest(".pick")) { openPick(false); tb.focus(); } }); });
   mark();
 
+  /* screenshots are wide, so a tap opens them large and they can be moved around */
+  var zoom = $("#zoom");
+  if (zoom && zoom.showModal) (function () {
+    var img = $("img", zoom), room = $(".zoom__in", zoom), from = null;
+    function open(n) {
+      from = n; img.src = n.currentSrc || n.src; img.alt = n.alt; var w = n.naturalWidth || +n.getAttribute("width"), h = n.naturalHeight || +n.getAttribute("height");
+      img.style.width = Math.min(w, Math.max(innerWidth, Math.min(innerHeight * .8 * w / h, 1100))) + "px"; zoom.showModal(); room.scrollLeft = (room.scrollWidth - room.clientWidth) / 2; room.scrollTop = 0;
+    }
+    $$("img.shot").forEach(function (n) {
+      if (n.closest("a,button")) return; n.tabIndex = 0; n.setAttribute("role", "button"); n.classList.add("is-zoom");
+      n.addEventListener("click", function () { open(n); }); n.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open(n); } });
+    });
+    $(".zoom__x", zoom).addEventListener("click", function () { zoom.close(); });
+    zoom.addEventListener("click", function (e) { if (e.target === zoom || e.target === room) zoom.close(); });
+    zoom.addEventListener("close", function () { if (from) from.focus({ preventScroll: true }); });
+  })();
+
+  /* Kagero is a Windows program: a phone gets a way to send the page to a computer */
+  var phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform || "") && navigator.maxTouchPoints > 1), toPc = $("#toPc");
+  if (phone && toPc) {
+    toPc.hidden = false;
+    $("button", toPc).addEventListener("click", function () {
+      var url = "https://senzukisu.github.io/kagero/download.html", say = function (s) { $("[role=status]", toPc).textContent = s; };
+      if (navigator.share) navigator.share({ title: "Kagero", url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say(tr("Copied", "Скопировано")); }, function () { say(url); }); else say(url);
+    });
+  }
+
   /* promo */
   $$(".promo").forEach(function (p) {
     var v = $("video", p), ch = $$("[data-t]", p);
@@ -182,6 +210,13 @@
   /* shortcuts */
   if ($("#keys")) (function () {
     var rows = $$(".key"), inp = $("#keyFind");
+    // on a phone the groups are closed at first, the list is long
+    var slim = matchMedia("(max-width:620px)"), heads = $$(".keys__h");
+    function fold(b, shut) { b.closest("section").classList.toggle("is-shut", shut); b.setAttribute("aria-expanded", !shut); }
+    function folds() { heads.forEach(function (b, i) { b.disabled = !slim.matches; fold(b, slim.matches && i > 0); }); }
+    heads.forEach(function (b) { b.addEventListener("click", function () { fold(b, !b.closest("section").classList.contains("is-shut")); }); });
+    folds(); if (slim.addEventListener) slim.addEventListener("change", folds);
+    inp.addEventListener("input", function () { if (slim.matches && inp.value.trim()) heads.forEach(function (b) { fold(b, false); }); });
     inp.addEventListener("input", function () { var q = inp.value.trim().toLowerCase().replace(/\s*\+\s*/g, "+"), any = false; rows.forEach(function (r) { r.hidden = q && r.dataset.find.indexOf(q) < 0; if (!r.hidden) any = true; }); $$("#keys section").forEach(function (s) { s.hidden = !$(".key:not([hidden])", s); }); $("#keyNone").hidden = any; });
     var map = { Escape: "Esc", Comma: ",", Period: ".", BracketLeft: "[", BracketRight: "]", Equal: "+", Minus: "-", NumpadAdd: "+", NumpadSubtract: "-", NumpadEnter: "Enter" };
     document.addEventListener("keydown", function (e) {
@@ -223,6 +258,13 @@
     root.style.setProperty("--ground", "url(" + c.toDataURL() + ")");
     var w = $("#walker"), x = w.getContext("2d"), i = 0, dir = 1, pos = 0, last = 0, seen = false;
     var FR = (saved() || SPIRIT).map(function (f) { var o = f.slice(); for (var k = G * N; k < N * N; k++) o[k] = 255; return o; });
+    // a hat for the winter weeks: it sits on the first wide row, whatever the flame does
+    if (root.classList.contains("winter") && !saved()) FR.forEach(function (o) {
+      for (var y = 0, n = 0, l = 0; y < N; y++) { n = 0; l = -1; for (var a = 0; a < N; a++) if (o[y * N + a] !== 255) { if (l < 0) l = a; n = a - l + 1; } if (n >= 11) break; }
+      if (y >= N || y < 9) return; for (var k = 0; k < y * N; k++) o[k] = 255;
+      var m = l + (n >> 1); [[2, 1, 10], [4, 0, 10], [6, 0, 10], [8, 0, 10], [10, 0, 10], [n, 0, 7], [n + 2, 0, 7]].forEach(function (r, i) { for (var a = 0; a < r[0]; a++) { var c = r[2] === 10 && a < r[0] / 4 ? 9 : r[2] === 7 && a < 2 ? 6 : r[2]; o[(y - 6 + i) * N + m - (r[0] >> 1) + a + r[1]] = c; } });
+      [[1, -8], [2, -8], [1, -7], [2, -7]].forEach(function (d) { o[(y + d[1]) * N + m + d[0]] = 7; });
+    });
     function put() { w.style.setProperty("--x", Math.round(pos / 4) * 4 + "px"); }
     pos = Math.min(innerWidth * .08, 120); paint(x, FR[0], { clear: true }); put(); if (calm) return;
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }).observe(w.parentNode);
@@ -240,13 +282,13 @@
     var LATEST = "https://github.com/senzukisu/kagero/releases/latest", cur = c && c.v ? c : null;
     // a stage of the road is done when the latest version has reached it
     function road(v) { var li = $$(".road [data-v]").filter(function (n) { return +n.dataset.v <= parseFloat(v); }).pop(); $$(".road [data-v]").forEach(function (n) { n.classList.toggle("is-now", n === li); }); }
-    var fill = show; show = function (r) { fill(r); if (r && r.v) road(r.v); };
+    var fill = show; show = function (r) { fill(r); if (phone && !toPc) $$("[data-rel=setup]").forEach(function (n) { n.href = "download.html"; }); if (r && r.v) road(r.v); };
     show(cur); document.addEventListener("kg-lang", function () { show(cur); });
     if (c && Date.now() - c.t < 18e5) return;
     fetch("https://api.github.com/repos/senzukisu/kagero/releases/latest").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       var find = function (re) { var a = (j.assets || []).filter(function (a) { return re.test(a.name); })[0]; return a && /^https:\/\/github\.com\/senzukisu\/kagero\//.test(a.browser_download_url) ? [a.browser_download_url, a.size] : null; };
       cur = { t: Date.now(), v: String(j.tag_name).replace(/^v/, ""), d: j.published_at, setup: find(/setup\.exe$/), zip: find(/windows-x64\.zip$/) }; store.set(KEY, JSON.stringify(cur)); show(cur);
-    }).catch(function () { $$("[data-rel=setup],[data-rel=zip]").forEach(function (n) { n.href = LATEST; }); });
+    }).catch(function () { $$("[data-rel=setup],[data-rel=zip]").forEach(function (n) { if (!phone || toPc) n.href = LATEST; }); });
   })();
   // a link to one question opens it
   function openAt() { var n = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (n && n.tagName === "DETAILS") n.open = true; }

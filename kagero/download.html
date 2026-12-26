@@ -19,21 +19,23 @@
   <link rel="icon" href="assets/kagero.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple.png">
   <link rel="preload" href="assets/fonts/KageroPixel.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261226034503">
+  <script>/* winter look until January 10, 2027; ?winter and ?nowinter to test */if(/[?&]winter\b/.test(location.search)||Date.now()<new Date(2027,0,10)&&!/nowinter/.test(location.search))document.documentElement.classList.add("winter")</script>
+  <link rel="stylesheet" href="style.css?v=20261226040516">
+  <link rel="stylesheet" href="winter.css?v=20261226040516">
   <script>try{var t=localStorage.getItem("kagero-theme");if(/^(ember|sakura|forest|paper)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".menu a, .go a, .brand"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="download">
-  <a class="skip" href="#main" data-i18n="t32">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="t33">Skip to content</a>
   <header class="bar" id="bar">
     <a class="brand" href="./" aria-label="Kagero, home" data-i18n-attr="aria-label:t1"><img src="assets/logo.png" alt="" width="32" height="32"><span>Kagero</span></a>
     <nav class="menu" id="menu" aria-label="Pages" data-i18n-attr="aria-label:t2">
-      <a href="features.html" data-i18n="t33">Features</a>
-      <a href="guide.html" data-i18n="t34">Guide</a>
-      <a href="palettes.html" data-i18n="t35">Palettes</a>
-      <a href="plugins.html" data-i18n="t36">Plugins & themes</a>
-      <a aria-current="page" href="download.html" data-i18n="t37">Download</a>
-      <a href="faq.html" data-i18n="t38">FAQ</a>
+      <a href="features.html" data-i18n="t34">Features</a>
+      <a href="guide.html" data-i18n="t35">Guide</a>
+      <a href="palettes.html" data-i18n="t36">Palettes</a>
+      <a href="plugins.html" data-i18n="t37">Plugins & themes</a>
+      <a aria-current="page" href="download.html" data-i18n="t38">Download</a>
+      <a href="faq.html" data-i18n="t39">FAQ</a>
     </nav>
     <div class="bar__tools">
       <button class="tbtn lang" id="lang" type="button"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
@@ -51,51 +53,54 @@
     </div>
   </header>
   <main id="main">
-<section class="wrap top"><h1 data-i18n="t354">Download Kagero</h1><p class="lead"><span data-i18n="t355">The latest version, straight from GitHub.</span> <b data-rel="version"></b> <span data-rel="date"></span></p></section>
+<section class="wrap top"><h1 data-i18n="t377">Download Kagero</h1><p class="lead"><span data-i18n="t378">The latest version, straight from GitHub.</span> <b data-rel="version"></b> <span data-rel="date"></span></p></section>
+<section class="wrap topc" id="toPc" hidden>
+  <div class="win"><h2 data-i18n="t379">You're on a phone</h2><p data-i18n="t380">Kagero runs on Windows. Send yourself this page and open it on your computer.</p><button type="button" class="btn btn--main" data-i18n="t381">Send the link</button> <span class="fine" role="status"></span></div>
+</section>
 <section class="wrap get">
-  <div class="win get__c get__c--main"><h2 data-i18n="t356">Installer</h2><p data-i18n="t357">For most people. Installs for your account only, so no administrator rights are needed. Palettes from this site open in it right away.</p><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest"><span data-i18n="t358">Download .exe</span> <small data-rel="setupsize"></small></a></div>
-  <div class="win get__c" id="portable"><h2 data-i18n="t359">Portable</h2><p data-i18n="t360">Unzip to a folder you own and run kagero.exe. Avoid Program Files, or updates can't be installed. For palettes from this site, turn on Settings → General → Install palettes from the website once.</p><a class="btn" data-rel="zip" href="https://github.com/senzukisu/kagero/releases/latest"><span data-i18n="t361">Download .zip</span> <small data-rel="zipsize"></small></a></div>
-  <p class="fine" data-i18n="t362">Needs Windows 10 or 11, 64-bit, and a graphics driver with OpenGL 2.0. Files come from <a href="https://github.com/senzukisu/kagero/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+  <div class="win get__c get__c--main"><h2 data-i18n="t382">Installer</h2><p data-i18n="t383">For most people. Installs for your account only, so no administrator rights are needed. Palettes from this site open in it right away.</p><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest"><span data-i18n="t384">Download .exe</span> <small data-rel="setupsize"></small></a></div>
+  <div class="win get__c" id="portable"><h2 data-i18n="t385">Portable</h2><p data-i18n="t386">Unzip to a folder you own and run kagero.exe. Avoid Program Files, or updates can't be installed. For palettes from this site, turn on Settings → General → Install palettes from the website once.</p><a class="btn" data-rel="zip" href="https://github.com/senzukisu/kagero/releases/latest"><span data-i18n="t387">Download .zip</span> <small data-rel="zipsize"></small></a></div>
+  <p class="fine" data-i18n="t388">Needs Windows 10 or 11, 64-bit, and a graphics driver with OpenGL 2.0. Files come from <a href="https://github.com/senzukisu/kagero/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>.</p>
 </section>
 <section class="wrap sec two">
-  <div><h2 data-i18n="t363">If Windows shows a warning</h2><p data-i18n="t364">SmartScreen doesn't know programs without a paid certificate, and Kagero has none. Click <b>More info</b>, then <b>Run anyway</b>.</p><p data-i18n="t365">If you'd rather check first, the commands are right here.</p></div>
-  <div class="win"><div class="win__bar"><span>PowerShell</span><button type="button" class="copy" data-i18n="t345">Copy</button></div><pre><code>Get-FileHash .\kagero-*-setup.exe -Algorithm SHA256</code></pre><p class="win__note" data-i18n="t366">Compare it with the line in <a href="https://github.com/senzukisu/kagero/releases/latest" target="_blank" rel="noopener">SHA256SUMS.txt</a>. There is also a minisign signature: <a href="https://github.com/senzukisu/kagero/blob/main/docs/getting-started/installation.md#verify-the-download" target="_blank" rel="noopener">how to check it</a>.</p></div>
+  <div><h2 data-i18n="t389">If Windows shows a warning</h2><p data-i18n="t390">SmartScreen doesn't know programs without a paid certificate, and Kagero has none. Click <b>More info</b>, then <b>Run anyway</b>.</p><p data-i18n="t391">If you'd rather check first, the commands are right here.</p></div>
+  <div class="win"><div class="win__bar"><span>PowerShell</span><button type="button" class="copy" data-i18n="t368">Copy</button></div><pre><code>Get-FileHash .\kagero-*-setup.exe -Algorithm SHA256</code></pre><p class="win__note" data-i18n="t392">Compare it with the line in <a href="https://github.com/senzukisu/kagero/releases/latest" target="_blank" rel="noopener">SHA256SUMS.txt</a>. There is also a minisign signature: <a href="https://github.com/senzukisu/kagero/blob/main/docs/getting-started/installation.md#verify-the-download" target="_blank" rel="noopener">how to check it</a>.</p></div>
 </section>
-<section class="wrap sec" id="new"><div class="sec__head"><h2 data-i18n="t367">What's new</h2></div>
+<section class="wrap sec" id="new"><div class="sec__head"><h2 data-i18n="t393">What's new</h2></div>
   <div class="news"><ul class="ticks">
-    <li data-i18n="t368">The Text tool: three pixel fonts with Latin and Cyrillic letters, or any font file of yours.</li>
-    <li data-i18n="t369">Every tool stays inside the selection, and any selection can be dragged.</li>
-    <li data-i18n="t370">Your brushes are kept, pen pressure works, and a touchscreen understands two fingers.</li>
-    <li data-i18n="t371"><a href="palettes.html">Palettes from this site</a> open in Kagero with one click.</li>
-    <li data-i18n="t372">A custom grid, a command search, new Settings and Export windows.</li></ul>
-    <img class="shot" src="assets/shots/text-tool.webp" width="1375" height="700" loading="lazy" alt="The Text tool: the word HELLO above the spirit" data-i18n-attr="alt:t113"></div>
-  <p class="after"><a href="https://github.com/senzukisu/kagero/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="t373">Changes in every version</a></p></section>
-<section class="wrap sec" id="video"><div class="sec__head"><h2 data-i18n="t374">Look before you install</h2></div><figure class="win promo">
+    <li data-i18n="t394">The Text tool: three pixel fonts with Latin and Cyrillic letters, or any font file of yours.</li>
+    <li data-i18n="t395">Every tool stays inside the selection, and any selection can be dragged.</li>
+    <li data-i18n="t396">Your brushes are kept, pen pressure works, and a touchscreen understands two fingers.</li>
+    <li data-i18n="t397"><a href="palettes.html">Palettes from this site</a> open in Kagero with one click.</li>
+    <li data-i18n="t398">A custom grid, a command search, new Settings and Export windows.</li></ul>
+    <img class="shot" src="assets/shots/text-tool.webp" width="1375" height="700" loading="lazy" alt="The Text tool: the word HELLO above the spirit" data-i18n-attr="alt:t115"></div>
+  <p class="after"><a href="https://github.com/senzukisu/kagero/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="t399">Changes in every version</a></p></section>
+<section class="wrap sec" id="video"><div class="sec__head"><h2 data-i18n="t400">Look before you install</h2></div><figure class="win promo">
   <div class="win__bar"><img src="assets/logo.png" alt="" width="16" height="16"><span>kagero-promo.mp4</span><small>0:45</small></div>
   <div class="promo__box">
     <video preload="none" playsinline poster="assets/promo.webp" width="1920" height="1080" src="assets/promo.mp4" aria-label="Kagero promo video" data-i18n-attr="aria-label:t16"></video>
-    <button class="promo__play" type="button"><i aria-hidden="true"></i><span data-i18n="t50">Play with sound</span></button>
+    <button class="promo__play" type="button"><i aria-hidden="true"></i><span data-i18n="t51">Play with sound</span></button>
   </div>
   <figcaption class="chap" role="group" aria-label="Jump to a part of the video" data-i18n-attr="aria-label:t17">
-    <button type="button" data-t="5.5" data-i18n="t51">Draw</button>
+    <button type="button" data-t="5.5" data-i18n="t52">Draw</button>
     <button type="button" data-t="14.2" data-i18n="t21">Text</button>
-    <button type="button" data-t="18.4" data-i18n="t52">Layers</button>
-    <button type="button" data-t="20.4" data-i18n="t35">Palettes</button>
-    <button type="button" data-t="22.5" data-i18n="t53">Animate</button>
-    <button type="button" data-t="26" data-i18n="t54">Preview</button>
-    <button type="button" data-t="29.5" data-i18n="t55">Export</button>
-    <button type="button" data-t="35.5" data-i18n="t56">Make it yours</button>
+    <button type="button" data-t="18.4" data-i18n="t53">Layers</button>
+    <button type="button" data-t="20.4" data-i18n="t36">Palettes</button>
+    <button type="button" data-t="22.5" data-i18n="t54">Animate</button>
+    <button type="button" data-t="26" data-i18n="t55">Preview</button>
+    <button type="button" data-t="29.5" data-i18n="t56">Export</button>
+    <button type="button" data-t="35.5" data-i18n="t57">Make it yours</button>
   </figcaption>
 </figure>
 </section>
-<section class="wrap sec" id="roadmap"><div class="sec__head"><h2 data-i18n="t375">The road to 1.0</h2><p data-i18n="t376">A plan, not a promise. Bugs that crash Kagero or lose work never wait for the next version.</p></div>
+<section class="wrap sec" id="roadmap"><div class="sec__head"><h2 data-i18n="t401">The road to 1.0</h2><p data-i18n="t402">A plan, not a promise. Bugs that crash Kagero or lose work never wait for the next version.</p></div>
   <ol class="road">
-    <li data-v="0.5"><b>0.5</b><h3 data-i18n="t377">Precise drawing</h3><p data-i18n="t378">Text, saved brushes, pen and touch, a selection every tool respects.</p><small data-i18n="t379">Out now</small></li>
-    <li data-v="0.6"><b>0.6</b><h3 data-i18n="t265">Animation</h3><p data-i18n="t380">Linked cels, ping-pong playback, GIF, sprite sheet and Aseprite import.</p><small data-i18n="t379">Out now</small></li>
-    <li data-v="0.7"><b>0.7</b><h3 data-i18n="t381">Layers and colour</h3><p data-i18n="t382">Groups, blend modes, a reference layer, colour ramps.</p><small data-i18n="t379">Out now</small></li>
-    <li data-v="0.8"><b>0.8</b><h3 data-i18n="t383">Plugins, version 2</h3><p data-i18n="t384">Plugins with options, tools and file formats.</p><small data-i18n="t379">Out now</small></li>
-    <li data-v="0.9"><b>0.9</b><h3 data-i18n="t385">Ready for everyone</h3><p data-i18n="t386">Interface languages, Russian first. Bigger projects, accessibility.</p><small data-i18n="t379">Out now</small></li>
-    <li data-v="1.0"><b>1.0</b><h3 data-i18n="t387">Stable</h3><p data-i18n="t388">Frozen formats and a Linux build.</p><small data-i18n="t379">Out now</small></li>
+    <li data-v="0.5"><b>0.5</b><h3 data-i18n="t403">Precise drawing</h3><p data-i18n="t404">Text, saved brushes, pen and touch, a selection every tool respects.</p><small data-i18n="t405">Out now</small></li>
+    <li data-v="0.6"><b>0.6</b><h3 data-i18n="t267">Animation</h3><p data-i18n="t406">Linked cels, ping-pong playback, GIF, sprite sheet and Aseprite import.</p><small data-i18n="t405">Out now</small></li>
+    <li data-v="0.7"><b>0.7</b><h3 data-i18n="t407">Layers and colour</h3><p data-i18n="t408">Groups, blend modes, a reference layer, colour ramps.</p><small data-i18n="t405">Out now</small></li>
+    <li data-v="0.8"><b>0.8</b><h3 data-i18n="t409">Plugins, version 2</h3><p data-i18n="t410">Plugins with options, tools and file formats.</p><small data-i18n="t405">Out now</small></li>
+    <li data-v="0.9"><b>0.9</b><h3 data-i18n="t411">Ready for everyone</h3><p data-i18n="t412">Interface languages, Russian first. Bigger projects, accessibility.</p><small data-i18n="t405">Out now</small></li>
+    <li data-v="1.0"><b>1.0</b><h3 data-i18n="t413">Stable</h3><p data-i18n="t414">Frozen formats and a Linux build.</p><small data-i18n="t405">Out now</small></li>
   </ol></section>
 
   </main>
@@ -104,21 +109,23 @@
     <div class="foot__in">
       <div class="foot__about">
         <strong class="px">Kagero <span lang="ja">陽炎</span></strong>
-        <p data-i18n="t106">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
+        <p data-i18n="t107">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
       </div>
       <ul class="foot__links">
-        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t107">Source code</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t108">Report a bug</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t109">Documentation</a></li>
+        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t108">Source code</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t109">Report a bug</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t110">Documentation</a></li>
         <li><a href="https://senzukisu.github.io/">Senzuki</a></li>
         <li><a href="https://senzukisu.github.io/mizu/">Mizu</a></li>
         <li><a href="https://senzukisu.github.io/reicod/">ReiCod</a></li>
       </ul>
-      <p class="foot__fine" data-i18n="t110">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
+      <p class="foot__fine" data-i18n="t111">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
     </div>
   </footer>
-  <script src="data.js?v=20261226034503"></script>
-  <script src="i18n.js?v=20261226034503"></script>
-  <script src="app.js?v=20261226034503"></script>
+  <dialog class="zoom" id="zoom" aria-label="Screenshot" data-i18n-attr="aria-label:t32"><div class="zoom__in"><img alt=""></div><button type="button" class="btn zoom__x" data-i18n="t112">Close</button></dialog>
+  <script src="data.js?v=20261226040516"></script>
+  <script src="i18n.js?v=20261226040516"></script>
+  <script src="app.js?v=20261226040516"></script>
+  <script src="winter.js?v=20261226040516"></script>
 </body>
 </html>

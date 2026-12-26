@@ -20,23 +20,25 @@
   <link rel="icon" href="assets/kagero.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple.png">
   <link rel="preload" href="assets/fonts/KageroPixel.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261226034503">
+  <script>/* winter look until January 10, 2027; ?winter and ?nowinter to test */if(/[?&]winter\b/.test(location.search)||Date.now()<new Date(2027,0,10)&&!/nowinter/.test(location.search))document.documentElement.classList.add("winter")</script>
+  <link rel="stylesheet" href="style.css?v=20261226040516">
+  <link rel="stylesheet" href="winter.css?v=20261226040516">
   <script>try{var t=localStorage.getItem("kagero-theme");if(/^(ember|sakura|forest|paper)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".menu a, .go a, .brand"},"eagerness":"moderate"}]}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Kagero", "alternateName": "陽炎", "url": "https://senzukisu.github.io/kagero/", "description": "Pixel art and sprite animation editor for Windows, from the first pixel to a game-ready sprite sheet.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11", "image": "https://senzukisu.github.io/kagero/assets/og.png", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Senzuki", "alternateName": "senzukisu", "url": "https://senzukisu.github.io/"}, "codeRepository": "https://github.com/senzukisu/kagero"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Kagero: pixel art and sprite animation", "description": "A small spirit is drawn, animated and exported in Kagero.", "thumbnailUrl": "https://senzukisu.github.io/kagero/assets/promo.webp", "contentUrl": "https://senzukisu.github.io/kagero/assets/promo.mp4", "uploadDate": "2026-12-26T02:18:23+00:00", "duration": "PT45S"}</script>
 </head>
 <body data-page="index">
-  <a class="skip" href="#main" data-i18n="t32">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="t33">Skip to content</a>
   <header class="bar" id="bar">
     <a class="brand" href="./" aria-label="Kagero, home" data-i18n-attr="aria-label:t1"><img src="assets/logo.png" alt="" width="32" height="32"><span>Kagero</span></a>
     <nav class="menu" id="menu" aria-label="Pages" data-i18n-attr="aria-label:t2">
-      <a href="features.html" data-i18n="t33">Features</a>
-      <a href="guide.html" data-i18n="t34">Guide</a>
-      <a href="palettes.html" data-i18n="t35">Palettes</a>
-      <a href="plugins.html" data-i18n="t36">Plugins & themes</a>
-      <a href="download.html" data-i18n="t37">Download</a>
-      <a href="faq.html" data-i18n="t38">FAQ</a>
+      <a href="features.html" data-i18n="t34">Features</a>
+      <a href="guide.html" data-i18n="t35">Guide</a>
+      <a href="palettes.html" data-i18n="t36">Palettes</a>
+      <a href="plugins.html" data-i18n="t37">Plugins & themes</a>
+      <a href="download.html" data-i18n="t38">Download</a>
+      <a href="faq.html" data-i18n="t39">FAQ</a>
     </nav>
     <div class="bar__tools">
       <button class="tbtn lang" id="lang" type="button"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
@@ -58,13 +60,13 @@
   <canvas class="haze" id="haze" aria-hidden="true"></canvas>
   <div class="wrap hero__in">
     <div class="hero__text">
-      <h1 data-i18n="t39">Draw it.<br>Make it move.</h1>
-      <p class="lead" data-i18n="t40">Kagero is a pixel art and sprite animation editor for Windows. It takes you from the first pixel to a sprite sheet your game can load.</p>
+      <h1 data-i18n="t40">Draw it.<br>Make it move.</h1>
+      <p class="lead" data-i18n="t41">Kagero is a pixel art and sprite animation editor for Windows. It takes you from the first pixel to a sprite sheet your game can load.</p>
       <div class="acts">
-        <a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest"><span data-i18n="t37">Download</span> <small data-rel="version"></small></a>
-        <a class="btn" href="#video" data-i18n="t41">Watch the video</a>
+        <a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest"><span data-i18n="t38">Download</span> <small data-rel="version"></small></a>
+        <a class="btn" href="#video" data-i18n="t42">Watch the video</a>
       </div>
-      <p class="fine" data-i18n="t42">Windows 10 and 11, 64-bit. Free and open source, works offline. <a href="download.html#portable">Portable zip</a></p>
+      <p class="fine" data-i18n="t43">Windows 10 and 11, 64-bit. Free and open source, works offline. <a href="download.html#portable">Portable zip</a></p>
     </div>
     <div class="win ed" id="ed" tabindex="-1">
       <div class="win__bar"><img src="assets/logo.png" alt="" width="16" height="16"><span>Ember Spirit</span><small class="ed__state" id="edState"></small></div>
@@ -78,7 +80,7 @@
           <button type="button" id="edOnion" class="tx" aria-pressed="false" title="Onion skin (O)" aria-label="Onion skin" data-i18n-attr="aria-label:t11"><i class="onion"></i></button>
           <button type="button" id="edUndo" class="tx" title="Undo (Ctrl+Z)" aria-label="Undo" data-i18n-attr="aria-label:t12">↶</button>
         </div>
-        <div class="ed__stage"><canvas id="edCanvas" width="32" height="32" aria-label="Drawing canvas, 32 by 32 pixels" data-i18n-attr="aria-label:t13"></canvas><p class="ed__hint" id="edHint" data-i18n="t43">This one works. Draw on it.</p></div>
+        <div class="ed__stage"><canvas id="edCanvas" width="32" height="32" aria-label="Drawing canvas, 32 by 32 pixels" data-i18n-attr="aria-label:t13"></canvas><p class="ed__hint" id="edHint" data-i18n="t44">This one works. Draw on it.</p></div>
         <div class="ed__side">
           <div class="ed__cur"><i id="edPri"></i><i id="edSec"></i><button type="button" id="edSwap" title="Swap (X)" aria-label="Swap colours" data-i18n-attr="aria-label:t14">⇄</button></div>
           <div class="ed__pal" id="edPal"></div>
@@ -87,11 +89,11 @@
       <div class="ed__time">
         <div class="ed__ctl">
           <button type="button" id="edPlay" class="tx" aria-label="Play or stop" data-i18n-attr="aria-label:t15"></button>
-          <button type="button" id="edDup" data-i18n="t44">+ Frame</button>
-          <button type="button" id="edDel" data-i18n="t45">Delete</button>
+          <button type="button" id="edDup" data-i18n="t45">+ Frame</button>
+          <button type="button" id="edDel" data-i18n="t46">Delete</button>
           <span class="ed__gap"></span>
-          <button type="button" id="edReset" data-i18n="t46">Start over</button>
-          <button type="button" id="edSave" data-i18n="t47">Save sheet</button>
+          <button type="button" id="edReset" data-i18n="t47">Start over</button>
+          <button type="button" id="edSave" data-i18n="t48">Save sheet</button>
         </div>
         <div class="ed__frames" id="edFrames"></div>
       </div>
@@ -100,22 +102,22 @@
 </section>
 
 <section class="wrap sec" id="video">
-  <div class="sec__head"><h2 data-i18n="t48">The whole program in 45 seconds</h2><p data-i18n="t49">A spirit gets drawn, named, animated and exported. Everything on screen is Kagero itself.</p></div>
+  <div class="sec__head"><h2 data-i18n="t49">The whole program in 45 seconds</h2><p data-i18n="t50">A spirit gets drawn, named, animated and exported. Everything on screen is Kagero itself.</p></div>
   <figure class="win promo">
   <div class="win__bar"><img src="assets/logo.png" alt="" width="16" height="16"><span>kagero-promo.mp4</span><small>0:45</small></div>
   <div class="promo__box">
     <video preload="none" playsinline poster="assets/promo.webp" width="1920" height="1080" src="assets/promo.mp4" aria-label="Kagero promo video" data-i18n-attr="aria-label:t16"></video>
-    <button class="promo__play" type="button"><i aria-hidden="true"></i><span data-i18n="t50">Play with sound</span></button>
+    <button class="promo__play" type="button"><i aria-hidden="true"></i><span data-i18n="t51">Play with sound</span></button>
   </div>
   <figcaption class="chap" role="group" aria-label="Jump to a part of the video" data-i18n-attr="aria-label:t17">
-    <button type="button" data-t="5.5" data-i18n="t51">Draw</button>
+    <button type="button" data-t="5.5" data-i18n="t52">Draw</button>
     <button type="button" data-t="14.2" data-i18n="t21">Text</button>
-    <button type="button" data-t="18.4" data-i18n="t52">Layers</button>
-    <button type="button" data-t="20.4" data-i18n="t35">Palettes</button>
-    <button type="button" data-t="22.5" data-i18n="t53">Animate</button>
-    <button type="button" data-t="26" data-i18n="t54">Preview</button>
-    <button type="button" data-t="29.5" data-i18n="t55">Export</button>
-    <button type="button" data-t="35.5" data-i18n="t56">Make it yours</button>
+    <button type="button" data-t="18.4" data-i18n="t53">Layers</button>
+    <button type="button" data-t="20.4" data-i18n="t36">Palettes</button>
+    <button type="button" data-t="22.5" data-i18n="t54">Animate</button>
+    <button type="button" data-t="26" data-i18n="t55">Preview</button>
+    <button type="button" data-t="29.5" data-i18n="t56">Export</button>
+    <button type="button" data-t="35.5" data-i18n="t57">Make it yours</button>
   </figcaption>
 </figure>
 
@@ -123,57 +125,57 @@
 
 <section class="wrap sec path">
   <article class="step step--a">
-    <div class="step__text"><b class="tag tag--a" data-i18n="t57">draw</b>
-      <h2 data-i18n="t58">Every pixel where you put it</h2>
-      <p data-i18n="t59">Pencil, shapes, text, lasso and magic wand. Select an area and every tool stays inside it. Mirror a face while you draw it, or lay down dithering that lines up between strokes.</p>
-      <a href="features.html#draw" data-i18n="t60">All drawing tools</a></div>
+    <div class="step__text"><b class="tag tag--a" data-i18n="t58">draw</b>
+      <h2 data-i18n="t59">Every pixel where you put it</h2>
+      <p data-i18n="t60">Pencil, shapes, text, lasso and magic wand. Select an area and every tool stays inside it. Mirror a face while you draw it, or lay down dithering that lines up between strokes.</p>
+      <a href="features.html#draw" data-i18n="t61">All drawing tools</a></div>
     <img class="shot" src="assets/shots/selection.webp" width="1375" height="700" loading="lazy" alt="Magic wand selecting the flame of the spirit" data-i18n-attr="alt:t18">
   </article>
   <article class="step step--b">
-    <div class="step__text"><b class="tag tag--b" data-i18n="t61">animate</b>
-      <h2 data-i18n="t62">See the frame before and the frame after</h2>
-      <p data-i18n="t63">Onion skin tints the previous frame warm and the next one cool. Each frame has its own time on screen, and tags keep walk, idle and attack apart.</p>
-      <a href="features.html#animate" data-i18n="t64">How the timeline works</a></div>
+    <div class="step__text"><b class="tag tag--b" data-i18n="t62">animate</b>
+      <h2 data-i18n="t63">See the frame before and the frame after</h2>
+      <p data-i18n="t64">Onion skin tints the previous frame warm and the next one cool. Each frame has its own time on screen, and tags keep walk, idle and attack apart.</p>
+      <a href="features.html#animate" data-i18n="t65">How the timeline works</a></div>
     <img class="shot" src="assets/shots/onion-skin.webp" width="1920" height="1020" loading="lazy" alt="The Kagero window with onion skin on and eight frames in the timeline" data-i18n-attr="alt:t19">
   </article>
   <article class="step step--c">
-    <div class="step__text"><b class="tag tag--c" data-i18n="t65">export</b>
-      <h2 data-i18n="t66">Files a game engine understands</h2>
-      <p data-i18n="t67">A sheet as a strip, a grid or tightly packed, with JSON for Phaser, PixiJS and others. Or a GIF or WebP to show friends, scaled up without blur.</p>
-      <a href="features.html#export" data-i18n="t68">Export options</a></div>
+    <div class="step__text"><b class="tag tag--c" data-i18n="t66">export</b>
+      <h2 data-i18n="t67">Files a game engine understands</h2>
+      <p data-i18n="t68">A sheet as a strip, a grid or tightly packed, with JSON for Phaser, PixiJS and others. Or a GIF or WebP to show friends, scaled up without blur.</p>
+      <a href="features.html#export" data-i18n="t69">Export options</a></div>
     <img class="shot" src="assets/shots/export-sheet.webp" width="1014" height="867" loading="lazy" alt="Export dialog, Sprite Sheet tab" data-i18n-attr="alt:t20">
   </article>
 </section>
 
 <section class="wrap sec">
-  <div class="sec__head"><h2 data-i18n="t69">Fifteen tools, one key each</h2><p data-i18n="t70">Pick one to see what it does. Any key can be changed in Settings.</p></div>
+  <div class="sec__head"><h2 data-i18n="t70">Fifteen tools, one key each</h2><p data-i18n="t71">Pick one to see what it does. Any key can be changed in Settings.</p></div>
   <div class="win strip">
     <div class="strip__row" role="group" aria-label="Tools" data-i18n-attr="aria-label:t5"><button type="button" class="ti" style="--i:0" data-k="0" aria-pressed="true" aria-label="Pencil" data-i18n-attr="aria-label:t6"></button><button type="button" class="ti" style="--i:1" data-k="1" aria-pressed="false" aria-label="Eraser" data-i18n-attr="aria-label:t7"></button><button type="button" class="ti" style="--i:2" data-k="2" aria-pressed="false" aria-label="Fill" data-i18n-attr="aria-label:t8"></button><button type="button" class="ti" style="--i:3" data-k="3" aria-pressed="false" aria-label="Eyedropper" data-i18n-attr="aria-label:t9"></button><button type="button" class="ti" style="--i:4" data-k="4" aria-pressed="false" aria-label="Text" data-i18n-attr="aria-label:t21"></button><button type="button" class="ti" style="--i:5" data-k="5" aria-pressed="false" aria-label="Line" data-i18n-attr="aria-label:t22"></button><button type="button" class="ti" style="--i:6" data-k="6" aria-pressed="false" aria-label="Rectangle" data-i18n-attr="aria-label:t23"></button><button type="button" class="ti" style="--i:7" data-k="7" aria-pressed="false" aria-label="Filled Rectangle" data-i18n-attr="aria-label:t24"></button><button type="button" class="ti" style="--i:8" data-k="8" aria-pressed="false" aria-label="Ellipse" data-i18n-attr="aria-label:t25"></button><button type="button" class="ti" style="--i:9" data-k="9" aria-pressed="false" aria-label="Polygon" data-i18n-attr="aria-label:t26"></button><button type="button" class="ti" style="--i:10" data-k="10" aria-pressed="false" aria-label="Pan" data-i18n-attr="aria-label:t27"></button><button type="button" class="ti" style="--i:11" data-k="11" aria-pressed="false" aria-label="Rectangle Select" data-i18n-attr="aria-label:t28"></button><button type="button" class="ti" style="--i:12" data-k="12" aria-pressed="false" aria-label="Lasso" data-i18n-attr="aria-label:t29"></button><button type="button" class="ti" style="--i:13" data-k="13" aria-pressed="false" aria-label="Magic Wand" data-i18n-attr="aria-label:t30"></button><button type="button" class="ti" style="--i:14" data-k="14" aria-pressed="false" aria-label="Crop" data-i18n-attr="aria-label:t31"></button></div>
-    <div class="strip__info" aria-live="polite"><p data-k="0"><kbd>B</kbd> <b data-i18n="t6">Pencil</b> <span data-i18n="t71">Paints with the brush. Fast strokes stay one continuous line.</span></p><p data-k="1" hidden><kbd>E</kbd> <b data-i18n="t7">Eraser</b> <span data-i18n="t72">Makes pixels fully transparent.</span></p><p data-k="2" hidden><kbd>G</kbd> <b data-i18n="t8">Fill</b> <span data-i18n="t73">Fills an area of similar colour, with a tolerance you set.</span></p><p data-k="3" hidden><kbd>I</kbd> <b data-i18n="t9">Eyedropper</b> <span data-i18n="t74">Picks a colour from the whole picture or from one layer.</span></p><p data-k="4" hidden><kbd>T</kbd> <b data-i18n="t21">Text</b> <span data-i18n="t75">Click, type, drag into place, Ctrl Enter puts it down.</span></p><p data-k="5" hidden><kbd>L</kbd> <b data-i18n="t22">Line</b> <span data-i18n="t76">Drag to draw a pixel-perfect line.</span></p><p data-k="6" hidden><kbd>U</kbd> <b data-i18n="t23">Rectangle</b> <span data-i18n="t77">Drag to draw an outline.</span></p><p data-k="7" hidden><kbd>Shift</kbd> <kbd>U</kbd> <b data-i18n="t24">Filled Rectangle</b> <span data-i18n="t78">The same, but solid.</span></p><p data-k="8" hidden><kbd>K</kbd> <b data-i18n="t25">Ellipse</b> <span data-i18n="t79">Drag a box, the ellipse fills it exactly.</span></p><p data-k="9" hidden><kbd>P</kbd> <b data-i18n="t26">Polygon</b> <span data-i18n="t80">Click the corners, Enter closes the shape.</span></p><p data-k="10" hidden><kbd>H</kbd> <b data-i18n="t27">Pan</b> <span data-i18n="t81">Moves the view. Holding Space does it from any tool.</span></p><p data-k="11" hidden><kbd>M</kbd> <b data-i18n="t28">Rectangle Select</b> <span data-i18n="t82">Select a box, then drag it or nudge it with the arrows.</span></p><p data-k="12" hidden><kbd>Q</kbd> <b data-i18n="t29">Lasso</b> <span data-i18n="t83">Draw around what you want to select.</span></p><p data-k="13" hidden><kbd>W</kbd> <b data-i18n="t30">Magic Wand</b> <span data-i18n="t84">Selects pixels of a similar colour.</span></p><p data-k="14" hidden><kbd>C</kbd> <b data-i18n="t31">Crop</b> <span data-i18n="t85">Cuts the canvas to a frame, Enter applies it.</span></p></div>
+    <div class="strip__info" aria-live="polite"><p data-k="0"><kbd>B</kbd> <b data-i18n="t6">Pencil</b> <span data-i18n="t72">Paints with the brush. Fast strokes stay one continuous line.</span></p><p data-k="1" hidden><kbd>E</kbd> <b data-i18n="t7">Eraser</b> <span data-i18n="t73">Makes pixels fully transparent.</span></p><p data-k="2" hidden><kbd>G</kbd> <b data-i18n="t8">Fill</b> <span data-i18n="t74">Fills an area of similar colour, with a tolerance you set.</span></p><p data-k="3" hidden><kbd>I</kbd> <b data-i18n="t9">Eyedropper</b> <span data-i18n="t75">Picks a colour from the whole picture or from one layer.</span></p><p data-k="4" hidden><kbd>T</kbd> <b data-i18n="t21">Text</b> <span data-i18n="t76">Click, type, drag into place, Ctrl Enter puts it down.</span></p><p data-k="5" hidden><kbd>L</kbd> <b data-i18n="t22">Line</b> <span data-i18n="t77">Drag to draw a pixel-perfect line.</span></p><p data-k="6" hidden><kbd>U</kbd> <b data-i18n="t23">Rectangle</b> <span data-i18n="t78">Drag to draw an outline.</span></p><p data-k="7" hidden><kbd>Shift</kbd> <kbd>U</kbd> <b data-i18n="t24">Filled Rectangle</b> <span data-i18n="t79">The same, but solid.</span></p><p data-k="8" hidden><kbd>K</kbd> <b data-i18n="t25">Ellipse</b> <span data-i18n="t80">Drag a box, the ellipse fills it exactly.</span></p><p data-k="9" hidden><kbd>P</kbd> <b data-i18n="t26">Polygon</b> <span data-i18n="t81">Click the corners, Enter closes the shape.</span></p><p data-k="10" hidden><kbd>H</kbd> <b data-i18n="t27">Pan</b> <span data-i18n="t82">Moves the view. Holding Space does it from any tool.</span></p><p data-k="11" hidden><kbd>M</kbd> <b data-i18n="t28">Rectangle Select</b> <span data-i18n="t83">Select a box, then drag it or nudge it with the arrows.</span></p><p data-k="12" hidden><kbd>Q</kbd> <b data-i18n="t29">Lasso</b> <span data-i18n="t84">Draw around what you want to select.</span></p><p data-k="13" hidden><kbd>W</kbd> <b data-i18n="t30">Magic Wand</b> <span data-i18n="t85">Selects pixels of a similar colour.</span></p><p data-k="14" hidden><kbd>C</kbd> <b data-i18n="t31">Crop</b> <span data-i18n="t86">Cuts the canvas to a frame, Enter applies it.</span></p></div>
   </div>
 </section>
 
 <section class="wrap sec">
-  <div class="sec__head"><h2 data-i18n="t86">Pick your colours in one click</h2><p data-i18n="t87">A page of palettes for forests, neon streets, dungeons, cupcakes and faces. Click one and it's in Kagero.</p></div>
-  <div class="strips"><a href="palettes.html#ember-night"><span aria-hidden="true"><i style="background:#0c0b1b"></i><i style="background:#2b2740"></i><i style="background:#4b4360"></i><i style="background:#6c617d"></i><i style="background:#8c8196"></i><i style="background:#4a0018"></i><i style="background:#82141b"></i><i style="background:#af3806"></i><i style="background:#cf6600"></i><i style="background:#ec9100"></i><i style="background:#fbc150"></i><i style="background:#ffefb2"></i></span><b data-i18n="t88">Ember Night</b></a><a href="palettes.html#coral-bay"><span aria-hidden="true"><i style="background:#081431"></i><i style="background:#143460"></i><i style="background:#275680"></i><i style="background:#507792"></i><i style="background:#397186"></i><i style="background:#40a6b8"></i><i style="background:#6dd4d7"></i><i style="background:#b8fbf1"></i><i style="background:#742945"></i><i style="background:#b9435e"></i><i style="background:#eb6f73"></i><i style="background:#ffac9d"></i><i style="background:#a8886e"></i><i style="background:#d1aa7c"></i><i style="background:#ebce98"></i><i style="background:#fdf2c9"></i><i style="background:#003d31"></i><i style="background:#027157"></i><i style="background:#4b9e7d"></i><i style="background:#92c5a9"></i></span><b data-i18n="t89">Coral Bay</b></a><a href="palettes.html#birch-grove"><span aria-hidden="true"><i style="background:#241e1a"></i><i style="background:#6a6259"></i><i style="background:#afa99e"></i><i style="background:#f4f2e9"></i><i style="background:#003318"></i><i style="background:#326c2b"></i><i style="background:#7b9d4d"></i><i style="background:#c2cb8e"></i><i style="background:#6d5017"></i><i style="background:#a38223"></i><i style="background:#cab55a"></i><i style="background:#ece8a9"></i><i style="background:#254054"></i><i style="background:#40728b"></i><i style="background:#68a1b6"></i><i style="background:#a2cdd7"></i></span><b data-i18n="t90">Birch Grove</b></a><a href="palettes.html#neon-rain"><span aria-hidden="true"><i style="background:#080619"></i><i style="background:#1e1f3c"></i><i style="background:#33395c"></i><i style="background:#4b5575"></i><i style="background:#66728a"></i><i style="background:#5a1169"></i><i style="background:#a21d9c"></i><i style="background:#dc4cb5"></i><i style="background:#fd8dc5"></i><i style="background:#045e7d"></i><i style="background:#0796af"></i><i style="background:#2acdd5"></i><i style="background:#9ef8ec"></i><i style="background:#a07930"></i><i style="background:#d9b327"></i><i style="background:#f5f09e"></i></span><b data-i18n="t91">Neon Rain</b></a><a href="palettes.html#cupcake-counter"><span aria-hidden="true"><i style="background:#442c26"></i><i style="background:#8b6956"></i><i style="background:#c7a98d"></i><i style="background:#fcecd3"></i><i style="background:#8c556f"></i><i style="background:#cb7597"></i><i style="background:#f99cb9"></i><i style="background:#fedae1"></i><i style="background:#457d76"></i><i style="background:#5caf9c"></i><i style="background:#8cd8bc"></i><i style="background:#ccfce1"></i><i style="background:#9c8256"></i><i style="background:#c5a962"></i><i style="background:#e1d086"></i><i style="background:#f8f5c0"></i></span><b data-i18n="t92">Cupcake Counter</b></a><a href="palettes.html#dragon-hoard"><span aria-hidden="true"><i style="background:#1a0b08"></i><i style="background:#3d251d"></i><i style="background:#55433c"></i><i style="background:#743d0e"></i><i style="background:#a96600"></i><i style="background:#cf941c"></i><i style="background:#e9c55f"></i><i style="background:#fef5a9"></i><i style="background:#530016"></i><i style="background:#920021"></i><i style="background:#c33230"></i><i style="background:#d5725f"></i></span><b data-i18n="t93">Dragon Hoard</b></a></div>
-  <p class="after"><a href="palettes.html" data-i18n="t94">All palettes</a></p>
+  <div class="sec__head"><h2 data-i18n="t87">Pick your colours in one click</h2><p data-i18n="t88">A page of palettes for forests, neon streets, dungeons, cupcakes and faces. Click one and it's in Kagero.</p></div>
+  <div class="strips"><a href="palettes.html#ember-night"><span aria-hidden="true"><i style="background:#0c0b1b"></i><i style="background:#2b2740"></i><i style="background:#4b4360"></i><i style="background:#6c617d"></i><i style="background:#8c8196"></i><i style="background:#4a0018"></i><i style="background:#82141b"></i><i style="background:#af3806"></i><i style="background:#cf6600"></i><i style="background:#ec9100"></i><i style="background:#fbc150"></i><i style="background:#ffefb2"></i></span><b data-i18n="t89">Ember Night</b></a><a href="palettes.html#coral-bay"><span aria-hidden="true"><i style="background:#081431"></i><i style="background:#143460"></i><i style="background:#275680"></i><i style="background:#507792"></i><i style="background:#397186"></i><i style="background:#40a6b8"></i><i style="background:#6dd4d7"></i><i style="background:#b8fbf1"></i><i style="background:#742945"></i><i style="background:#b9435e"></i><i style="background:#eb6f73"></i><i style="background:#ffac9d"></i><i style="background:#a8886e"></i><i style="background:#d1aa7c"></i><i style="background:#ebce98"></i><i style="background:#fdf2c9"></i><i style="background:#003d31"></i><i style="background:#027157"></i><i style="background:#4b9e7d"></i><i style="background:#92c5a9"></i></span><b data-i18n="t90">Coral Bay</b></a><a href="palettes.html#birch-grove"><span aria-hidden="true"><i style="background:#241e1a"></i><i style="background:#6a6259"></i><i style="background:#afa99e"></i><i style="background:#f4f2e9"></i><i style="background:#003318"></i><i style="background:#326c2b"></i><i style="background:#7b9d4d"></i><i style="background:#c2cb8e"></i><i style="background:#6d5017"></i><i style="background:#a38223"></i><i style="background:#cab55a"></i><i style="background:#ece8a9"></i><i style="background:#254054"></i><i style="background:#40728b"></i><i style="background:#68a1b6"></i><i style="background:#a2cdd7"></i></span><b data-i18n="t91">Birch Grove</b></a><a href="palettes.html#neon-rain"><span aria-hidden="true"><i style="background:#080619"></i><i style="background:#1e1f3c"></i><i style="background:#33395c"></i><i style="background:#4b5575"></i><i style="background:#66728a"></i><i style="background:#5a1169"></i><i style="background:#a21d9c"></i><i style="background:#dc4cb5"></i><i style="background:#fd8dc5"></i><i style="background:#045e7d"></i><i style="background:#0796af"></i><i style="background:#2acdd5"></i><i style="background:#9ef8ec"></i><i style="background:#a07930"></i><i style="background:#d9b327"></i><i style="background:#f5f09e"></i></span><b data-i18n="t92">Neon Rain</b></a><a href="palettes.html#cupcake-counter"><span aria-hidden="true"><i style="background:#442c26"></i><i style="background:#8b6956"></i><i style="background:#c7a98d"></i><i style="background:#fcecd3"></i><i style="background:#8c556f"></i><i style="background:#cb7597"></i><i style="background:#f99cb9"></i><i style="background:#fedae1"></i><i style="background:#457d76"></i><i style="background:#5caf9c"></i><i style="background:#8cd8bc"></i><i style="background:#ccfce1"></i><i style="background:#9c8256"></i><i style="background:#c5a962"></i><i style="background:#e1d086"></i><i style="background:#f8f5c0"></i></span><b data-i18n="t93">Cupcake Counter</b></a><a href="palettes.html#dragon-hoard"><span aria-hidden="true"><i style="background:#1a0b08"></i><i style="background:#3d251d"></i><i style="background:#55433c"></i><i style="background:#743d0e"></i><i style="background:#a96600"></i><i style="background:#cf941c"></i><i style="background:#e9c55f"></i><i style="background:#fef5a9"></i><i style="background:#530016"></i><i style="background:#920021"></i><i style="background:#c33230"></i><i style="background:#d5725f"></i></span><b data-i18n="t94">Dragon Hoard</b></a></div>
+  <p class="after"><a href="palettes.html" data-i18n="t95">All palettes</a></p>
 </section>
 
 <section class="wrap sec themes-sec">
-  <div class="sec__head"><h2 data-i18n="t95">Four themes. This site wears them too</h2><p data-i18n="t96">The colours are taken from the program. Click one and the page changes.</p></div>
+  <div class="sec__head"><h2 data-i18n="t96">Four themes. This site wears them too</h2><p data-i18n="t97">The colours are taken from the program. Click one and the page changes.</p></div>
   <div class="themes">
-  <button type="button" class="th" data-set-theme="ember"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Kagero Ember</b><span data-i18n="t97">Dark workshop, warm amber</span></button>
-  <button type="button" class="th" data-set-theme="sakura"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Night Sakura</b><span data-i18n="t98">Dark plum, sakura pink</span></button>
-  <button type="button" class="th" data-set-theme="forest"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Misty Forest</b><span data-i18n="t99">Green-grey, moss</span></button>
-  <button type="button" class="th" data-set-theme="paper"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Paper</b><span data-i18n="t100">Light paper, orange</span></button>
+  <button type="button" class="th" data-set-theme="ember"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Kagero Ember</b><span data-i18n="t98">Dark workshop, warm amber</span></button>
+  <button type="button" class="th" data-set-theme="sakura"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Night Sakura</b><span data-i18n="t99">Dark plum, sakura pink</span></button>
+  <button type="button" class="th" data-set-theme="forest"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Misty Forest</b><span data-i18n="t100">Green-grey, moss</span></button>
+  <button type="button" class="th" data-set-theme="paper"><span class="th__c"><i></i><i></i><i></i><i></i><i></i></span><b>Paper</b><span data-i18n="t101">Light paper, orange</span></button>
 </div>
 
-  <p class="after" data-i18n="t101">You can also <a href="plugins.html#own-theme">write your own theme</a> in one small JSON file, or add commands with <a href="plugins.html">Lua plugins</a>.</p>
+  <p class="after" data-i18n="t102">You can also <a href="plugins.html#own-theme">write your own theme</a> in one small JSON file, or add commands with <a href="plugins.html">Lua plugins</a>.</p>
 </section>
 <section class="wrap end">
-  <h2 data-i18n="t102">Open a blank 32×32</h2>
-  <p data-i18n="t103">One 10 MB installer. No account, no trial, nothing to pay for later.</p>
-  <div class="acts"><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest" data-i18n="t104">Download for Windows</a><a class="btn" href="guide.html" data-i18n="t105">Make your first animation</a></div>
+  <h2 data-i18n="t103">Open a blank 32×32</h2>
+  <p data-i18n="t104">One 10 MB installer. No account, no trial, nothing to pay for later.</p>
+  <div class="acts"><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest" data-i18n="t105">Download for Windows</a><a class="btn" href="guide.html" data-i18n="t106">Make your first animation</a></div>
 </section>
 
 
@@ -183,21 +185,23 @@
     <div class="foot__in">
       <div class="foot__about">
         <strong class="px">Kagero <span lang="ja">陽炎</span></strong>
-        <p data-i18n="t106">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
+        <p data-i18n="t107">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
       </div>
       <ul class="foot__links">
-        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t107">Source code</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t108">Report a bug</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t109">Documentation</a></li>
+        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t108">Source code</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t109">Report a bug</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t110">Documentation</a></li>
         <li><a href="https://senzukisu.github.io/">Senzuki</a></li>
         <li><a href="https://senzukisu.github.io/mizu/">Mizu</a></li>
         <li><a href="https://senzukisu.github.io/reicod/">ReiCod</a></li>
       </ul>
-      <p class="foot__fine" data-i18n="t110">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
+      <p class="foot__fine" data-i18n="t111">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
     </div>
   </footer>
-  <script src="data.js?v=20261226034503"></script>
-  <script src="i18n.js?v=20261226034503"></script>
-  <script src="app.js?v=20261226034503"></script>
+  <dialog class="zoom" id="zoom" aria-label="Screenshot" data-i18n-attr="aria-label:t32"><div class="zoom__in"><img alt=""></div><button type="button" class="btn zoom__x" data-i18n="t112">Close</button></dialog>
+  <script src="data.js?v=20261226040516"></script>
+  <script src="i18n.js?v=20261226040516"></script>
+  <script src="app.js?v=20261226040516"></script>
+  <script src="winter.js?v=20261226040516"></script>
 </body>
 </html>

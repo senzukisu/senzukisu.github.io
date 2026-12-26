@@ -19,21 +19,23 @@
   <link rel="icon" href="assets/kagero.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple.png">
   <link rel="preload" href="assets/fonts/KageroPixel.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261226034503">
+  <script>/* winter look until January 10, 2027; ?winter and ?nowinter to test */if(/[?&]winter\b/.test(location.search)||Date.now()<new Date(2027,0,10)&&!/nowinter/.test(location.search))document.documentElement.classList.add("winter")</script>
+  <link rel="stylesheet" href="style.css?v=20261226040516">
+  <link rel="stylesheet" href="winter.css?v=20261226040516">
   <script>try{var t=localStorage.getItem("kagero-theme");if(/^(ember|sakura|forest|paper)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="speculationrules">{"prerender":[{"where":{"selector_matches":".menu a, .go a, .brand"},"eagerness":"moderate"}]}</script>
 </head>
 <body data-page="palettes">
-  <a class="skip" href="#main" data-i18n="t32">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="t33">Skip to content</a>
   <header class="bar" id="bar">
     <a class="brand" href="./" aria-label="Kagero, home" data-i18n-attr="aria-label:t1"><img src="assets/logo.png" alt="" width="32" height="32"><span>Kagero</span></a>
     <nav class="menu" id="menu" aria-label="Pages" data-i18n-attr="aria-label:t2">
-      <a href="features.html" data-i18n="t33">Features</a>
-      <a href="guide.html" data-i18n="t34">Guide</a>
-      <a aria-current="page" href="palettes.html" data-i18n="t35">Palettes</a>
-      <a href="plugins.html" data-i18n="t36">Plugins & themes</a>
-      <a href="download.html" data-i18n="t37">Download</a>
-      <a href="faq.html" data-i18n="t38">FAQ</a>
+      <a href="features.html" data-i18n="t34">Features</a>
+      <a href="guide.html" data-i18n="t35">Guide</a>
+      <a aria-current="page" href="palettes.html" data-i18n="t36">Palettes</a>
+      <a href="plugins.html" data-i18n="t37">Plugins & themes</a>
+      <a href="download.html" data-i18n="t38">Download</a>
+      <a href="faq.html" data-i18n="t39">FAQ</a>
     </nav>
     <div class="bar__tools">
       <button class="tbtn lang" id="lang" type="button"><span data-l="en">EN</span><span data-l="ru">RU</span></button>
@@ -51,47 +53,70 @@
     </div>
   </header>
   <main id="main">
-<section class="wrap top"><h1 data-i18n="t35">Palettes</h1><p class="lead" data-i18n="t301">Click one and it opens in Kagero, ready to paint with. Every palette here was made for this page, so use them for anything you like.</p><p class="fine" id="palPhone" hidden data-i18n="t302">Kagero runs on Windows. On a phone you can download a palette and open it on your computer later.</p></section>
+<section class="wrap top"><h1 data-i18n="t36">Palettes</h1><p class="lead" data-i18n="t314">Click one and it opens in Kagero, ready to paint with. Every palette here was made for this page, so use them for anything you like.</p><p class="fine" id="palPhone" hidden data-i18n="t315">Kagero runs on Windows. On a phone you can download a palette and open it on your computer later.</p></section>
 <section class="wrap pals">
-  <div class="pbar">
-    <label class="find"><span data-i18n="t251">Search</span><input id="palFind" type="search" autocomplete="off" placeholder="moss, neon, tea…" data-i18n-attr="placeholder:t297"></label>
-    <div class="chips" id="palGroups" role="group" aria-label="Group" data-i18n-attr="aria-label:t298">
-      <button type="button" data-g="" aria-pressed="true" data-i18n="t303">All</button>
-      <button type="button" data-g="universal" aria-pressed="false" data-i18n="t304">For everything</button>
-      <button type="button" data-g="nature" aria-pressed="false" data-i18n="t305">Nature</button>
-      <button type="button" data-g="night" aria-pressed="false" data-i18n="t306">City and night</button>
-      <button type="button" data-g="dungeon" aria-pressed="false" data-i18n="t307">Dungeons</button>
-      <button type="button" data-g="candy" aria-pressed="false" data-i18n="t308">Food and sweets</button>
-      <button type="button" data-g="retro" aria-pressed="false" data-i18n="t309">Retro</button>
-      <button type="button" data-g="skin" aria-pressed="false" data-i18n="t310">Skin and hair</button>
-      <button type="button" data-g="pastel" aria-pressed="false" data-i18n="t311">Pastel</button>
-      <button type="button" data-g="warm" aria-pressed="false" data-i18n="t312">Warm</button>
-      <button type="button" data-g="cool" aria-pressed="false" data-i18n="t313">Cool</button>
+  <div class="pbar" id="palBar">
+    <div class="pbar__top">
+      <label class="find"><span data-i18n="t253">Search</span><input id="palFind" type="search" autocomplete="off" spellcheck="false" placeholder="forest, blue, 16 or #ff9d42" data-i18n-attr="placeholder:t299"></label>
+      <button type="button" class="btn pbar__more" id="palMore" aria-expanded="false" aria-controls="palFilters"><span data-i18n="t316">Filters</span></button>
+      <label class="pbar__sort"><span data-i18n="t317">Order</span><select id="palSort"><option value="" data-i18n="t318">By topic</option><option value="less" data-i18n="t319">Fewest colours first</option><option value="more" data-i18n="t320">Most colours first</option><option value="name" data-i18n="t321">By name</option></select></label>
     </div>
-    <div class="chips chips--n" id="palSizes" role="group" aria-label="Number of colours" data-i18n-attr="aria-label:t299">
-      <span data-i18n="t314">Colours</span>
-      <button type="button" data-n="" aria-pressed="true" data-i18n="t315">Any</button>
-      <button type="button" data-n="8" aria-pressed="false" data-i18n="t316">up to 8</button>
-      <button type="button" data-n="16" aria-pressed="false">9–16</button>
-      <button type="button" data-n="17" aria-pressed="false" data-i18n="t317">17 and more</button>
+    <div class="pbar__sets" id="palFilters">
+    <div class="chips" id="palGroups" role="group" aria-label="Topics, you can pick several" data-i18n-attr="aria-label:t300">
+      <button type="button" data-g="" aria-pressed="true"><span data-i18n="t322">All</span></button>
+      <button type="button" data-g="universal" aria-pressed="false"><span data-i18n="t323">For everything</span></button>
+      <button type="button" data-g="nature" aria-pressed="false"><span data-i18n="t324">Nature</span></button>
+      <button type="button" data-g="night" aria-pressed="false"><span data-i18n="t325">City and night</span></button>
+      <button type="button" data-g="space" aria-pressed="false"><span data-i18n="t326">Space</span></button>
+      <button type="button" data-g="dungeon" aria-pressed="false"><span data-i18n="t327">Dungeons</span></button>
+      <button type="button" data-g="candy" aria-pressed="false"><span data-i18n="t328">Food and sweets</span></button>
+      <button type="button" data-g="holiday" aria-pressed="false"><span data-i18n="t329">Holidays</span></button>
+      <button type="button" data-g="retro" aria-pressed="false"><span data-i18n="t330">Retro</span></button>
+      <button type="button" data-g="skin" aria-pressed="false"><span data-i18n="t331">Skin and hair</span></button>
+      <button type="button" data-g="pastel" aria-pressed="false"><span data-i18n="t332">Pastel</span></button>
+      <button type="button" data-g="warm" aria-pressed="false"><span data-i18n="t333">Warm</span></button>
+      <button type="button" data-g="cool" aria-pressed="false"><span data-i18n="t334">Cool</span></button>
     </div>
-    <p class="fine" id="palCount" aria-live="polite"></p>
+    <div class="chips chips--c" id="palHues" role="group" aria-label="Has these colours, you can pick several" data-i18n-attr="aria-label:t301">
+      <span data-i18n="t335">Has</span>
+      <button type="button" data-c="red" aria-pressed="false" title="Red" aria-label="Red" style="--sw:#d8343c" data-i18n-attr="title:t302;aria-label:t302"></button>
+      <button type="button" data-c="orange" aria-pressed="false" title="Orange" aria-label="Orange" style="--sw:#f08a24" data-i18n-attr="title:t303;aria-label:t303"></button>
+      <button type="button" data-c="yellow" aria-pressed="false" title="Yellow" aria-label="Yellow" style="--sw:#f4d03f" data-i18n-attr="title:t304;aria-label:t304"></button>
+      <button type="button" data-c="green" aria-pressed="false" title="Green" aria-label="Green" style="--sw:#4caf50" data-i18n-attr="title:t305;aria-label:t305"></button>
+      <button type="button" data-c="cyan" aria-pressed="false" title="Turquoise" aria-label="Turquoise" style="--sw:#2fc4c0" data-i18n-attr="title:t306;aria-label:t306"></button>
+      <button type="button" data-c="blue" aria-pressed="false" title="Blue" aria-label="Blue" style="--sw:#3b7ddd" data-i18n-attr="title:t307;aria-label:t307"></button>
+      <button type="button" data-c="purple" aria-pressed="false" title="Purple" aria-label="Purple" style="--sw:#8e5bd0" data-i18n-attr="title:t308;aria-label:t308"></button>
+      <button type="button" data-c="pink" aria-pressed="false" title="Pink" aria-label="Pink" style="--sw:#f27aae" data-i18n-attr="title:t309;aria-label:t309"></button>
+      <button type="button" data-c="brown" aria-pressed="false" title="Brown" aria-label="Brown" style="--sw:#8a5a36" data-i18n-attr="title:t310;aria-label:t310"></button>
+      <button type="button" data-c="grey" aria-pressed="false" title="Grey" aria-label="Grey" style="--sw:#9a9ea8" data-i18n-attr="title:t311;aria-label:t311"></button>
+    </div>
+    <div class="chips chips--n" id="palSizes" role="group" aria-label="Number of colours" data-i18n-attr="aria-label:t312">
+      <span data-i18n="t336">Colours</span>
+      <button type="button" data-n="" aria-pressed="true"><span data-i18n="t337">Any</span></button>
+      <button type="button" data-n="8" aria-pressed="false"><span data-i18n="t338">up to 8</span></button>
+      <button type="button" data-n="16" aria-pressed="false"><span>9–16</span></button>
+      <button type="button" data-n="32" aria-pressed="false"><span>17–32</span></button>
+      <button type="button" data-n="99" aria-pressed="false"><span data-i18n="t339">48 and more</span></button>
+    </div>
+    </div>
+    <p class="fine pbar__sum"><span id="palCount" aria-live="polite"></span> <button type="button" class="linkbtn" id="palClear" hidden data-i18n="t340">Clear all</button></p>
   </div>
-  <div class="pcards" id="palCards"><noscript><p data-i18n="t318">The palettes need JavaScript to show up.</p></noscript></div>
-  <div class="pnone" id="palNone" hidden><p data-i18n="t319">No palette like that. Try another word or show them all.</p><button type="button" class="btn" id="palReset" data-i18n="t320">Show all</button></div>
+  <div class="pcards" id="palCards"><noscript><p data-i18n="t341">The palettes need JavaScript to show up.</p></noscript></div>
+  <button type="button" class="btn pcards__next" id="palNext" hidden></button>
+  <div class="pnone" id="palNone" hidden><p data-i18n="t342">No palette like that. Try another word, take off a filter or show them all.</p><button type="button" class="btn" id="palReset" data-i18n="t343">Show all</button></div>
 </section>
 <section class="wrap sec two" id="how">
-  <div><h2 data-i18n="t321">How it works</h2><ol class="plain">
-    <li data-i18n="t322">Click <b>Open in Kagero</b>. The browser asks whether it may open the program, say yes.</li>
-    <li data-i18n="t323">The palette is added to your list and selected. Click it twice and it still won't be there twice.</li>
-    <li data-i18n="t324">Your drawing doesn't change. To repaint it, use <b>Image → Convert to Palette…</b></li></ol>
-    <p data-i18n="t325">A link carries a name and colours, nothing else. <a href="faq.html#palette-link">Nothing happens when you click?</a></p></div>
-  <img class="shot" src="assets/shots/side-panel.webp" width="375" height="505" loading="lazy" alt="Colours and layers panel with the palette list" data-i18n-attr="alt:t300">
+  <div><h2 data-i18n="t344">How it works</h2><ol class="plain">
+    <li data-i18n="t345">Click <b>Open in Kagero</b>. The browser asks whether it may open the program, say yes.</li>
+    <li data-i18n="t346">The palette is added to your list and selected. Click it twice and it still won't be there twice.</li>
+    <li data-i18n="t347">Your drawing doesn't change. To repaint it, use <b>Image → Convert to Palette…</b></li></ol>
+    <p data-i18n="t348">A link carries a name and colours, nothing else. <a href="faq.html#palette-link">Nothing happens when you click?</a></p></div>
+  <img class="shot" src="assets/shots/side-panel.webp" width="375" height="505" loading="lazy" alt="Colours and layers panel with the palette list" data-i18n-attr="alt:t313">
 </section>
 <section class="wrap end">
-  <h2 data-i18n="t102">Open a blank 32×32</h2>
-  <p data-i18n="t103">One 10 MB installer. No account, no trial, nothing to pay for later.</p>
-  <div class="acts"><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest" data-i18n="t104">Download for Windows</a><a class="btn" href="guide.html" data-i18n="t105">Make your first animation</a></div>
+  <h2 data-i18n="t103">Open a blank 32×32</h2>
+  <p data-i18n="t104">One 10 MB installer. No account, no trial, nothing to pay for later.</p>
+  <div class="acts"><a class="btn btn--main" data-rel="setup" href="https://github.com/senzukisu/kagero/releases/latest" data-i18n="t105">Download for Windows</a><a class="btn" href="guide.html" data-i18n="t106">Make your first animation</a></div>
 </section>
 
 
@@ -101,22 +126,24 @@
     <div class="foot__in">
       <div class="foot__about">
         <strong class="px">Kagero <span lang="ja">陽炎</span></strong>
-        <p data-i18n="t106">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
+        <p data-i18n="t107">Pixel art and sprite animation for Windows. Made by Kagi Studio, free under the MIT license.</p>
       </div>
       <ul class="foot__links">
-        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t107">Source code</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t108">Report a bug</a></li>
-        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t109">Documentation</a></li>
+        <li><a href="https://github.com/senzukisu/kagero" target="_blank" rel="noopener" data-i18n="t108">Source code</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/issues" target="_blank" rel="noopener" data-i18n="t109">Report a bug</a></li>
+        <li><a href="https://github.com/senzukisu/kagero/tree/main/docs" target="_blank" rel="noopener" data-i18n="t110">Documentation</a></li>
         <li><a href="https://senzukisu.github.io/">Senzuki</a></li>
         <li><a href="https://senzukisu.github.io/mizu/">Mizu</a></li>
         <li><a href="https://senzukisu.github.io/reicod/">ReiCod</a></li>
       </ul>
-      <p class="foot__fine" data-i18n="t110">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
+      <p class="foot__fine" data-i18n="t111">Kagero is not affiliated with Aseprite, Igara Studio or Discord. Parts of it are made with help from AI assistants, <a href="https://github.com/senzukisu/kagero/blob/main/docs/about/ai-assistance.md" target="_blank" rel="noopener">here is how</a>.</p>
     </div>
   </footer>
-  <script src="data.js?v=20261226034503"></script>
-  <script src="i18n.js?v=20261226034503"></script>
-  <script src="app.js?v=20261226034503"></script>
-  <script src="palettes.js?v=20261226034503"></script>
+  <dialog class="zoom" id="zoom" aria-label="Screenshot" data-i18n-attr="aria-label:t32"><div class="zoom__in"><img alt=""></div><button type="button" class="btn zoom__x" data-i18n="t112">Close</button></dialog>
+  <script src="data.js?v=20261226040516"></script>
+  <script src="i18n.js?v=20261226040516"></script>
+  <script src="app.js?v=20261226040516"></script>
+  <script src="winter.js?v=20261226040516"></script>
+  <script src="palettes.js?v=20261226040516"></script>
 </body>
 </html>
