@@ -223,40 +223,56 @@
     } catch { /* the cards do without it */ }
   }
 
-  function card(r, i) {
-    const color = LANG_COLORS[r.language] || "#bfa47c";
+  // "Mizu — a fast browser. Website: …" -> "A fast browser.": the name and the link are on the card anyway
+  function shortDesc(r) {
+    let d = r.description || "";
+    const m = /^(.{1,30}?)\s+[—–-]\s+(.+)$/s.exec(d);
+    if (m && m[1].toLowerCase().startsWith(r.name.toLowerCase())) d = m[2];
+    d = d.replace(/\s*Website:\s*\S+\s*$/i, "").trim();
+    return d.charAt(0).toUpperCase() + d.slice(1);
+  }
+
+  function card(r, i, wide) {
+    const key = r.name.toLowerCase(), why = whyArchived(r), whyId = `why-${esc(key)}`;
+    const name = (CFG.names || {})[key] || r.name, look = (CFG.looks || {})[key] || {};
+    const fresh = !why && r.updated && Date.now() - new Date(r.updated) < 30 * 864e5;
     const topics = (r.topics || []).slice(0, 4).map((t) => `<span>#${esc(t)}</span>`).join("");
     const meta = [
-      r.language ? `<span><i class="dot" style="--c:${color}"></i>${esc(r.language)}</span>` : "",
-      r.stars != null ? `<span title="Stars"><svg><use href="#i-star"/></svg>${r.stars}</span>` : "",
-      r.forks != null ? `<span title="Forks"><svg><use href="#i-fork"/></svg>${r.forks}</span>` : "",
+      r.updated ? `<span title="Last push"><i class="lamp${fresh ? " is-on" : ""}"></i>${ago(r.updated)}</span>` : "",
+      r.language ? `<span><i class="dot" style="--c:${LANG_COLORS[r.language] || "#bfa47c"}"></i>${esc(r.language)}</span>` : "",
       r.release ? `<span title="Latest release"><svg><use href="#i-tag"/></svg>${esc(r.release)}</span>` : "",
-      r.updated ? `<span title="Last push">${ago(r.updated)}</span>` : "",
+      r.stars ? `<span title="Stars"><svg><use href="#i-star"/></svg>${r.stars}</span>` : "",
+      r.forks ? `<span title="Forks"><svg><use href="#i-fork"/></svg>${r.forks}</span>` : "",
     ].join("");
     const dl = r.release ? `<a class="px-btn px-btn--brass" href="${esc(r.url)}/releases/latest" target="_blank" rel="noopener">Download</a>` : "";
-    const site = (CFG.websites || {})[r.name.toLowerCase()] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
+    const site = (CFG.websites || {})[key] || (r.homepage && !r.homepage.includes("/releases") ? r.homepage : "");
     const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
-    const n = newsOf(r);
-    const news = n ? `<a class="card__new" href="${esc(n.url)}"${/^https?:/.test(n.url) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(n.title || `New in ${n.version.replace(/^v/, "")}`)}</b><span>${esc(n.text)}</span></a>` : "";
-    const why = whyArchived(r), whyId = `why-${esc(r.name.toLowerCase())}`;
-    const pic = (CFG.shots || {})[r.name.toLowerCase()];
+    const n = why ? null : newsOf(r);
+    const ticket = n ? `
+          <a class="ticket" href="${esc(n.url)}"${/^https?:/.test(n.url) ? ' target="_blank" rel="noopener"' : ""}><span class="ticket__v">${n.title ? "FIRST" : "NEW IN"} <b>${esc(n.version.replace(/^v/, ""))}</b></span><span class="ticket__t">${esc(n.text)}</span></a>` : "";
+    const pic = (CFG.shots || {})[key];
     const shot = pic ? `
         <a class="shot" href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'} tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" width="960" height="480" loading="lazy"></a>` : "";
+    const arch = why ? `<button type="button" class="badge badge--arch" aria-expanded="false" aria-controls="${whyId}">archived</button>` : "";
+    const rc = (CFG.madeWithReiCod || []).some((s) => s.toLowerCase() === key)
+      ? `<a class="badge badge--rc" href="reicod/" title="${key === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}"><img src="assets/logos/reicod.webp" alt="" width="14" height="14">in ReiCod</a>` : "";
     return `
-      <article class="card reveal" style="transition-delay:${Math.min(i, 6) * 60}ms">
+      <article class="card reveal${shot && wide ? " card--wide" : ""}${why ? " card--off" : ""}${shot ? "" : " card--plain"}" style="transition-delay:${Math.min(i, 6) * 60}ms${look.color ? `;--a:${esc(look.color)}` : ""}">
         <div class="card__glare"></div>${shot}
-        <div class="card__top">
-          <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((CFG.names || {})[r.name.toLowerCase()] || r.name)}</a></h3>
-          <span class="card__badges">${why ? `<button type="button" class="badge badge--arch" aria-expanded="false" aria-controls="${whyId}">archived</button>` : r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
-        </div>${why ? `
-        <div class="card__why" id="${whyId}" hidden><b>Why it's archived</b><span>${esc(why)}</span></div>` : ""}
-        <p class="card__desc">${esc(r.description) || "<i>No description yet.</i>"}</p>${news}
-        ${topics ? `<div class="card__topics">${topics}</div>` : ""}
-        <div class="card__foot">
-          <div class="card__meta">${meta}</div>
-          <div class="card__actions">
-            <a class="px-btn" href="${esc(r.url)}" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg> Code</a>
-            ${dl}${home}
+        <div class="card__body">
+          <div class="card__top">
+            <span class="card__logo" aria-hidden="true">${look.logo ? `<img src="${esc(look.logo)}" alt="" width="56" height="56">` : `<b>${esc(name.charAt(0).toUpperCase())}</b>`}</span>
+            <h3 class="card__name"><a href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'}>${esc(name)}</a></h3>
+            <span class="card__badges">${arch}${rc}</span>
+          </div>${why ? `
+          <div class="card__why" id="${whyId}" hidden><b>Why it's archived</b><span>${esc(why)}</span></div>` : ""}
+          <p class="card__desc">${esc(shortDesc(r)) || "<i>No description yet.</i>"}</p>${ticket}
+          ${topics ? `<div class="card__topics">${topics}</div>` : ""}
+          <div class="card__foot">
+            <div class="card__meta">${meta}</div>
+            <div class="card__actions">
+              ${dl}${home}<a class="px-btn" href="${esc(r.url)}" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg> Code</a>
+            </div>
           </div>
         </div>
       </article>`;
@@ -268,8 +284,11 @@
       (filterLang === "All" || r.language === filterLang) &&
       (!q || [r.name, r.description, ...(r.topics || [])].join(" ").toLowerCase().includes(q))
     );
+    // the first card is wide, the rest go in pairs, one left without a pair is wide too
+    const active = list.filter((r) => !whyArchived(r)).length;
+    const isWide = (i) => i === 0 || i >= active || (i === active - 1 && active % 2 === 0);
     const grid = $("#grid");
-    grid.innerHTML = list.length ? list.map(card).join("") : `<p class="empty">Nothing here. Try another search.</p>`;
+    grid.innerHTML = list.length ? list.map((r, i) => card(r, i, isWide(i))).join("") : `<p class="empty">Nothing here. Try another search.</p>`;
     observeReveals();
     bindTilt();
   }
@@ -293,6 +312,7 @@
     renderFilters();
     renderGrid();
     renderFacts();
+    loadMix();
     $("#sourceNote").textContent =
       source === "offline" ? "GitHub didn't answer, so this is a saved copy." :
       `Pulled from GitHub${source === "cache" ? " (cached for an hour)" : ""}. New public repos show up here on their own.`;
@@ -415,37 +435,29 @@
     wipeTo(cur === "vice" ? "dusk" : cur === "night" ? "dusk" : "night");
   });
 
-  /* ---------- CRT typewriter ---------- */
-  const crtLines = [
-    "> whoami",
-    "senzuki",
-    "> cat langs.txt",
-    "rust, javascript, python, html",
-    "> ls ~/projects",
-    "reicod/  mizu/  kagero/  kiseki/",
-    "> cat editor.txt",
-    "reicod. it now updates itself",
-    "> echo $STATUS",
-    "building stuff, as usual",
-  ];
-  async function typeCrt() {
-    const el = $("#crtText");
-    if (reduced) { el.textContent = crtLines.join("\n"); return; }
-    for (const line of crtLines) {
-      const isCmd = line.startsWith(">");
-      for (const ch of line) {
-        el.textContent += ch;
-        await new Promise((r) => setTimeout(r, isCmd ? 55 + Math.random() * 60 : 14));
-      }
-      el.textContent += "\n";
-      await new Promise((r) => setTimeout(r, isCmd ? 260 : 420));
-    }
+  /* ---------- stack: what the public projects are made of ---------- */
+  let mix = [];
+  async function loadMix() {
+    const show = (sizes) => {
+      const sum = Object.values(sizes).reduce((s, n) => s + n, 0) || 1;
+      mix = Object.entries(sizes).sort((p, q) => q[1] - p[1]).map(([name, n]) => ({ name, pct: (n / sum) * 100 })).filter((m) => m.pct >= 0.5);
+      const col = (n) => LANG_COLORS[n] || LANG_COLORS[n.split(" ")[0]] || "#bfa47c";
+      $("#mixPipe").innerHTML = mix.map((m) => `<i style="--w:${m.pct.toFixed(2)};--c:${col(m.name)}"></i>`).join("");
+      $("#mixKey").innerHTML = mix.map((m) => `<li><i class="dot" style="--c:${col(m.name)}"></i>${esc(m.name)} <b>${Math.round(m.pct)}%</b></li>`).join("");
+    };
+    const saved = storage.get("szk-code");
+    show((saved && saved.sizes) || CFG.code || {});
+    if (saved && Date.now() - saved.at < 7 * 864e5) return;
+    const mine = repos.filter((r) => !r.extra && r.archived !== undefined);
+    if (!mine.length) return;
+    try {
+      const all = await Promise.all(mine.map(async (r) => { const q = await fetch(`https://api.github.com/repos/${USER}/${r.name}/languages`); if (!q.ok) throw 0; return q.json(); }));
+      const sizes = {};
+      all.forEach((o) => Object.entries(o).forEach(([k, n]) => { const g = k === "HTML" || k === "CSS" ? "HTML & CSS" : k; sizes[g] = (sizes[g] || 0) + n; }));
+      storage.set("szk-code", { at: Date.now(), sizes });
+      show(sizes);
+    } catch { /* the saved numbers stay */ }
   }
-  const crt = $(".crt");
-  if (io) {
-    const crtIo = new IntersectionObserver((en) => { if (en[0].isIntersecting) { crtIo.disconnect(); typeCrt(); } }, { threshold: 0.4 });
-    crtIo.observe(crt);
-  } else typeCrt();
 
   /* ---------- fireflies / dust in the hero (snow and fireworks in winter) ---------- */
   function fireflies() {
@@ -606,6 +618,42 @@
   }
 
   // a tiny game: keep the airship's steam pressure in the green
+  // a command in the output you can click
+  const link = (cmd, text = cmd) => `<button type="button" class="run" data-cmd="${esc(cmd)}">${esc(text)}</button>`;
+
+  /* the panel on the right: buttons and the steam gauge */
+  const KEYS = ["neofetch", "projects", "stats", "langs", "fortune", ["np", "music"], ["airsay", "airsay"], "airship", "theme", "game", "help", "clear"];
+  const GAME_KEYS = [["up", "+ coal"], ["down", "open valve"], ["quit", "quit"]];
+  const setKeys = (keys) => {
+    $("#termChips").classList.toggle("is-game", keys === GAME_KEYS);
+    $("#termChips").innerHTML = keys.map((k) => (Array.isArray(k) ? k : [k, k])).map(([c, t]) => `<button type="button" data-cmd="${c}">${t}</button>`).join("");
+  };
+  setKeys(KEYS);
+  const gauge = { now: 0, to: 50 };
+  function steam(v, text = "steam") {
+    gauge.to = v;
+    $("#gaugeV").textContent = `${v}%`;
+    $("#gaugeT").textContent = text;
+    if (reduced) { gauge.now = v; drawGauge(); }
+  }
+  function drawGauge() {
+    const c = $("#gauge").getContext("2d");
+    c.clearRect(0, 0, 72, 42);
+    const dot = (p, d, s, col) => { const t = Math.PI * (1 + p / 100); c.fillStyle = col; c.fillRect(Math.round(36 + Math.cos(t) * d - s / 2), Math.round(37 + Math.sin(t) * d - s / 2), s, s); };
+    for (let p = 0; p <= 100; p += 2.5) dot(p, 31, 4, p < 30 ? "#f2c46b" : p > 80 ? "#e4573d" : "#6f9a3c");
+    for (let p = 0; p <= 100; p += 10) dot(p, 25, 2, "#8a6a3c");
+    for (let d = 0; d < 24; d++) dot(gauge.now, d, 2, "#f4e4c1");
+    c.fillStyle = "#c8913a"; c.fillRect(32, 33, 8, 8); c.fillStyle = "#7a5320"; c.fillRect(34, 35, 4, 4);
+  }
+  drawGauge();
+  if (!reduced) setInterval(() => {
+    if (termEl.classList.contains("is-off") || document.hidden) return;
+    const to = gauge.to + (game ? 0 : Math.sin(Date.now() / 900) * 4), next = gauge.now + (to - gauge.now) * 0.25;
+    if (Math.abs(next - gauge.now) < 0.05) return;
+    gauge.now = next; drawGauge();
+  }, 80);
+  function endGame() { game = null; setKeys(KEYS); setTimeout(() => { if (!game) steam(50); }, 2600); }
+
   function startGame() {
     let pressure = 50, turns = 0;
     const bar = () => {
@@ -614,20 +662,22 @@
       return `<span class="${zone}">[${"█".repeat(n)}${"░".repeat(20 - n)}] ${pressure}%</span>`;
     };
     print("STEAM PRESSURE — keep it between 30% and 80% for 8 turns.", "warn");
-    print("type <span class='cmd'>up</span> (add coal), <span class='cmd'>down</span> (open valve) or <span class='cmd'>quit</span>");
+    print(`type ${link("up")} (add coal), ${link("down")} (open valve) or ${link("quit")}, or use the buttons`);
+    setKeys(GAME_KEYS); steam(pressure, "turn 0 of 8");
     print(bar());
     game = (cmd) => {
-      if (cmd === "quit") { game = null; return print("game over. the engine sighs.", "warn"); }
+      if (cmd === "quit") { endGame(); return print("game over. the engine sighs.", "warn"); }
       if (cmd !== "up" && cmd !== "down") return print("up, down or quit", "err");
       pressure += cmd === "up" ? 12 + Math.floor(Math.random() * 10) : -(12 + Math.floor(Math.random() * 10));
       pressure += Math.floor(Math.random() * 15) - 7; // the engine has a mind of its own
       pressure = Math.max(0, Math.min(100, pressure));
       turns++;
+      steam(pressure, `turn ${turns} of 8`);
       print(bar());
-      if (pressure > 80) { game = null; print("💥 BOOM. too much pressure. type game to try again.", "err"); $("#sign").classList.add("shake"); setTimeout(() => $("#sign").classList.remove("shake"), 900); return; }
-      if (pressure < 30) { game = null; print("the engine stalled. the airship drifts away. type game to try again.", "err"); return; }
+      if (pressure > 80) { endGame(); print("💥 BOOM. too much pressure. type game to try again.", "err"); $("#sign").classList.add("shake"); setTimeout(() => $("#sign").classList.remove("shake"), 900); return; }
+      if (pressure < 30) { endGame(); print("the engine stalled. the airship drifts away. type game to try again.", "err"); return; }
       if (turns >= 8) {
-        game = null;
+        endGame();
         print("✔ you kept her flying. honorary engineer of brass-city.", "ok");
         if (!reduced) launchAirship({ top: 25, scale: 1.3, dur: 20 });
       }
@@ -635,37 +685,26 @@
   }
 
   const COMMANDS = {
-    help: () => [
-      "commands:",
-      "  about           who I am",
-      "  neofetch        system info, brass edition",
-      "  projects        list my repos",
-      "  open <name>     open a repo on GitHub",
-      "  stats           live numbers from GitHub",
-      "  fortune         a bit of wisdom",
-      "  np              what I'm listening to",
-      "  airsay <text>   an airship says something",
-      "  game            keep the steam engine alive",
-      "  theme           switch dusk / night",
-      "  airship         call an airship",
-      "  history         what you typed",
-      "  hints           how many secrets you've found",
-      "  clear           clean the screen",
-    ].join("\n"),
+    help: () => ({ html: `<div class="cmds">${[
+      ["about", "who I am"], ["neofetch", "system info, brass edition"], ["projects", "list my repos"], ["open", "open a repo on GitHub", "open <name>"],
+      ["stats", "live numbers from GitHub"], ["langs", "what my projects are made of"], ["fortune", "a bit of wisdom"], ["np", "what I'm listening to"],
+      ["airsay", "an airship says something", "airsay <text>"], ["game", "keep the steam engine alive"], ["theme", "switch dusk / night"], ["airship", "call an airship"],
+      ["history", "what you typed"], ["hints", "how many secrets you've found"], ["clear", "clean the screen"],
+    ].map(([c, d, t]) => `${link(c, t)}<span>${d}</span>`).join("")}</div>` }),
     about: () => "Senzuki. I write Rust and JavaScript, plus Python and HTML. Mostly Windows desktop apps.\nRight now: ReiCod (code editor), Mizu (browser) and Kagero (pixel-art editor).",
     whoami: () => "senzuki",
     hints: () => [`secrets found: ${foundEggs.size}/${EGGS.length}`, ...EGGS.map((e) => (foundEggs.has(e.id) ? `  [x] ${e.name}` : `  [ ] ${e.hints[Math.max(0, Math.min(hintLv[e.id] || 1, 3) - 1)]}`)), "", "want more hints? there's a 🎁 button at the very bottom"].join("\n"),
     neofetch,
-    langs: () => "rust        ████████████████████  main\njavascript  ████████████████░░░░  a lot\nhtml        ███████████████░░░░░  for sites\npython      ████████████░░░░░░░░  for scripts",
+    langs: () => mix.map((m) => { const n = Math.max(1, Math.round(m.pct / 5)); return `${m.name.toLowerCase().padEnd(12)}${"█".repeat(n)}${"░".repeat(20 - n)}  ${Math.round(m.pct)}%`; }).join("\n") + "\n\nby code size in my public projects. python stays in small scripts.",
     projects: () => repos.length
-      ? repos.map((r) => `${r.name.padEnd(12)} ${r.language ? `[${r.language}]` : ""} ${r.stars != null ? `★${r.stars}` : ""}`).join("\n") + "\n\ntype: open <name>"
+      ? { html: `<div class="cmds">${repos.map((r) => `${link(`open ${r.name}`, r.name.toLowerCase())}<span>${esc([r.language, r.release, r.stars ? `★${r.stars}` : "", whyArchived(r) ? "archived" : ""].filter(Boolean).join("  "))}</span>`).join("")}</div>` }
       : "still loading, try again in a sec",
     ls: () => "about.txt  langs.txt  projects/  secrets/",
     cat: (f) => ({ "about.txt": COMMANDS.about(), "langs.txt": "rust, javascript, python, html", "secrets/": { err: "cat: secrets/: is a directory (and also no)" } }[f] || { err: `cat: ${esc(f || "")}: no such file` }),
     cd: (d) => (d === "secrets" || d === "secrets/" ? (found("secrets"), { err: "permission denied. the gears are watching." }) : d === "projects" || d === "projects/" ? COMMANDS.projects() : "you're already where you need to be"),
     open: (arg) => {
       const r = repos.find((x) => x.name.toLowerCase() === (arg || "").toLowerCase());
-      if (!r) return { err: `no repo called "${esc(arg || "")}". try: projects` };
+      if (!r) return { err: arg ? `no repo called "${esc(arg)}". try ${link("projects")}` : `open what? try ${link("projects")}` };
       window.open(r.url, "_blank", "noopener");
       return `opening ${esc(r.name)}…`;
     },
@@ -702,14 +741,25 @@
     exit: () => "you can't leave, the airship already left",
   };
 
+  // how many letters differ, for "did you mean"
+  function distance(p, q) {
+    let row = Array.from({ length: q.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= p.length; i++) row = row.reduce((out, up, k) => (out.push(k ? Math.min(out[k - 1] + 1, up + 1, row[k - 1] + (p[i - 1] === q[k - 1] ? 0 : 1)) : i), out), []);
+    return row[q.length];
+  }
+
   async function run(line) {
     const trimmed = line.trim();
     if (!trimmed) return;
     print(`&gt; ${esc(line)}`, "cmd");
     if (game) { game(trimmed.toLowerCase()); return; }
     const [cmd, ...rest] = trimmed.split(/\s+/);
-    const fn = COMMANDS[cmd.toLowerCase()];
-    if (!fn) { print(`command not found: ${esc(cmd)}. type help`, "err"); return; }
+    const fn = Object.hasOwn(COMMANDS, cmd.toLowerCase()) && COMMANDS[cmd.toLowerCase()];
+    if (!fn) {
+      const near = Object.keys(COMMANDS).map((k) => [k, distance(k, cmd.toLowerCase())]).sort((p, q) => p[1] - q[1])[0];
+      print(`command not found: ${esc(cmd)}. ${near[1] <= 2 && cmd.length > 2 ? `did you mean ${link(near[0])}?` : `try ${link("help")}`}`, "err");
+      return;
+    }
     const res = await fn(rest.join(" "));
     if (res == null) return;
     if (typeof res === "object" && res.err) print(res.err, "err");
@@ -730,43 +780,44 @@
       "inflating airships ....... <span class='ok'>[ ok ]</span>",
       "",
     ], "", 160);
-    print("welcome to brass-city. type <span class='cmd'>help</span> or tap a command below.");
+    print("welcome to brass-city. type " + link("help") + " or press a button.");
   }
   if ("IntersectionObserver" in window && !reduced) {
     const bootIo = new IntersectionObserver((e) => { if (e[0].isIntersecting) { bootIo.disconnect(); boot(); } }, { threshold: 0.35 });
     bootIo.observe(termEl);
-  } else { termEl.classList.remove("is-off"); print("brass-city shell v1.0 — type <span class='cmd'>help</span> to look around"); }
+  } else { termEl.classList.remove("is-off"); print(`brass-city shell v1.0. type ${link("help")} to look around`); }
 
-  $("#termForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = input.value;
+  const send = (v) => {
     if (v.trim()) { history.push(v); hIdx = history.length; }
     run(v);
     input.value = "";
-  });
-  $("#termChips").addEventListener("click", (e) => {
+    hint();
+  };
+  // the rest of the command, shown in grey after what you typed
+  function complete(v) {
+    if (!v || game) return "";
+    const m = /^open (.*)$/i.exec(v);
+    const hit = m ? repos.map((r) => `open ${r.name.toLowerCase()}`).find((n) => n.startsWith(v.toLowerCase())) : Object.keys(COMMANDS).find((c) => c.startsWith(v.toLowerCase()));
+    return hit && hit.length > v.length ? hit.slice(v.length) : "";
+  }
+  function hint() {
+    const rest = complete(input.value);
+    $("#termGhost").innerHTML = rest ? `<i>${esc(input.value)}</i>${esc(rest)}` : "";
+  }
+  input.addEventListener("input", hint);
+  $("#termForm").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+  termEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-cmd]");
-    if (!b) return;
-    history.push(b.dataset.cmd); hIdx = history.length;
-    run(b.dataset.cmd);
+    if (b) { b.dataset.cmd === "open" ? (input.value = "open ", input.focus()) : send(b.dataset.cmd); return; }
+    if (e.target.closest(".term__out") && !String(getSelection())) input.focus({ preventScroll: true });
   });
   input.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowUp" && history.length) { hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; e.preventDefault(); }
-    if (e.key === "ArrowDown" && history.length) { hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ""; e.preventDefault(); }
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const v = input.value.toLowerCase();
-      const parts = v.split(" ");
-      if (parts.length === 1) {
-        const m = Object.keys(COMMANDS).filter((c) => c.startsWith(v));
-        if (m.length === 1) input.value = m[0] + " ";
-      } else if (parts[0] === "open") {
-        const m = repos.map((r) => r.name).filter((n) => n.toLowerCase().startsWith(parts[1]));
-        if (m.length === 1) input.value = "open " + m[0];
-      }
-    }
+    if (e.key === "ArrowUp" && history.length) { hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx]; e.preventDefault(); hint(); }
+    if (e.key === "ArrowDown" && history.length) { hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ""; e.preventDefault(); hint(); }
+    if (e.ctrlKey && e.key.toLowerCase() === "l") { e.preventDefault(); out.innerHTML = ""; }
+    const rest = complete(input.value);
+    if (rest && !e.shiftKey && (e.key === "Tab" || (e.key === "ArrowRight" && input.selectionStart === input.value.length))) { e.preventDefault(); input.value += rest; hint(); }
   });
-  $(".term__out").addEventListener("click", () => input.focus());
 
   /* ---------- night sky ---------- */
   (function stars() {

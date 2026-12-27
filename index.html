@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <script>/* New Year look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
-  <link rel="stylesheet" href="style.css?v=20261227050003">
+  <link rel="stylesheet" href="style.css?v=20261227050956">
   <link rel="canonical" href="https://senzukisu.github.io/">
   <meta property="og:site_name" content="Senzuki">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Senzuki", "alternateName": "senzukisu", "url": "https://senzukisu.github.io/", "sameAs": ["https://github.com/senzukisu"], "jobTitle": "Software developer", "knowsAbout": ["Rust", "JavaScript", "Python"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Senzuki", "url": "https://senzukisu.github.io/"}]</script>
@@ -88,13 +88,15 @@
       <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="about.h">About</span></h2>
       <div class="about">
         <div class="about__left">
-        <div class="crt reveal">
-          <div class="crt__frame">
-            <div class="crt__screen">
-              <pre class="crt__text" id="crtText" aria-live="polite"></pre>
-              <span class="crt__cursor">█</span>
+        <div class="desk panel reveal">
+          <canvas class="desk__scene" id="desk" width="176" height="120" role="img" aria-label="Pixel workshop: a brass robot types at a monitor that shows my projects"></canvas>
+          <div class="desk__bar">
+            <p class="desk__on"><span>On the screen</span> <a id="deskLabel" href="reicod/">ReiCod</a> <em>code editor</em></p>
+            <div class="desk__tabs" role="group" aria-label="What the monitor shows">
+              <button type="button" data-show data-name="ReiCod" data-what="code editor" data-href="reicod/" aria-pressed="true" title="ReiCod"><img src="assets/logos/reicod.webp" alt="ReiCod" width="28" height="28"></button>
+              <button type="button" data-show data-name="Mizu" data-what="browser" data-href="mizu/" aria-pressed="false" title="Mizu"><img src="assets/logos/mizu.webp" alt="Mizu" width="28" height="28"></button>
+              <button type="button" data-show data-name="Kagero" data-what="pixel art editor" data-href="kagero/" aria-pressed="false" title="Kagero"><img src="assets/logos/kagero.webp" alt="Kagero" width="28" height="28"></button>
             </div>
-            <div class="crt__knobs"><i></i><i></i><i class="led"></i></div>
           </div>
         </div>
       <!-- now playing (Spotify via Lanyard / Discord presence) -->
@@ -113,16 +115,15 @@
       </div>
         </div>
         <div class="about__card panel reveal">
-          <p>Hey, I'm Senzuki. I mostly write <b>Rust</b>, <b>JavaScript</b> when the job calls for it, <b>Python</b> for scripts and <b>HTML</b> for sites. I like making Windows apps that open instantly and don't phone home.</p>
+          <p class="about__hi">Hey, I'm Senzuki.</p>
+          <p>I mostly write <b>Rust</b>, <b>JavaScript</b> when the job calls for it, <b>Python</b> for scripts and <b>HTML</b> for sites. I like making Windows apps that open instantly and don't phone home.</p>
           <p>Lately I've been working on <b>Mizu</b>, my own browser, and <a href="kagero/"><b>Kagero</b></a>, an editor for pixel art and sprite animation.</p>
           <p>These days I write all of it in <a href="reicod/"><b>ReiCod</b></a>, a code editor I made for myself: native Rust, drawn on the GPU, with notes that link right to the code. It started out in other IDEs, and once it could open its own source, its updates moved into ReiCod itself.</p>
           <ul class="facts">
-            <li><span class="facts__k">Main language</span><span class="facts__v">Rust</span></li>
-            <li><span class="facts__k">Also</span><span class="facts__v">JavaScript, Python, HTML</span></li>
-            <li><span class="facts__k">Platform</span><span class="facts__v">Windows</span></li>
-            <li><span class="facts__k">Editor</span><span class="facts__v"><a href="reicod/">ReiCod</a></span></li>
-            <li><span class="facts__k">Public projects</span><span class="facts__v" id="factRepos">—</span></li>
-            <li><span class="facts__k">Stars</span><span class="facts__v" id="factStars">—</span></li>
+            <li><span class="facts__v" id="factRepos">—</span><span class="facts__k">public projects</span></li>
+            <li><span class="facts__v" id="factStars">—</span><span class="facts__k">stars on GitHub</span></li>
+            <li><span class="facts__v">Windows</span><span class="facts__k">platform</span></li>
+            <li><span class="facts__v"><a href="reicod/">ReiCod</a></span><span class="facts__k">editor</span></li>
           </ul>
         </div>
       </div>
@@ -132,46 +133,44 @@
     <section class="section" id="stack">
       <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="stack.h">Stack</span></h2>
       <div class="stack">
-        <article class="skill panel reveal" style="--c: var(--rust)">
-          <div class="skill__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-rust"/></svg></div>
-          <div class="skill__body">
+        <article class="lang lang--main panel reveal" style="--c: var(--rust)">
+          <div class="lang__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-rust"/></svg></div>
+          <div class="lang__body">
             <h3>Rust</h3>
             <p>My main thing. Browsers, editors, anything that should feel instant.</p>
-            <div class="bar" role="img" aria-label="Rust: main language"><span style="--v: 92%"></span></div>
-            <small class="skill__lv">main language</small>
+            <p class="lang__used"><span>Used in</span><a href="reicod/" title="ReiCod"><img src="assets/logos/reicod.webp" alt="ReiCod" width="32" height="32"></a><a href="mizu/" title="Mizu"><img src="assets/logos/mizu.webp" alt="Mizu" width="32" height="32"></a><a href="kagero/" title="Kagero"><img src="assets/logos/kagero.webp" alt="Kagero" width="32" height="32"></a><a href="https://github.com/senzukisu/Kiseki" title="Kiseki"><img src="assets/logos/kiseki.webp" alt="Kiseki" width="32" height="32"></a></p>
+            <p class="lang__tools"><span>With</span> egui, GPUI, WebView2, Lua plugins</p>
           </div>
         </article>
-        <article class="skill panel reveal" style="--c: var(--js)">
-          <div class="skill__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-js"/></svg></div>
-          <div class="skill__body">
+        <article class="lang panel reveal" style="--c: var(--js)">
+          <div class="lang__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-js"/></svg></div>
+          <div class="lang__body">
             <h3>JavaScript</h3>
             <p>Extensions, userscripts and small web stuff. This site, for example.</p>
-            <div class="bar" role="img" aria-label="JavaScript: second language"><span style="--v: 80%"></span></div>
-            <small class="skill__lv">use it a lot</small>
+            <p class="lang__used"><span>Used in</span><a href="mizu/" title="Mizu"><img src="assets/logos/mizu.webp" alt="Mizu" width="32" height="32"></a></p>
           </div>
         </article>
-        <article class="skill panel reveal" style="--c: var(--py)">
-          <div class="skill__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-py"/></svg></div>
-          <div class="skill__body">
+        <article class="lang panel reveal" style="--c: var(--py)">
+          <div class="lang__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-py"/></svg></div>
+          <div class="lang__body">
             <h3>Python</h3>
             <p>Scripts, automation and quick tools for when a whole Rust project would be overkill.</p>
-            <div class="bar" role="img" aria-label="Python: for scripts and tools"><span style="--v: 62%"></span></div>
-            <small class="skill__lv">for scripts and tools</small>
           </div>
         </article>
-        <article class="skill panel reveal" style="--c: var(--html)">
-          <div class="skill__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-html"/></svg></div>
-          <div class="skill__body">
+        <article class="lang panel reveal" style="--c: var(--html)">
+          <div class="lang__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-html"/></svg></div>
+          <div class="lang__body">
             <h3>HTML &amp; CSS</h3>
             <p>Project sites and pages like this one, pixel by pixel.</p>
-            <div class="bar" role="img" aria-label="HTML and CSS: for websites"><span style="--v: 74%"></span></div>
-            <small class="skill__lv">for websites</small>
+            <p class="lang__used"><span>Used in</span><a href="mizu/" title="Mizu"><img src="assets/logos/mizu.webp" alt="Mizu" width="32" height="32"></a></p>
           </div>
         </article>
       </div>
-      <div class="tools reveal" aria-label="Tools">
-        <span class="chip">egui</span><span class="chip">CSS</span><span class="chip">WebView2</span><span class="chip">Lua</span><span class="chip">Windows</span><span class="chip">Git</span><span class="chip">Pixel art</span>
-      </div>
+      <figure class="mix reveal" id="mix">
+        <figcaption>What my public projects are made of <span>by code size, from GitHub</span></figcaption>
+        <div class="mix__pipe" id="mixPipe"></div>
+        <ul class="mix__key" id="mixKey"></ul>
+      </figure>
     </section>
 
     <!-- ===== PROJECTS ===== -->
@@ -195,21 +194,20 @@
       <h2 class="h2 reveal"><span class="h2__ico">◆</span> <span data-i18n="term.h">Terminal</span></h2>
       <div class="term reveal is-off" id="term">
         <div class="term__bar"><i></i><i></i><i></i><span>senzuki@brass-city: ~</span></div>
-        <div class="term__screen">
-          <span class="term__power" aria-hidden="true"></span>
-          <div class="term__out" id="termOut" role="log" aria-live="polite"></div>
-          <form class="term__in" id="termForm" autocomplete="off">
-            <label for="termInput" class="term__ps">&gt;</label>
-            <input id="termInput" type="text" spellcheck="false" aria-label="Terminal command" placeholder="type help, or tap a command below">
-          </form>
-          <div class="term__chips" id="termChips" aria-label="Quick commands">
-            <button type="button" data-cmd="neofetch">neofetch</button>
-            <button type="button" data-cmd="projects">projects</button>
-            <button type="button" data-cmd="fortune">fortune</button>
-            <button type="button" data-cmd="stats">stats</button>
-            <button type="button" data-cmd="game">game</button>
-            <button type="button" data-cmd="airship">airship</button>
-            <button type="button" data-cmd="help">help</button>
+        <div class="term__cols">
+          <div class="term__screen">
+            <span class="term__power" aria-hidden="true"></span>
+            <div class="term__out" id="termOut" role="log" aria-live="polite" tabindex="0"></div>
+            <form class="term__in" id="termForm" autocomplete="off">
+              <label for="termInput" class="term__ps">&gt;</label>
+              <span class="term__line"><span class="term__ghost" id="termGhost" aria-hidden="true"></span>
+              <input id="termInput" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Terminal command" placeholder="type a command"></span>
+              <button class="term__go" type="submit" aria-label="Run">↵</button>
+            </form>
+          </div>
+          <div class="term__side">
+            <div class="gauge" id="gaugeBox"><canvas id="gauge" width="72" height="42" aria-hidden="true"></canvas><p><b id="gaugeV">50%</b> <span id="gaugeT">steam</span></p></div>
+            <div class="term__chips" id="termChips" role="group" aria-label="Quick commands"></div>
           </div>
         </div>
       </div>
@@ -283,8 +281,9 @@
     </defs>
   </svg>
 
-  <script src="repos.js?v=20261227050003"></script>
-  <script src="app.js?v=20261227050003"></script>
-  <script src="winter.js?v=20261227050003"></script>
+  <script src="repos.js?v=20261227050956"></script>
+  <script src="app.js?v=20261227050956"></script>
+  <script src="desk.js?v=20261227050956"></script>
+  <script src="winter.js?v=20261227050956"></script>
 </body>
 </html>

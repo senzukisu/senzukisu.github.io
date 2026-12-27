@@ -13,7 +13,7 @@
  *     Repo names that should never be shown (e.g. the profile repo).
  *
  *  3. pinned: [...]
- *     Repo names shown first, in this order, with a "featured" badge.
+ *     Repo names shown first, in this order. The very first one gets a wide card.
  *
  *  4. extra: [...]
  *     Add ANY project by hand (another account, a site, a tool…).
@@ -60,6 +60,18 @@ window.SITE_CONFIG = {
     kagero: "assets/shots/kagero.webp?v=2",
     kiseki: "assets/shots/kiseki.webp",
   },
+
+  // The emblem and the colour of a card. No entry = the first letter and brass.
+  looks: {
+    reicod: { logo: "assets/logos/reicod.webp", color: "#c3c8d0" },
+    mizu: { logo: "assets/logos/mizu.webp", color: "#4fa8ff" },
+    kagero: { logo: "assets/logos/kagero.webp", color: "#ff9d42" },
+    kiseki: { logo: "assets/logos/kiseki.webp", color: "#ff5c6c" },
+  },
+
+  // Code size by language over the public projects (not this site), shown under Stack. Refreshed from
+  // GitHub once a week in the browser; these numbers are used until then.
+  code: { Rust: 3406971, JavaScript: 496029, "HTML & CSS": 178031 },
 
   // One line about the latest version. Nothing to do here for a new release: the server writes the
   // line from the release notes. To write it yourself, put a hidden line into the release on GitHub:
