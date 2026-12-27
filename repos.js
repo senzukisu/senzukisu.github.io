@@ -97,9 +97,9 @@ window.SITE_CONFIG = {
   //        <!-- archived: Replaced by a newer project. -->
   //   3. archivedText, the same for every project
   // To hide an archived repo, put its name into `exclude`.
-  archivedText: "I've stopped working on this project. The code stays on GitHub, but there won't be new versions or fixes.",
+  archivedText: "I'm not actively working on this project anymore. There may still be an update now and then, but very rarely. The code stays on GitHub.",
   archived: {
-    kiseki: "I've stopped working on Kiseki. It already does what I made it for, so there's no point in updating it further. You can still download 0.1.0 and read the code, but there won't be new versions or fixes.",
+    kiseki: "Kiseki already does what I made it for, so there's no point in updating it regularly. There may still be an update now and then, but very rarely. You can download 0.1.0 and read the code as before.",
   },
 
   // How a repo's name is written on its card (otherwise the repo name, capitalized)

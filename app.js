@@ -108,7 +108,7 @@
   // the state, so there only the list in repos.js counts.
   const whyArchived = (r) => {
     const own = (CFG.archived || {})[r.name.toLowerCase()] || "";
-    return r.archived === undefined ? own : r.archived ? own || r.why || CFG.archivedText || "This project is no longer updated." : "";
+    return r.archived === undefined ? own : r.archived ? own || r.why || CFG.archivedText || "This project is rarely updated now." : "";
   };
   const normalizeApi = (r) => ({
     name: r.name,
