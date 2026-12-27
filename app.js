@@ -865,10 +865,65 @@
     if (!id && !hasSpotify && demo === null) return;
     const box = $("#np");
     box.hidden = false;
-    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), bar: $("#npBar"), pos: $("#npPos"), dur: $("#npDur"), cover: $("#npCover"), barBox: $(".np__bar"), time: $(".np__time") };
+    const el = { status: $("#npStatus"), title: $("#npTitle"), artist: $("#npArtist"), pos: $("#npPos"), dur: $("#npDur"), cover: $("#npCover"), wave: $("#npWave"), bg: $("#npBg"), time: $(".np__time") };
     const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
     let lastArt = "";
     let discordTrack = null, feedTrack = null;
+
+    /* --- the wave: bars instead of a progress line. Spotify gives no sound data, so the shape is made
+       from the song's name: every song has its own and it never changes --- */
+    let progress = 0, shape = [], accent = "#1ed760", tint = null, waveTick = 0;
+    const BRASS = [[43, 29, 18], [66, 42, 22], [84, 54, 26], [58, 40, 24]];
+    function shapeOf(name) {
+      let s = 7;
+      for (const ch of name) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
+      const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+      const q = rnd() * 6, w = 0.12 + rnd() * 0.14;
+      shape = Array.from({ length: 160 }, (_, i) => 0.22 + 0.45 * Math.abs(Math.sin(i * w + q)) + 0.33 * rnd());
+    }
+    function drawWave() {
+      const live = box.classList.contains("is-playing"), t = discordTrack || feedTrack, timed = !!(t && t.start && t.end);
+      const cv = el.wave, W = Math.max(40, Math.floor(cv.clientWidth / 2)), H = cv.height, c = cv.getContext("2d");
+      if (cv.width !== W) cv.width = W; else c.clearRect(0, 0, W, H);
+      const n = Math.floor((W + 1) / 4), at = timed ? progress * n : live ? n : 0;
+      for (let i = 0; i < n; i++) {
+        const on = i < at, k = shape[i % shape.length] || 0.3;
+        const move = on && live && !reduced ? 0.72 + 0.28 * Math.sin(waveTick * 0.55 + i * 1.3) : on ? 0.9 : 0.62;
+        const b = Math.max(2, Math.round((H * (t ? k : 0.12) * move) / 2) * 2);
+        c.fillStyle = timed && i === Math.floor(at) && live ? "#fff" : on ? accent : "rgba(244, 228, 193, .34)";
+        c.fillRect(i * 4, (H - b) / 2, 3, b);
+      }
+    }
+    // the background: the cover's own colours, dark enough for the text, drifting slowly
+    function drawBg() {
+      const c = el.bg.getContext("2d"), W = el.bg.width, H = el.bg.height, cols = tint || BRASS, k = waveTick * 0.012;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const v = 1.5 + Math.sin(x / 9 + y / 6 + k) * 0.9 + Math.sin(x / 17 - y / 8 - k * 0.7) * 0.8 + ((x + y) & 1) * 0.35;
+        c.fillStyle = `rgb(${cols[Math.max(0, Math.min(3, Math.floor(v)))].join(",")})`;
+        c.fillRect(x, y, 1, 1);
+      }
+    }
+    function colours(px) {
+      tint = null; accent = getComputedStyle(document.documentElement).getPropertyValue("--brass-hi").trim() || "#f2c46b";
+      if (px) {
+        const sum = new Map();
+        let best = -1;
+        for (let i = 0; i < px.length; i += 4) {
+          const p = [px[i], px[i + 1], px[i + 2]], hi = Math.max(...p), lo = Math.min(...p), key = p.map((v) => v >> 6).join();
+          const g = sum.get(key) || { n: 0, p: [0, 0, 0] };
+          g.n++; p.forEach((v, j) => { g.p[j] += v; }); sum.set(key, g);
+          if ((hi - lo) * (hi / 255) > best) { best = (hi - lo) * (hi / 255); accent = p; }
+        }
+        const top = [...sum.values()].sort((p, q) => q.n - p.n).slice(0, 4).map((g) => g.p.map((v) => v / g.n));
+        while (top.length < 4) top.push(top[0].map((v) => v * 0.8));
+        const lum = (p) => p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11;
+        tint = top.map((p) => { const f = Math.min(1, 46 / Math.max(1, lum(p))); return p.map((v) => Math.round(v * f + 8)); }).sort((p, q) => lum(p) - lum(q));
+        // the played part has to stand out: lift a dark colour towards white
+        const l = lum(accent), m = l < 150 ? (150 - l) / (255 - l) : 0;
+        accent = best < 40 ? "#f4e4c1" : `rgb(${accent.map((v) => Math.round(v + (255 - v) * m)).join(",")})`;
+      }
+      drawBg(); drawWave();
+    }
 
     // the album cover as pixel art: 32x32, scaled up crisp by CSS.
     // no cover? a little brass note drawn pixel by pixel
@@ -878,6 +933,7 @@
       c.fillStyle = "#221710"; c.fillRect(0, 0, 32, 32);
       c.fillStyle = "#c8913a";
       NOTE.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") c.fillRect(x * 4, y * 4, 4, 4); }));
+      colours(null);
     }
     function drawArt(url) {
       if (url === lastArt) return;
@@ -900,6 +956,7 @@
         plain.onload = () => {
           if (url !== lastArt) return;
           revealRun++;
+          colours(null);
           const c = el.cover.getContext("2d");
           c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
           // YouTube thumbnails are 4:3 with black bars: crop to the middle square
@@ -918,6 +975,7 @@
       tgt.width = tgt.height = 32;
       const tc = tgt.getContext("2d"); tc.imageSmoothingQuality = "high"; tc.drawImage(src, 0, 0, 32, 32);
       const px = tc.getImageData(0, 0, 32, 32).data;
+      colours(px);
       const c = el.cover.getContext("2d");
       if (reduced) { c.drawImage(tgt, 0, 0); return; }
       const order = [...Array(1024).keys()].sort(() => Math.random() - 0.5);
@@ -957,14 +1015,17 @@
       box.classList.toggle("is-playing", live);
       box.classList.toggle("is-idle", !live);
       const hasTime = !!(t && t.start && t.end);
-      el.barBox.style.visibility = el.time.style.visibility = hasTime || live ? "visible" : "hidden";
-      el.barBox.classList.toggle("is-endless", live && !hasTime);
+      el.time.hidden = !(hasTime || live);
+      shapeOf(t ? t.song + t.artist : "");
+      if (!hasTime) progress = 0;
       if (!t) {
         el.status.textContent = "the gramophone is quiet";
         el.title.innerHTML = "<span>nothing playing right now</span>";
         el.title.removeAttribute("href");
         el.artist.textContent = "check back later";
         drawArt("");
+        drawWave();
+        requestAnimationFrame(fitTitle);
         return;
       }
       el.status.textContent = live ? `now playing${t.source ? ` on ${t.source}` : ""}` : t.paused ? "paused" : `last played ${agoShort(t.lastPlayed)}`;
@@ -976,11 +1037,12 @@
       drawArt(t.art || "");
       if (hasTime && t.paused) {
         const total = t.end - t.start, done = Math.min(total, Date.now() - t.start);
-        el.bar.style.width = `${(done / total) * 100}%`;
+        progress = done / total;
         el.pos.textContent = fmt(done);
         el.dur.textContent = fmt(total);
       }
-      if (!hasTime) { el.pos.textContent = "♪"; el.dur.innerHTML = live ? '<span class="np__live">LIVE</span>' : ""; el.bar.style.width = live ? "100%" : "0"; }
+      if (!hasTime) { el.pos.textContent = "♪"; el.dur.innerHTML = live ? '<span class="np__live">LIVE</span>' : ""; }
+      drawWave();
     }
     const agoShort = (uts) => {
       if (!uts) return "a while ago";
@@ -998,10 +1060,18 @@
       if (t.paused) return; // frozen where it stopped (set once in render)
       const total = t.end - t.start;
       const done = Math.min(total, Date.now() - t.start);
-      el.bar.style.width = `${(done / total) * 100}%`;
+      progress = done / total;
       el.pos.textContent = fmt(done);
       el.dur.textContent = fmt(total);
     }, 500);
+
+    if (reduced) setInterval(drawWave, 1000);
+    else setInterval(() => {
+      if (!boxVisible || document.hidden || !box.classList.contains("is-playing")) return;
+      waveTick++; drawWave();
+      if (waveTick % 4 === 0) drawBg();
+    }, 85);
+    addEventListener("resize", drawWave);
 
     let boxVisible = false;
     if ("IntersectionObserver" in window) new IntersectionObserver((e) => { boxVisible = e[0].isIntersecting; }).observe(box);

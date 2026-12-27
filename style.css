@@ -274,7 +274,6 @@ svg { width: 1em; height: 1em; }
 }
 
 /* ============ NOW PLAYING ============ */
-.np { margin-top: 36px; display: grid; grid-template-columns: auto 1fr auto; gap: 26px; align-items: center; padding: 22px 26px; }
 .np[hidden] { display: none; }
 .np { position: relative; }
 .np__coverbox { position: relative; width: 96px; height: 96px; padding: 0; border: 0; cursor: pointer; overflow: hidden; background: var(--bg-2);
@@ -308,33 +307,17 @@ svg { width: 1em; height: 1em; }
 .np__title:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 .np.is-idle .np__title { pointer-events: none; color: var(--muted); }
 .np__artist { margin: 4px 0 12px; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.np__bar { height: 12px; background: var(--bg-2); box-shadow: 0 0 0 3px var(--brass-lo); position: relative; overflow: hidden; }
-.np__bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: repeating-linear-gradient(90deg, #1ed760 0 10px, #17a94b 10px 14px); }
 /* no position known: the bar just flows */
-.np__bar.is-endless span { width: 100% !important; background: repeating-linear-gradient(90deg, #1ed760 0 10px, #17a94b 10px 14px) 0 0 / 28px 100%; animation: flow 1s steps(7) infinite; }
 @keyframes flow { to { background-position: 28px 0; } }
 /* a bright pixel head rides the end of the progress */
-.np__bar span::after { content: ""; position: absolute; right: -2px; top: -3px; bottom: -3px; width: 6px; background: #c8ff9a; box-shadow: 0 0 10px #1ed760; }
-.np.is-idle .np__bar span::after, .np__bar.is-endless span::after { display: none; }
-.np.is-playing .np__bar span::after { animation: blink 1s steps(2) infinite; }.np__live { display: inline-flex; align-items: center; gap: 6px; color: #ff5d5d; }
+.np__live { display: inline-flex; align-items: center; gap: 6px; color: #ff5d5d; }
 .np__live::before { content: ""; width: 8px; height: 8px; background: #ff5d5d; box-shadow: 0 0 8px #ff5d5d; animation: blink 1s steps(2) infinite; }
 @keyframes flow { to { background-position: 28px 0; } }
 .np__time { margin: 8px 0 0; display: flex; justify-content: space-between; color: var(--muted); font-family: "VT323", monospace; font-size: 1.15rem; }
-.np__eq { display: flex; align-items: flex-end; gap: 5px; height: 60px; }
-.np__eq { cursor: pointer; }
-.np__eq i { width: 9px; height: 8px; background: #1ed760; box-shadow: 0 0 0 2px #0d0905; }
-.np__eq i:nth-child(2) { background: #7be35b; } .np__eq i:nth-child(3) { background: #c8e05a; } .np__eq i:nth-child(4) { background: #f2c46b; } .np__eq i:nth-child(5) { background: #e2733a; }
-.np.is-playing .np__eq i { animation: eq .9s steps(4) infinite alternate; }
-.np.is-playing .np__eq i:nth-child(2) { animation-delay: -.3s; animation-duration: .7s; }
-.np.is-playing .np__eq i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.1s; }
-.np.is-playing .np__eq i:nth-child(4) { animation-delay: -.2s; animation-duration: .8s; }
-.np.is-playing .np__eq i:nth-child(5) { animation-delay: -.5s; animation-duration: 1s; }
 @keyframes eq { from { height: 8px; } to { height: 56px; } }
-.np.is-idle .np__eq i { background: var(--muted); }
 @media (max-width: 640px) {
   .np__coverbox { width: 80px; height: 80px; }
   .np { grid-template-columns: auto 1fr; gap: 18px; padding: 18px; }
-  .np__eq { display: none; }
   .np__title { font-size: .75rem; }
 }
 
@@ -353,8 +336,6 @@ svg { width: 1em; height: 1em; }
 :root[data-theme="vice"] .airship { filter: hue-rotate(260deg) saturate(1.4); }
 :root[data-theme="vice"] .hero__tag, :root[data-theme="vice"] .hero__tag b { text-shadow: 2px 2px 0 #0b0412, 0 0 12px rgba(46, 230, 214, .5); }
 :root[data-theme="vice"] .tag-rust { color: #ff7a59; } :root[data-theme="vice"] .tag-js { color: #2ee6d6; }
-:root[data-theme="vice"] .np__bar span { background: repeating-linear-gradient(90deg, #ff4fa3 0 10px, #c23584 10px 14px); }
-:root[data-theme="vice"] .np__bar span::after { background: #ffd166; box-shadow: 0 0 10px #ff4fa3; }
 :root[data-theme="vice"] .np.is-playing .np__dot { background: #2ee6d6; box-shadow: 0 0 0 2px #0b0412, 0 0 10px #2ee6d6; }
 
 /* ============ EASTER EGG: gta6 ============ */
@@ -576,8 +557,6 @@ svg { width: 1em; height: 1em; }
 
 /* about: the TV and the gramophone share the left column */
 .about__left { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
-.about__left .np { margin-top: 0; gap: 20px; padding: 20px 22px; }
-.about__left .np__coverbox { width: 84px; height: 84px; }
 
 .filters[hidden] { display: none; }
 
@@ -801,3 +780,25 @@ a.ticket:hover { transform: translateX(6px); }
   .cmds { grid-template-columns: minmax(0, 1fr); gap: 0; } .cmds span { padding-left: 14px; margin-bottom: 6px; opacity: .85; }
 }
 @media (prefers-reduced-motion: reduce) { .mix__pipe i { transition: none; } }
+
+/* ============ PLAYER: cover, its colours behind, a wave for the time ============ */
+.np { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; padding: 18px; }
+.np__bg { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.np__coverbox { z-index: 1; width: 148px; height: 148px; box-shadow: 0 0 0 4px var(--shadow); }
+.np__body { position: relative; z-index: 1; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+.np__status { color: #e6d6b4; line-height: 1.4; }
+.np .np__title { color: #fff; }
+.np.is-idle .np__title { color: #e6d6b4; pointer-events: auto; }
+.np.is-idle .np__title:not([href]) { pointer-events: none; }
+.np__artist { margin: 2px 0 8px; }
+.np__wave { cursor: pointer; }
+.np__wave canvas { display: block; width: 100%; height: 52px; image-rendering: pixelated; }
+.np__time { margin: 2px 0 0; color: #e6d6b4; line-height: 1.1; }
+.np__time[hidden] { display: none; }
+.np.is-idle .np__cover { opacity: .75; }
+@media (max-width: 520px) {
+  .np { gap: 14px; padding: 14px; }
+  .np__coverbox { width: 104px; height: 104px; }
+  .np__status { font: 1.05rem/1.2 "VT323", monospace; white-space: nowrap; }
+  .np__wave canvas { height: 40px; }
+}

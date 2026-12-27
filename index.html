@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
   <script>/* New Year look until Jan 10, 2027. ?winter / ?nowinter to test */ (function () { var q = location.search, on = Date.now() < new Date(2027, 0, 10).getTime(); if (/[?&]winter\b/.test(q)) on = true; if (/nowinter/.test(q)) on = false; if (on) document.documentElement.classList.add("is-winter"); })();</script>
-  <link rel="stylesheet" href="style.css?v=20261227051346">
+  <link rel="stylesheet" href="style.css?v=20261227051826">
   <link rel="canonical" href="https://senzukisu.github.io/">
   <meta property="og:site_name" content="Senzuki">
   <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Senzuki", "alternateName": "senzukisu", "url": "https://senzukisu.github.io/", "sameAs": ["https://github.com/senzukisu"], "jobTitle": "Software developer", "knowsAbout": ["Rust", "JavaScript", "Python"]}, {"@context": "https://schema.org", "@type": "WebSite", "name": "Senzuki", "url": "https://senzukisu.github.io/"}]</script>
@@ -103,6 +103,7 @@
         </div>
       <!-- now playing (Spotify via Lanyard / Discord presence) -->
       <div class="np panel reveal is-idle" id="np" hidden>
+        <canvas class="np__bg" id="npBg" width="64" height="20" aria-hidden="true"></canvas>
         <button class="np__coverbox" id="npCoverBox" type="button" aria-label="Album cover. Click to change the palette">
           <canvas class="np__cover" id="npCover" width="32" height="32"></canvas>
         </button>
@@ -110,10 +111,9 @@
           <p class="np__status"><span class="np__dot"></span><span id="npStatus">the gramophone is quiet</span></p>
           <a class="np__title" id="npTitle" href="#" target="_blank" rel="noopener">nothing playing right now</a>
           <p class="np__artist" id="npArtist">check back later</p>
-          <div class="np__bar"><span id="npBar"></span></div>
+          <div class="np__wave" id="npEq" title="click me a few times"><canvas id="npWave" width="150" height="26" aria-hidden="true"></canvas></div>
           <p class="np__time"><span id="npPos">0:00</span><span id="npDur">0:00</span></p>
         </div>
-        <div class="np__eq" id="npEq" title="click me a few times"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
         </div>
         <div class="about__card panel reveal">
@@ -283,9 +283,9 @@
     </defs>
   </svg>
 
-  <script src="repos.js?v=20261227051346"></script>
-  <script src="app.js?v=20261227051346"></script>
-  <script src="desk.js?v=20261227051346"></script>
-  <script src="winter.js?v=20261227051346"></script>
+  <script src="repos.js?v=20261227051826"></script>
+  <script src="app.js?v=20261227051826"></script>
+  <script src="desk.js?v=20261227051826"></script>
+  <script src="winter.js?v=20261227051826"></script>
 </body>
 </html>
