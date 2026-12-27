@@ -78,6 +78,10 @@ window.SITE_CONFIG = {
   //   <!-- short: Type / to run commands, darken any site. -->
   // or add it below; it shows only while that version is the latest one.
   latestApi: "https://reicod-auth.takamaryyui.workers.dev/latest",
+
+  // The project list with stars and versions. GitHub answers a visitor only 60 times an hour,
+  // so our server asks for everyone (at most every 10 minutes). Without it the page asks GitHub itself.
+  reposApi: "https://reicod-auth.takamaryyui.workers.dev/repos",
   news: {
     reicod: {
       version: "v0.4.3",
@@ -166,10 +170,10 @@ window.SITE_CONFIG = {
       description:
         "Kagero 陽炎 — an independent pixel-art and sprite-animation editor by Kagi Studio (Rust, Windows)",
       language: "Rust",
-      stars: 4,
+      stars: 6,
       forks: 0,
-      release: "v0.4.5",
-      updated: "2026-12-22T13:33:47Z",
+      release: "v0.5.0",
+      updated: "2026-12-26T02:18:23Z",
       topics: ["pixel-art", "sprite-animation", "egui", "gamedev", "rust", "lua"],
       homepage: "",
     },

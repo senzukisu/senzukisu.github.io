@@ -120,25 +120,40 @@
     updated: r.pushed_at || r.updated_at,
     topics: r.topics || [],
     homepage: r.homepage || "",
-    release: "",
+    release: r.release || "",
     archived: !!r.archived,
   });
 
   async function fetchRepos() {
     const cacheKey = `szk-repos2-${USER}`;
     const cached = storage.get(cacheKey);
-    if (cached && Date.now() - cached.at < 60 * 60 * 1000) return { list: cached.list, source: "cache" };
+    if (cached && Date.now() - cached.at < 10 * 60 * 1000) return { list: cached.list, source: "live" };
 
-    const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&type=owner&sort=pushed`, {
-      headers: { Accept: "application/vnd.github+json" },
-    });
-    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const raw = await res.json();
+    // our server first: it isn't held by GitHub's limit for one address. Then GitHub itself,
+    // then whatever this browser saw last: older, but real
+    let raw = null, whole = false;
+    try {
+      const res = CFG.reposApi ? await fetch(CFG.reposApi, { signal: AbortSignal.timeout(8000) }) : null;
+      const d = res && res.ok ? await res.json() : null;
+      if (d && Array.isArray(d.list) && d.list.length) { raw = d.list; whole = true; }
+    } catch { /* GitHub is next */ }
+    if (!raw) {
+      try {
+        const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&type=owner&sort=pushed`, {
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        raw = await res.json();
+      } catch (e) {
+        if (cached) return { list: cached.list, source: "saved" };
+        throw e;
+      }
+    }
     const exclude = new Set((CFG.exclude || []).map((s) => s.toLowerCase()));
     let list = raw.filter((r) => !r.private && !r.fork && !exclude.has(r.name.toLowerCase())).map(normalizeApi);
 
     // latest release tag for each repo (small number of repos, so this is cheap)
-    await Promise.all(list.map(async (r) => {
+    if (!whole) await Promise.all(list.map(async (r) => {
       try {
         const rel = await fetch(`https://api.github.com/repos/${USER}/${r.name}/releases/latest`);
         if (rel.ok) r.release = (await rel.json()).tag_name || "";
@@ -314,8 +329,8 @@
     renderFacts();
     loadMix();
     $("#sourceNote").textContent =
-      source === "offline" ? "GitHub didn't answer, so this is a saved copy." :
-      `Pulled from GitHub${source === "cache" ? " (cached for an hour)" : ""}. New public repos show up here on their own.`;
+      source === "offline" || source === "saved" ? "GitHub didn't answer, so this is a saved copy." :
+      "Pulled from GitHub. New public repos show up here on their own.";
   }
 
   /* ---------- filters & search ---------- */
