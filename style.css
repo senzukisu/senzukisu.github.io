@@ -697,3 +697,14 @@ main { overflow-x: clip; }
 .card__new { display: grid; gap: 6px; padding: 14px 16px; color: var(--cream); text-decoration: none; background: rgba(242, 196, 107, .08); box-shadow: inset 4px 0 0 var(--brass); }
 .card__new b { font: 400 .62rem/1.6 "Press Start 2P", monospace; color: var(--brass-hi); }
 .card__new:hover { background: rgba(242, 196, 107, .16); }
+
+/* archived project: the mark opens the reason */
+.badge--arch { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; color: var(--cream); background: #6b5a48; }
+.badge--arch::after { content: ""; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.badge--arch[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(225deg); }
+.badge--arch:hover, .badge--arch[aria-expanded="true"] { background: #87725c; }
+.card__why { display: grid; gap: 6px; padding: 14px 16px; background: var(--bg-2); box-shadow: inset 4px 0 0 #87725c; }
+.card__why[hidden] { display: none; }
+.card__why b { font: 400 .62rem/1.6 "Press Start 2P", monospace; color: var(--brass-hi); }
+.badge--arch { position: relative; }
+.badge--arch::before { content: ""; position: absolute; inset: -11px -5px; }

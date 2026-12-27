@@ -104,6 +104,12 @@
   renderEggs();
 
   /* ---------- data: GitHub API + config ---------- */
+  // why a repo is archived (see repos.js), or nothing for an active one. The saved copy doesn't know
+  // the state, so there only the list in repos.js counts.
+  const whyArchived = (r) => {
+    const own = (CFG.archived || {})[r.name.toLowerCase()] || "";
+    return r.archived === undefined ? own : r.archived ? own || r.why || CFG.archivedText || "This project is no longer updated." : "";
+  };
   const normalizeApi = (r) => ({
     name: r.name,
     url: r.html_url,
@@ -115,10 +121,11 @@
     topics: r.topics || [],
     homepage: r.homepage || "",
     release: "",
+    archived: !!r.archived,
   });
 
   async function fetchRepos() {
-    const cacheKey = `szk-repos-${USER}`;
+    const cacheKey = `szk-repos2-${USER}`;
     const cached = storage.get(cacheKey);
     if (cached && Date.now() - cached.at < 60 * 60 * 1000) return { list: cached.list, source: "cache" };
 
@@ -128,7 +135,7 @@
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     const raw = await res.json();
     const exclude = new Set((CFG.exclude || []).map((s) => s.toLowerCase()));
-    let list = raw.filter((r) => !r.private && !r.fork && !r.archived && !exclude.has(r.name.toLowerCase())).map(normalizeApi);
+    let list = raw.filter((r) => !r.private && !r.fork && !exclude.has(r.name.toLowerCase())).map(normalizeApi);
 
     // latest release tag for each repo (small number of repos, so this is cheap)
     await Promise.all(list.map(async (r) => {
@@ -136,6 +143,15 @@
         const rel = await fetch(`https://api.github.com/repos/${USER}/${r.name}/releases/latest`);
         if (rel.ok) r.release = (await rel.json()).tag_name || "";
       } catch { /* no release */ }
+    }));
+
+    // the reason written in the README of an archived repo: <!-- archived: ... -->
+    await Promise.all(list.filter((r) => r.archived && !(CFG.archived || {})[r.name.toLowerCase()]).map(async (r) => {
+      try {
+        const md = await fetch(`https://raw.githubusercontent.com/${USER}/${r.name}/HEAD/README.md`);
+        const m = md.ok && /<!--\s*archived:\s*([\s\S]*?)\s*-->/i.exec(await md.text());
+        if (m) r.why = m[1].replace(/\s+/g, " ").slice(0, 400);
+      } catch { /* the common text is used */ }
     }));
 
     storage.set(cacheKey, { at: Date.now(), list });
@@ -155,6 +171,8 @@
     }));
     const all = [...list, ...extra].map((r) => ({ ...r, featured: pinned.includes(r.name.toLowerCase()) }));
     all.sort((a, b) => {
+      const off = !!whyArchived(a) - !!whyArchived(b);
+      if (off) return off;
       const pa = pinned.indexOf(a.name.toLowerCase()), pb = pinned.indexOf(b.name.toLowerCase());
       if (pa !== -1 || pb !== -1) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
       return new Date(b.updated || 0) - new Date(a.updated || 0);
@@ -220,6 +238,7 @@
     const home = site ? `<a class="px-btn" href="${esc(site)}">Website</a>` : "";
     const n = newsOf(r);
     const news = n ? `<a class="card__new" href="${esc(n.url)}"${/^https?:/.test(n.url) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(n.title || `New in ${n.version.replace(/^v/, "")}`)}</b><span>${esc(n.text)}</span></a>` : "";
+    const why = whyArchived(r), whyId = `why-${esc(r.name.toLowerCase())}`;
     const pic = (CFG.shots || {})[r.name.toLowerCase()];
     const shot = pic ? `
         <a class="shot" href="${esc(site || r.url)}"${site ? "" : ' target="_blank" rel="noopener"'} tabindex="-1" aria-hidden="true"><img src="${esc(pic)}" alt="" width="960" height="480" loading="lazy"></a>` : "";
@@ -228,8 +247,9 @@
         <div class="card__glare"></div>${shot}
         <div class="card__top">
           <h3 class="card__name"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((CFG.names || {})[r.name.toLowerCase()] || r.name)}</a></h3>
-          <span class="card__badges">${r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
-        </div>
+          <span class="card__badges">${why ? `<button type="button" class="badge badge--arch" aria-expanded="false" aria-controls="${whyId}">archived</button>` : r.featured ? '<span class="badge">featured</span>' : ""}${(CFG.madeWithReiCod || []).map((s) => s.toLowerCase()).includes(r.name.toLowerCase()) ? `<a class="badge badge--rc" href="reicod/" title="${r.name.toLowerCase() === "reicod" ? "Started in other IDEs, now updated in ReiCod itself" : "Written in ReiCod, my code editor"}">✎ ReiCod</a>` : ""}</span>
+        </div>${why ? `
+        <div class="card__why" id="${whyId}" hidden><b>Why it's archived</b><span>${esc(why)}</span></div>` : ""}
         <p class="card__desc">${esc(r.description) || "<i>No description yet.</i>"}</p>${news}
         ${topics ? `<div class="card__topics">${topics}</div>` : ""}
         <div class="card__foot">
@@ -285,6 +305,13 @@
     filterLang = b.dataset.lang;
     renderFilters();
     renderGrid();
+  });
+  $("#grid").addEventListener("click", (e) => {
+    const b = e.target.closest(".badge--arch");
+    if (!b) return;
+    const box = document.getElementById(b.getAttribute("aria-controls"));
+    box.hidden = !box.hidden;
+    b.setAttribute("aria-expanded", String(!box.hidden));
   });
   $("#search").addEventListener("input", (e) => { query = e.target.value; renderGrid(); });
 

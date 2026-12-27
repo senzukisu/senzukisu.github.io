@@ -90,6 +90,18 @@ window.SITE_CONFIG = {
     },
   },
 
+  // Archive a repo on GitHub and its card gets an "archived" mark by itself, after the active projects.
+  // A click on the mark shows why. The text is taken from the first place that has one:
+  //   1. the list below
+  //   2. a hidden line in the repo's README (add it before archiving, later the repo is read-only):
+  //        <!-- archived: Replaced by a newer project. -->
+  //   3. archivedText, the same for every project
+  // To hide an archived repo, put its name into `exclude`.
+  archivedText: "I've stopped working on this project. The code stays on GitHub, but there won't be new versions or fixes.",
+  archived: {
+    kiseki: "I've stopped working on Kiseki. It already does what I made it for, so there's no point in updating it further. You can still download 0.1.0 and read the code, but there won't be new versions or fixes.",
+  },
+
   // How a repo's name is written on its card (otherwise the repo name, capitalized)
   names: {
     reicod: "ReiCod",
