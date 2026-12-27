@@ -591,7 +591,7 @@ main { overflow-x: clip; }
 .card::before { content: ""; position: absolute; inset: 6px; pointer-events: none; /* rivets */
   background: linear-gradient(var(--brass-lo), var(--brass-lo)) 0 0, linear-gradient(var(--brass-lo), var(--brass-lo)) 100% 0, linear-gradient(var(--brass-lo), var(--brass-lo)) 0 100%, linear-gradient(var(--brass-lo), var(--brass-lo)) 100% 100%; background-size: 6px 6px; background-repeat: no-repeat; }
 .card:hover { --b: var(--brass); transform: none; }
-.card__glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(242, 196, 107, .1), transparent 50%); }
+.card__glare { position: absolute; inset: 0; z-index: 2; /* light falls on everything, badges too */ pointer-events: none; opacity: 0; transition: opacity .2s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(242, 196, 107, .1), transparent 50%); }
 .card:hover .card__glare { opacity: 1; }
 
 .shot { display: block; position: relative; overflow: hidden; aspect-ratio: 2 / 1; margin: 8px; background: #07080a; box-shadow: 0 0 0 4px var(--shadow), 0 0 0 8px var(--brass-lo); transition: box-shadow .2s steps(3); }
@@ -617,7 +617,8 @@ main { overflow-x: clip; }
 .card__badges { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px 6px; border: 0; font: 400 .55rem/1.2 "Press Start 2P", monospace; letter-spacing: .5px; color: var(--cream); background: var(--panel-2); text-decoration: none; }
 .badge--rc img { width: 14px; height: 14px; margin: -2px 0; }
-.badge--rc:hover { background: var(--wood); }
+.badge--rc { color: var(--brass-hi); background: var(--bg); box-shadow: 0 -2px 0 var(--brass-lo), 0 2px 0 var(--brass-lo), -2px 0 0 var(--brass-lo), 2px 0 0 var(--brass-lo); margin: 2px; } /* a small brass plate, corners cut */
+.badge--rc:hover { color: #1a120b; background: var(--brass); }
 .badge--arch { position: relative; cursor: pointer; background: #6b5a48; color: #fff3da; }
 .badge--arch::before { content: ""; position: absolute; inset: -11px -5px; }
 .badge--arch::after { content: ""; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
