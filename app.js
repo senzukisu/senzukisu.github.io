@@ -225,7 +225,7 @@
 
   // "Mizu — a fast browser. Website: …" -> "A fast browser.": the name and the link are on the card anyway
   function shortDesc(r) {
-    let d = r.description || "";
+    let d = (CFG.descriptions || {})[r.name.toLowerCase()] || r.description || "";
     const m = /^(.{1,30}?)\s+[—–-]\s+(.+)$/s.exec(d);
     if (m && m[1].toLowerCase().startsWith(r.name.toLowerCase())) d = m[2];
     d = d.replace(/\s*Website:\s*\S+\s*$/i, "").trim();
@@ -282,7 +282,7 @@
     const q = query.trim().toLowerCase();
     const list = repos.filter((r) =>
       (filterLang === "All" || r.language === filterLang) &&
-      (!q || [r.name, r.description, ...(r.topics || [])].join(" ").toLowerCase().includes(q))
+      (!q || [r.name, shortDesc(r), ...(r.topics || [])].join(" ").toLowerCase().includes(q))
     );
     // the first card is wide, the rest go in pairs, one left without a pair is wide too
     const active = list.filter((r) => !whyArchived(r)).length;

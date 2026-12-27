@@ -114,6 +114,12 @@ window.SITE_CONFIG = {
     kiseki: "Kiseki already does what I made it for, so there's no point in updating it regularly. There may still be an update now and then, but very rarely. You can download 0.1.0 and read the code as before.",
   },
 
+  // The card's text, when it should differ from the repo's description on GitHub
+  // (an archived repo is read-only, its description can't be edited there)
+  descriptions: {
+    kiseki: "Snap Tap (SOCD) for any keyboard, made for VALORANT. Rust, auto-updates.",
+  },
+
   // How a repo's name is written on its card (otherwise the repo name, capitalized)
   names: {
     reicod: "ReiCod",
@@ -169,7 +175,7 @@ window.SITE_CONFIG = {
     },
     {
       name: "kiseki",
-      description: "Snap Tap (SOCD) for any keyboard, made for VALORANT. Rust, EN/RU, auto-updates.",
+      description: "Snap Tap (SOCD) for any keyboard, made for VALORANT. Rust, auto-updates.",
       language: "Rust",
       stars: 0,
       forks: 0,
